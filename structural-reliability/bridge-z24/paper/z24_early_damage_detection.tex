@@ -38,7 +38,7 @@
 \affil[*]{adiazgar@ualberta.ca}
 
 \begin{abstract}
-% PENDIENTE: resumen
+Los cambios de temperatura pueden causar variaciones en las frecuencias naturales de un puente sano mayores que las producidas por un daño moderado, sobre todo alrededor de 0~$^\circ$C, cuando la capa de asfalto aumenta la rigidez de la estructura. Este estudio explora si los modelos de \textit{machine learning} entrenados solo con datos del puente sano pueden predecir sus frecuencias naturales a partir de la temperatura, para usar la diferencia entre las frecuencias medidas y las predichas como indicador de daño. Con los datos del puente Z24 se compararon modelos de regresión lineal, red neuronal y \textit{random forest}, validados mediante validación cruzada por bloques de tiempo semanales, y los residuos se combinaron mediante la distancia de Mahalanobis y el EWMA. Los modelos que incorporan el historial de la temperatura predijeron las tres primeras frecuencias con un RMSE de 0.029, 0.063 y 0.102~Hz, y el sistema detectó el daño 18.75~h después de su inicio, con un AUC de 0.992 y un episodio de falsa alarma en cada conjunto de prueba del puente sano.
 \end{abstract}
 
 \setboolean{displaycopyright}{false} % Do not include copyright or licensing information in submission.
@@ -58,8 +58,6 @@ Además, conocer la temperatura que experimenta una ciudad en un momento determi
 Con base en lo anterior, este estudio tiene como propósito explorar si los modelos de \textit{machine learning} pueden aprender el efecto de la variación de la temperatura en la rigidez de un puente para predecir de manera adecuada las frecuencias naturales esperadas en su estado sano, y luego comparar las frecuencias predichas con las medidas mediante indicadores estadísticos, como la distancia de Mahalanobis o el EWMA, para la detección temprana de daños. Usar la diferencia entre las frecuencias medidas y las predichas por un modelo entrenado con datos del puente sano como indicador de daño ha sido empleado o propuesto en estudios previos \cite{Peeters2001, Ralbovsky2010, Jin2016, Cross2013}, y la distancia de Mahalanobis se ha utilizado para construir umbrales de detección de daños \cite{Yao2012}.
 
 Para ello, este estudio utiliza los datos del puente Z24 medidos en estado sano para construir modelos de regresión lineal, red neuronal y \textit{random forest}, entrenados y validados mediante validación cruzada por bloques de tiempo semanales, y los datos medidos bajo condiciones de daño para verificar los modelos de detección de daños.
-
-El resto de este artículo se organiza de la siguiente manera. La Sección~\ref{sec:methodology} describe el puente Z24 y los datos utilizados (Sección~\ref{sec:data}) y presenta la metodología, incluyendo los modelos de predicción de frecuencias, el esquema de validación cruzada por bloques de tiempo y los indicadores de detección de daños. La Sección~\ref{sec:results} presenta los resultados y la Sección~\ref{sec:discussion} los discute. Finalmente, la Sección~\ref{sec:conclusions} resume las conclusiones y las líneas de trabajo futuro.
 
 \section{Metodología}
 \label{sec:methodology}
