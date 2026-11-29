@@ -1,3 +1,5 @@
+% Spanish as main language (the class already loads inputenc utf8 and babel); shorthands, layout and decimal dot unchanged
+\PassOptionsToPackage{main=spanish,es-noshorthands,es-nolayout,es-nodecimaldot,es-tabla}{babel}
 \documentclass[9pt,twocolumn,twoside]{opticajnl}
 \journal{opticajournal} % use for journal or Optica Open submissions
 
@@ -46,18 +48,21 @@
 \maketitle
 
 \section{Introducción}
-\textbf{PENDIENTE: ideas de cada párrafo.}
-\begin{enumerate}
-\item Contexto: los puentes se deterioran y una falla tardía es costosa o peligrosa; el monitoreo de la salud estructural (SHM) busca detectar el daño temprano. Las frecuencias naturales son un buen indicador global: se miden con pocos acelerómetros, de forma continua y sin interrumpir el tráfico.
-\item Problema: las condiciones ambientales, sobre todo la temperatura, cambian las frecuencias naturales tanto o más que un daño moderado. En climas fríos como el de Edmonton, el congelamiento del asfalto rigidiza el tablero y produce una relación bilineal con un quiebre en $0\,^\circ$C. Sin corregir este efecto, el sistema da falsas alarmas en invierno o esconde el daño.
-\item Cómo se ha abordado (referencias por buscar): normalización de los datos con modelos de regresión entre la temperatura y las frecuencias (Peeters y De Roeck, modelos ARX con temperaturas de horas anteriores), métodos sin medir la temperatura (PCA, cointegración), modelos de machine learning (redes neuronales, SVR, random forest, procesos gaussianos) y cartas de control (distancia de Mahalanobis, EWMA) para decidir cuándo hay daño.
-\item Vacío: los modelos con solo la temperatura actual fallan cerca y bajo $0\,^\circ$C; la validación con folds aleatorios sobrestima la precisión porque las mediciones horarias consecutivas son casi iguales; y muchos estudios evalúan la clasificación sano/dañado, pero no cuánto tarda la primera alarma ni cuántas falsas alarmas hay con el puente sano en invierno. En un puente real solo se conoce el puente sano (enfoque no supervisado).
-\item Objetivo y aporte: predecir las tres primeras frecuencias naturales del Z24 sano con la temperatura del pavimento y su historia; comparar regresión lineal, red neuronal y random forest con validación cruzada por semanas y la regla de un error estándar; combinar los residuos con la distancia de Mahalanobis y la EWMA; y evaluar el retraso de detección y las falsas alarmas con conjuntos de prueba que el modelo no vio.
-\item Por qué el Z24: casi un año de monitoreo con heladas, temperaturas de $-7$ a $40\,^\circ$C y daños progresivos aplicados al final, por lo que es un caso de referencia para comparar métodos.
-\item Organización del artículo: Metodología (Sección~2), Resultados (Sección~3), Discusión (Sección~4) y Conclusiones (Sección~5).
-\end{enumerate}
+
+Los puentes se deterioran o dañan con el tiempo y una acción tardía puede ser costosa o peligrosa; por ello, el monitoreo de la salud estructural (SHM) busca detectar estas anomalías de forma temprana, cuando la reparación es aún menos costosa que la reconstrucción de la estructura \cite{AbdelWahab1999}. Considerando que los daños en puentes producen una disminución de la rigidez de la estructura, y que propiedades dinámicas como las frecuencias naturales y los modos de vibración están directamente relacionadas con dicha rigidez \cite{AbdelWahab1999}, la identificación de estas características es el primer paso del SHM en puentes \cite{Cronin2024}.
+
+Sin embargo, condiciones como la variación del tráfico, el viento y los cambios de temperatura pueden causar dispersión en las frecuencias naturales medidas de un puente \cite{Cross2013, Ralbovsky2010}, incluso mayor que la producida por un daño moderado, aun cuando el puente permanece sano \cite{Peeters2001, Ralbovsky2010}. El problema surge cuando estas variaciones ocultan los cambios producidos por el daño \cite{Peeters2001}. En ciudades como Edmonton, donde la temperatura varía considerablemente entre estaciones, sin una estrategia adecuada de monitoreo estos cambios pueden generar falsas alarmas en verano, cuando las frecuencias disminuyen, o esconder daños en invierno, cuando aumentan \cite{Jin2016}.
+
+Además, conocer la temperatura que experimenta una ciudad en un momento determinado no es suficiente para estimar las frecuencias naturales de un puente sano. Diversos estudios han encontrado que la relación entre la temperatura y las frecuencias naturales no es lineal, sino que cambia de comportamiento alrededor de 0~$^\circ$C \cite{Peeters2001, Ralbovsky2010, Jin2016}. En el puente Z24, esta relación puede describirse aproximadamente mediante dos rectas con un punto de quiebre cercano a 0~$^\circ$C, efecto que se atribuye principalmente a la capa de asfalto, que durante los periodos fríos contribuye de forma significativa a la rigidez de la estructura \cite{Peeters2001}. A esto se suma que las estructuras no se calientan ni se enfrían de manera uniforme \cite{Peeters2001}, por lo que los modelos que incorporan el historial de la temperatura previo a una medición describen mejor las frecuencias que los modelos que solamente consideran la temperatura en cada instante \cite{Peeters2001, Peeters2001b}.
+
+Con base en lo anterior, este estudio tiene como propósito explorar si los modelos de \textit{machine learning} pueden aprender el efecto de la variación de la temperatura en la rigidez de un puente para predecir de manera adecuada las frecuencias naturales esperadas en su estado sano, y luego comparar las frecuencias predichas con las medidas mediante indicadores estadísticos, como la distancia de Mahalanobis o el EWMA, para la detección temprana de daños. Usar la diferencia entre las frecuencias medidas y las predichas por un modelo entrenado con datos del puente sano como indicador de daño ha sido empleado o propuesto en estudios previos \cite{Peeters2001, Ralbovsky2010, Jin2016, Cross2013}, y la distancia de Mahalanobis se ha utilizado para construir umbrales de detección de daños \cite{Yao2012}.
+
+Para ello, este estudio utiliza los datos del puente Z24 medidos en estado sano para construir modelos de regresión lineal, red neuronal y \textit{random forest}, entrenados y validados mediante validación cruzada por bloques de tiempo semanales, y los datos medidos bajo condiciones de daño para verificar los modelos de detección de daños.
+
+El resto de este artículo se organiza de la siguiente manera. La Sección~\ref{sec:methodology} describe el puente Z24 y los datos utilizados (Sección~\ref{sec:data}) y presenta la metodología, incluyendo los modelos de predicción de frecuencias, el esquema de validación cruzada por bloques de tiempo y los indicadores de detección de daños. La Sección~\ref{sec:results} presenta los resultados y la Sección~\ref{sec:discussion} los discute. Finalmente, la Sección~\ref{sec:conclusions} resume las conclusiones y las líneas de trabajo futuro.
 
 \section{Metodología}
+\label{sec:methodology}
 
 La idea principal de este estudio es que, si un modelo de machine learning es capaz de aprender a predecir las frecuencias naturales del puente sano bajo condiciones ambientales específicas, las mediciones del monitoreo continuo pueden compararse con esa predicción para generar alertas y detectar el daño lo antes posible. Para esto, también se tiene en cuenta la dispersión dada por la estimación de las frecuencias naturales y por la variabilidad del tráfico. La Fig.~\ref{fig:method} resume el método utilizado.
 
@@ -69,6 +74,7 @@ La idea principal de este estudio es que, si un modelo de machine learning es ca
 \end{figure}
 
 \subsection{Datos}
+\label{sec:data}
 
 Para este estudio se utilizaron los datos medidos en el puente Z24, en Suiza. Estas mediciones fueron realizadas por el grupo de Mecánica Estructural de la KU Leuven (Bélgica) y los datos se publicaron en \cite{Peeters2001}.
 
@@ -330,6 +336,7 @@ El sistema se evaluó una sola vez con los conjuntos de prueba (Tabla~\ref{tab:d
 donde $Z_\text{daño}$ y $Z_\text{sano}$ son los índices suavizados de una medición con daño y de una medición sana de prueba, tomadas al azar. El AUC vale 1 si el índice separa perfectamente al puente sano del dañado y 0.5 si no los separa.
 
 \section{Resultados}
+\label{sec:results}
 
 \subsection{Modelo inicial y análisis de residuos}
 \label{sec:results-initial}
@@ -608,6 +615,7 @@ La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice s
 \end{figure}
 
 \section{Discusión}
+\label{sec:discussion}
 \textbf{PENDIENTE: ideas de cada párrafo.}
 \begin{enumerate}
 \item Qué significa el resultado principal: primera alarma 18.75 h después del primer descenso de la pila, pero en la séptima medición con daño (sin mediciones entre las 14:00 del 11.08 y las 02:00 del 12.08), por lo que el retraso depende también de la frecuencia de las mediciones; un episodio de falsa alarma en cada conjunto de prueba sano; qué implica en la práctica (detectar el daño en menos de un día de monitoreo, con alrededor de una inspección innecesaria al mes en invierno).
@@ -618,6 +626,7 @@ La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice s
 \end{enumerate}
 
 \section{Conclusiones}
+\label{sec:conclusions}
 \textbf{PENDIENTE: 3 a 5 conclusiones que respondan al propósito del estudio, sin explicaciones ni referencias.}
 \begin{enumerate}
 \item El modelo del puente sano: qué modelo y conjunto de variables se eligió para cada frecuencia natural (red neuronal en $f_1$, regresión lineal en $f_2$ y random forest en $f_3$) y con qué error.
