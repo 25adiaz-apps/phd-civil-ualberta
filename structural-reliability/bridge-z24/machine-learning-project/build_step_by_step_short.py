@@ -1376,7 +1376,7 @@ md(r"""
 <a id="sec10"></a>
 ## 10. Residuos en los bloques de prueba
 
-**Qué se hace:** cada modelo de la Tabla 14 se ajusta con todo el entrenamiento y predice las mediciones válidas de los bloques de prueba; las entradas se calculan con la medición actual y las anteriores (Ec. 4). En el entrenamiento se usan los residuos fuera del fold del modelo elegido, para comparar con mediciones que el modelo no vio (Tabla 15, Figuras 13 y 14).
+**Qué se hace:** cada modelo de la Tabla 14 se ajusta con todo el entrenamiento y predice las mediciones válidas de los bloques de prueba; las entradas se calculan con la medición actual y las anteriores (Ec. 4). En el entrenamiento se usan los residuos fuera del fold del modelo elegido, para comparar con mediciones que el modelo no vio (Tabla 15, Figura 13).
 """)
 
 code(r'''
@@ -1437,40 +1437,40 @@ show_table(pd.DataFrame(rows), 15, "Media y desviación estándar del residuo (E
 ''')
 
 code_hidden(r'''
-# Residuals in time: (1) whole monitoring, (2) from the summer test on
-PERIODS = [(data["start"].min(), data["start"].max(), 13),
-           (pd.Timestamp("1998-07-01"), data["start"].max(), 14)]
+# Residuals in time: left column the whole monitoring, right column from 01.07.1998 on
+#    (start of the period, column of the figure)
+PERIODS = [(data["start"].min(), 0), (pd.Timestamp("1998-07-01"), 1)]
 
-for period_start, period_end, figure_number in PERIODS:
-    in_period = (residuals_all["start"] >= period_start) & (residuals_all["start"] <= period_end)
-    period_rows = residuals_all[in_period]
-
-    fig, axes = plt.subplots(3, 1, figsize=(13, 8), sharex=True)
+fig, axes = plt.subplots(3, 2, figsize=(14, 8), sharey="row")
+for period_start, col in PERIODS:
+    period_rows = residuals_all[residuals_all["start"] >= period_start]
     for i in range(3):
         mode = MODES[i]
+        ax = axes[i][col]
         for block in BLOCK_USE:
             block_rows = period_rows[period_rows["block"] == block]
             if len(block_rows) > 0:
-                axes[i].plot(block_rows["start"], block_rows[f"residual_f{mode}"], ".", markersize=2,
-                             color=COLORS[block], label=block)
-        axes[i].axhline(0, color="black", linewidth=1)
-        axes[i].axvline(DAMAGE_START, color="tab:red", linestyle="--")
-        axes[i].set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
-        axes[i].set_title(labels[i], loc="left")
-        axes[i].grid(alpha=0.3)
-    axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
+                ax.plot(block_rows["start"], block_rows[f"residual_f{mode}"], ".", markersize=2,
+                        color=COLORS[block], label=block)
+        ax.axhline(0, color="black", linewidth=1)
+        ax.axvline(DAMAGE_START, color="tab:red", linestyle="--")
+        ax.set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
+        ax.set_title(labels[2 * i + col], loc="left")
+        ax.tick_params(axis="x", labelrotation=30)
+        ax.grid(alpha=0.3)
+axes[0][0].legend(markerscale=6, fontsize=7, loc="upper left")
 
-    fig.tight_layout()
-    show_figure(fig, figure_number, f"Residuos (Ec. 1) de los modelos elegidos (Tabla 14) del "
-                f"{period_start:%d.%m.%Y} al {period_end:%d.%m.%Y}, por bloque: (a) $f_1$, (b) $f_2$, (c) $f_3$. "
-                "La línea discontinua roja marca el primer descenso de la pila (11.08.1998, 13:15).")
+fig.tight_layout()
+show_figure(fig, 13, "Residuos (Ec. 1) de los modelos elegidos (Tabla 14), por bloque: a la izquierda del 10.11.1997 "
+            "al 10.09.1998 ((a) $f_1$, (c) $f_2$, (e) $f_3$) y a la derecha desde el 01.07.1998 ((b) $f_1$, "
+            "(d) $f_2$, (f) $f_3$). La línea discontinua roja marca el primer descenso de la pila (11.08.1998, 13:15).")
 ''')
 
 md(r"""
 **Qué se encontró:**
 
-- **Puente sano, invierno:** residuos como los del entrenamiento; medias de 0.007 a 0.023 Hz (Tabla 15, Figura 13).
-- **Puente sano, verano** (Figura 14): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15 y 16.07 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
+- **Puente sano, invierno:** residuos como los del entrenamiento; medias de 0.007 a 0.023 Hz (Tabla 15, Figura 13a, c y e).
+- **Puente sano, verano** (Figura 13b, d y f): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15 y 16.07 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
 - **Puente con daño:** $f_2$ es el modo más sensible; baja por escalones hasta −0.5 Hz (media −0.410 Hz, unas 6.5 desviaciones estándar). $f_1$ y $f_3$ bajan unas 2 desviaciones estándar.
 - En el entrenamiento hay episodios de varios días con residuos del mismo signo en los tres modos (diciembre, febrero).
 
@@ -1483,7 +1483,7 @@ md(r"""
 <a id="sec11"></a>
 ## 11. Un indicador con los tres residuos
 
-**Qué se hace:** como no se sabe qué modo cambiará con el daño, se usan los tres residuos. Para juntarlos, se mira en el entrenamiento (fuera del fold) su escala, su correlación (Tabla 16) y su distribución (Figura 15).
+**Qué se hace:** como no se sabe qué modo cambiará con el daño, se usan los tres residuos. Para juntarlos, se mira en el entrenamiento (fuera del fold) su escala, su correlación (Tabla 16) y su distribución (Figura 14).
 """)
 
 code(r'''
@@ -1537,7 +1537,7 @@ for i in range(3):
 axes[0][0].legend(fontsize=8)
 
 fig.tight_layout()
-show_figure(fig, 15, "Histograma de los residuos fuera del fold (Ec. 1) del entrenamiento, con la curva normal de "
+show_figure(fig, 14, "Histograma de los residuos fuera del fold (Ec. 1) del entrenamiento, con la curva normal de "
             "la misma media y desviación estándar: arriba con eje vertical lineal ((a) $f_1$, (b) $f_2$, "
             "(c) $f_3$) y abajo con eje vertical logarítmico, para ver las colas ((d) $f_1$, (e) $f_2$, (f) $f_3$).")
 ''')
@@ -1547,7 +1547,7 @@ md(r"""
 
 - **Escalas distintas:** la desviación estándar de $f_3$ es unas 3.5 veces la de $f_1$ (Tabla 16). Sumados tal cual, $f_3$ dominaría.
 - **Algo correlacionados:** de 0.19 a 0.26 (Tabla 16), por los episodios que aparecen en los tres modos.
-- **No son normales:** el centro es más estrecho y las colas más pesadas que las de una normal; del 1.2 al 1.8 % de los residuos está a más de 3 desviaciones estándar (normal: 0.27 %) (Figura 15).
+- **No son normales:** el centro es más estrecho y las colas más pesadas que las de una normal; del 1.2 al 1.8 % de los residuos está a más de 3 desviaciones estándar (normal: 0.27 %) (Figura 14).
 
 **Decisión:** se juntan con la **distancia de Mahalanobis**, que mide qué tan lejos está el vector de residuos del puente sano en unidades de su variación y descontando lo que los modos tienen en común:
 
@@ -1556,7 +1556,7 @@ D_i^2 = \left(\mathbf{r}_i - \bar{\mathbf{r}}\right)^\top \mathbf{S}^{-1} \left(
 \tag{10}
 $$
 
-donde $\mathbf{r}_i = (r_{1,i}, r_{2,i}, r_{3,i})$ es el vector de residuos de la medición $i$ (Ec. 1), y $\bar{\mathbf{r}}$ y $\mathbf{S}$ su media y su matriz de covarianza en el entrenamiento. Con residuos normales, $D^2$ del puente sano tendría media 3. Se calcula para todas las mediciones (Tabla 17, Figura 16).
+donde $\mathbf{r}_i = (r_{1,i}, r_{2,i}, r_{3,i})$ es el vector de residuos de la medición $i$ (Ec. 1), y $\bar{\mathbf{r}}$ y $\mathbf{S}$ su media y su matriz de covarianza en el entrenamiento. Con residuos normales, $D^2$ del puente sano tendría media 3. Se calcula para todas las mediciones (Tabla 17, Figura 15).
 """)
 
 code(r'''
@@ -1613,16 +1613,16 @@ for i in range(2):
 axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
 
 fig.tight_layout()
-show_figure(fig, 16, "Distancia de Mahalanobis al cuadrado (Ec. 10, escala logarítmica) por bloque: (a) todo el "
+show_figure(fig, 15, "Distancia de Mahalanobis al cuadrado (Ec. 10, escala logarítmica) por bloque: (a) todo el "
             "monitoreo y (b) desde el 01.07.1998. La línea discontinua roja marca el primer descenso de la pila.")
 ''')
 
 md(r"""
 **Qué se encontró:**
 
-- **Entrenamiento:** media de $D^2$ 3.00, mediana 1.24 y máximo 118, con episodios de varios días entre 10 y 30 (Tabla 17, Figura 16a). El invierno de prueba es igual.
+- **Entrenamiento:** media de $D^2$ 3.00, mediana 1.24 y máximo 118, con episodios de varios días entre 10 y 30 (Tabla 17, Figura 15a). El invierno de prueba es igual.
 - **Verano sano:** mediana 1.93 (por el desplazamiento de $f_2$) y horas del 15 y 16.07 con $D^2$ = 136.
-- **Con daño:** mediana 49, unas 40 veces la del entrenamiento, pero en los primeros días $D^2$ está entre 10 y 30, por debajo de esas horas aisladas del puente sano (Figura 16b).
+- **Con daño:** mediana 49, unas 40 veces la del entrenamiento, pero en los primeros días $D^2$ está entre 10 y 30, por debajo de esas horas aisladas del puente sano (Figura 15b).
 - Un límite sobre cada hora tendría que superar 136 y no detectaría los primeros días del daño. La diferencia útil es que las horas altas del puente sano son aisladas y el daño se mantiene.
 
 **Decisión:** el indicador es $D^2$ (Ec. 10). Falta tratar el ruido de las horas aisladas.
@@ -1692,7 +1692,7 @@ k = \frac{p}{100} \, (n - 1)
 \tag{12}
 $$
 
-contando desde 0 e interpolando si $k$ no es entero (`np.percentile(Z, p)`), donde $n$ es el número de valores. Cada medición con $Z > Z_\text{lím}$ es una **alarma**. Con el puente sano, $Z$ supera el límite en el $(100 - p)$ % de las horas. No se usa un límite teórico (chi-cuadrado) porque los residuos no son normales (Figura 15).
+contando desde 0 e interpolando si $k$ no es entero (`np.percentile(Z, p)`), donde $n$ es el número de valores. Cada medición con $Z > Z_\text{lím}$ es una **alarma**. Con el puente sano, $Z$ supera el límite en el $(100 - p)$ % de las horas. No se usa un límite teórico (chi-cuadrado) porque los residuos no son normales (Figura 14).
 
 ### 12.3 Elección de $\lambda$ y del percentil
 
@@ -1753,7 +1753,7 @@ show_table(pd.DataFrame(rows), 19, "Límite de alarma (Ec. 12), episodios de fal
 md(r"""
 **Qué se encontró** (Tabla 19): sin suavizar ($\lambda = 1$) hay de 24 a 56 episodios en 246 días (de 3 a 7 al mes). Suavizar los reduce mucho y casi no retrasa la detección: con $\lambda = 0.1$ y $p = 95$ hay 9 episodios (uno al mes) y el cambio de referencia se detecta en 3 horas. Con más suavizado o un percentil más alto hay algo menos de episodios, pero la detección tarda más.
 
-**Decisión:** $\lambda = 0.1$ y límite en el **percentil 95** del entrenamiento: un episodio de falsa alarma al mes se considera aceptable, y es la combinación que detecta más rápido entre las que lo cumplen (Figura 17).
+**Decisión:** $\lambda = 0.1$ y límite en el **percentil 95** del entrenamiento: un episodio de falsa alarma al mes se considera aceptable, y es la combinación que detecta más rápido entre las que lo cumplen (Figura 16).
 """)
 
 code(r'''
@@ -1801,13 +1801,13 @@ for i in range(3):
     axes[i].grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 17, "Indicador suavizado $Z$ (Ec. 11, λ = 0.1) del entrenamiento: histograma con eje horizontal "
+show_figure(fig, 16, "Indicador suavizado $Z$ (Ec. 11, λ = 0.1) del entrenamiento: histograma con eje horizontal "
             "(a) lineal y (b) logarítmico, con el límite en el percentil 95 (Ec. 12), y (c) en el tiempo, con las "
             "mediciones sobre el límite en rojo.")
 ''')
 
 md(r"""
-**Qué se encontró** (Figura 17): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite (8.5) deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10.11, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
+**Qué se encontró** (Figura 16): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite (8.5) deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10.11, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
 """)
 
 # ---------------------------------------------------------------- 13
@@ -1819,7 +1819,7 @@ md(r"""
 **Qué se hace:** con el sistema fijo (modelos de la Tabla 14, Ec. 10, $\lambda = 0.1$ y percentil 95), se evalúa una sola vez con los bloques de prueba:
 
 - **Puente sano (invierno y verano):** mediciones y episodios de falsa alarma (Tabla 20).
-- **Puente con daño:** **retraso** de la primera alarma desde el primer descenso de la pila y parte de las mediciones con daño en alarma (Tabla 21, Figura 18).
+- **Puente con daño:** **retraso** de la primera alarma desde el primer descenso de la pila y parte de las mediciones con daño en alarma (Tabla 21, Figura 17).
 
 ### 13.1 Falsas alarmas y retraso
 """)
@@ -1888,7 +1888,7 @@ for i in range(2):
 axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
 
 fig.tight_layout()
-show_figure(fig, 18, "Indicador suavizado $Z$ (Ec. 11) por bloque y límite de alarma (Ec. 12): (a) todo el monitoreo "
+show_figure(fig, 17, "Indicador suavizado $Z$ (Ec. 11) por bloque y límite de alarma (Ec. 12): (a) todo el monitoreo "
             "y (b) desde el 01.07.1998. La línea punteada roja marca el primer descenso de la pila.")
 ''')
 
@@ -1896,7 +1896,7 @@ md(r"""
 **Qué se encontró:**
 
 - **Invierno sano:** 4 mediciones en alarma (1.2 %), en un episodio el 17.12 (Tabla 20).
-- **Verano sano:** 40 mediciones en alarma (12.3 %), en un solo episodio del 15 al 17.07: el error de identificación de unas 8 horas del 15.07 sube $Z$ hasta unos 45, y tarda unos dos días en volver bajo el límite (Figura 18b).
+- **Verano sano:** 40 mediciones en alarma (12.3 %), en un solo episodio del 15 al 17.07: el error de identificación de unas 8 horas del 15.07 sube $Z$ hasta unos 45, y tarda unos dos días en volver bajo el límite (Figura 17b).
 - **Con daño:** primera alarma el 12.08 a las 08:00, **18.8 h** después del primer descenso, en la séptima medición con daño (entre las 14:00 del 11.08 y las 02:00 del 12.08 no hay mediciones). Desde ahí, el 100 % de las mediciones con daño quedan en alarma (Tabla 21).
 
 ### 13.2 Separación entre puente sano y dañado (curva ROC)
@@ -1908,7 +1908,7 @@ $$
 \tag{13}
 $$
 
-donde $Z_\text{daño}$ y $Z_\text{sano}$ son los indicadores de una medición con daño y una sana de prueba tomadas al azar: vale 1 si separa perfectamente y 0.5 si no separa nada. Se calcula para $Z$ y para $D^2$ sin suavizar (Figura 19).
+donde $Z_\text{daño}$ y $Z_\text{sano}$ son los indicadores de una medición con daño y una sana de prueba tomadas al azar: vale 1 si separa perfectamente y 0.5 si no separa nada. Se calcula para $Z$ y para $D^2$ sin suavizar (Figura 18).
 """)
 
 code(r'''
@@ -1945,12 +1945,12 @@ ax.legend(fontsize=8, loc="lower right")
 ax.grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 19, "Curva ROC de los bloques de prueba con $Z$ (Ec. 11) y con $D^2$ (Ec. 10), su área bajo la "
+show_figure(fig, 18, "Curva ROC de los bloques de prueba con $Z$ (Ec. 11) y con $D^2$ (Ec. 10), su área bajo la "
             "curva (Ec. 13) y el punto del límite elegido.")
 ''')
 
 md(r"""
-**Qué se encontró** (Figura 19):
+**Qué se encontró** (Figura 18):
 
 - El indicador separa casi perfectamente al puente sano del dañado: AUC = 0.992 con $Z$ y 0.988 con $D^2$.
 - El límite elegido detecta el 98.8 % de las mediciones con daño, con el 6.8 % de las sanas de prueba en alarma (44 de 644, casi todas del episodio del 15 al 17.07).
