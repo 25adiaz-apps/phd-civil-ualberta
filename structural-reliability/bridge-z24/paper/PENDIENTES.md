@@ -25,7 +25,7 @@ Lista de lo que falta revisar o agregar. Se revisa al final.
 
 ## Resultados
 
-- [ ] Redactados por Claude a partir de `z24_step_by_step.ipynb` (pasos 5 a 14): revisar la redacción y ajustarla a tu tono.
+- [ ] Redactados por Claude a partir de `z24_step_by_step.ipynb` (pasos 4 a 13): revisar la redacción y ajustarla a tu tono.
 - [ ] **Extensión:** el documento usa `shortarticle` (formato carta) y Resultados tiene 9 figuras y 6 tablas. Revisar el límite de páginas de la revista y decidir qué figuras o tablas quitar o pasar a material suplementario.
 - [ ] Las figuras de Resultados se generan con `make_results_figures.py` (repite los cálculos del notebook; tarda unos 2 minutos).
 
