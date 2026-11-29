@@ -309,43 +309,74 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 6. Figure: frequency of mode 2 during the damage preparation
+# 6. Figure: frequencies of the three modes during the damage preparation
 # ---------------------------------------------------------------
 # From 05.08.1998 to the first pier lowering (11.08.1998, 13:15) the system to lower the pier was installed.
-# Mode 2 shows the clearest change: at the same temperature it drops below the healthy cloud.
-# (Modes 1 and 3 stay inside the healthy cloud, so they are not shown.)
+# Top row: each mode vs temperature, preparation over the healthy cloud (f2 drops below it).
+# Bottom row: each mode in time, from 15.07.1998 (f1 and f3 rise for about a day on 06-07.08).
+import matplotlib.dates as mdates
+
 DAMAGE_START = pd.Timestamp("1998-08-11 13:15")   # first pier lowering
+WINDOW_START = pd.Timestamp("1998-07-15")         # three weeks before the preparation
 
 preparation = data[(data["start"] >= PREP_START) & (data["start"] < DAMAGE_START)]
+before = data[(data["start"] >= WINDOW_START) & (data["start"] < PREP_START)]
+print(f"Preparation measurements: {len(preparation)}")
 
-# Values quoted in the text: mean f2 between 20 and 35 °C, healthy bridge vs preparation
-healthy_warm = healthy[(healthy["T"] >= 20) & (healthy["T"] <= 35)]["f2"].dropna()
-preparation_warm = preparation[(preparation["T"] >= 20) & (preparation["T"] <= 35)]["f2"].dropna()
-change = (preparation_warm.mean() - healthy_warm.mean()) / healthy_warm.mean() * 100
-print(f"f2 between 20 and 35 °C: healthy {healthy_warm.mean():.3f} Hz (n = {len(healthy_warm)}), "
-      f"preparation {preparation_warm.mean():.3f} Hz (n = {len(preparation_warm)}), change = {change:.1f} %")
+# Values quoted in the text: median frequency between 20 and 35 °C, healthy bridge vs preparation
+healthy_warm = healthy[(healthy["T"] >= 20) & (healthy["T"] <= 35)]
+preparation_warm = preparation[(preparation["T"] >= 20) & (preparation["T"] <= 35)]
+for column in ["f1", "f2", "f3"]:
+    healthy_median = healthy_warm[column].median()
+    preparation_median = preparation_warm[column].median()
+    change = (preparation_median - healthy_median) / healthy_median * 100
+    print(f"{column} median between 20 and 35 °C: healthy {healthy_median:.3f} Hz, "
+          f"preparation {preparation_median:.3f} Hz, change = {change:.1f} %")
 
-fig, ax = plt.subplots(figsize=(3.35, 2.4))
-ax.plot(healthy["T"], healthy["f2"], ".", markersize=1.5, alpha=0.4, color="tab:blue",
-        label="Healthy (10.11.1997 to 04.08.1998)")
-ax.plot(preparation["T"], preparation["f2"], "^", markersize=2.5, color="tab:red",
-        label="Damage preparation (05.08 to 11.08.1998)")
-ax.axvline(0, color="gray", linestyle="--", linewidth=0.8)     # 0 °C
-ax.set_xlabel("Pavement temperature (°C)")
-ax.set_ylabel("$f_2$ (Hz)")
-ax.grid(alpha=0.3)
-ax.legend(loc="upper right", fontsize=6, markerscale=2.5, frameon=True)
+with plt.rc_context({"font.size": 7}):
+    fig, axes = plt.subplots(2, 3, figsize=(7.0, 3.9))
+    columns = ["f1", "f2", "f3"]
+    labels = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
 
-fig.tight_layout()
-fig.savefig(os.path.join(FIGURES_FOLDER, "damage_preparation_f2.pdf"))
-plt.close(fig)
+    for i in range(3):
+        column = columns[i]
+
+        # Top row: frequency vs pavement temperature
+        ax = axes[0][i]
+        ax.plot(healthy["T"], healthy[column], ".", markersize=1.5, alpha=0.4, color="tab:blue",
+                label="Healthy (10.11.1997 to 04.08.1998)")
+        ax.plot(preparation["T"], preparation[column], "^", markersize=2.5, color="tab:red",
+                label="Damage preparation (05.08 to 11.08.1998)")
+        ax.axvline(0, color="gray", linestyle="--", linewidth=0.8)     # 0 °C
+        ax.set_xlabel("Pavement temperature (°C)")
+        ax.set_ylabel(f"$f_{i + 1}$ (Hz)")
+        ax.set_title(labels[i], loc="left")
+        ax.grid(alpha=0.3)
+
+        # Bottom row: frequency in time, from three weeks before the preparation
+        ax = axes[1][i]
+        ax.plot(before["start"], before[column], ".", markersize=1.5, alpha=0.6, color="tab:blue")
+        ax.plot(preparation["start"], preparation[column], "^", markersize=2.5, color="tab:red")
+        ax.xaxis.set_major_locator(mdates.DayLocator(bymonthday=[15, 25, 5]))
+        ax.xaxis.set_major_formatter(mdates.DateFormatter("%d.%m"))
+        ax.set_xlabel("Date (1998)")
+        ax.set_ylabel(f"$f_{i + 1}$ (Hz)")
+        ax.set_title(labels[3 + i], loc="left")
+        ax.grid(alpha=0.3)
+
+    # One legend for the six panels
+    handles, legend_labels = axes[0][0].get_legend_handles_labels()
+    fig.legend(handles, legend_labels, loc="upper center", ncol=2, frameon=False, markerscale=2.5)
+
+    fig.tight_layout(rect=(0, 0, 1, 0.94))
+    fig.savefig(os.path.join(FIGURES_FOLDER, "damage_preparation.pdf"))
+    plt.close(fig)
 
 
 # ---------------------------------------------------------------
 # 7. Figure: division of the data (weekly folds, tests and excluded period)
 # ---------------------------------------------------------------
 # Same blocks and folds as machine-learning-project/z24_step_by_step.ipynb (step 3)
-import matplotlib.dates as mdates
 
 WINTER_TEST_START = pd.Timestamp("1997-12-15")    # healthy test block in winter (two weeks)
 WINTER_TEST_END = pd.Timestamp("1997-12-29")
