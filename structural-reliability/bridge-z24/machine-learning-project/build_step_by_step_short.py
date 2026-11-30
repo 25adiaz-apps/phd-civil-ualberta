@@ -1,4 +1,5 @@
-# Builds z24_step_by_step_short.ipynb (without outputs): shorter copy of z24_step_by_step.ipynb. After running it, execute the notebook:
+# Builds z24_step_by_step_short.ipynb (without outputs): shorter copy of z24_step_by_step.ipynb, ordered as a
+# machine learning workflow. After running it, execute the notebook:
 #   python build_step_by_step_short.py
 #   jupyter nbconvert --to notebook --execute --inplace z24_step_by_step_short.ipynb
 # Calculation cells are visible. Cells that only display a table or a figure carry the tag "hide-input",
@@ -30,28 +31,23 @@ def code_hidden(s):
 
 
 md(r"""
-# Z24: detección temprana de daño, paso a paso
+# Z24: detección temprana de daño con machine learning
 
 **Objetivo:** detectar el daño del puente lo antes posible a partir de sus frecuencias naturales, sin confundir con daño los cambios que produce la temperatura.
 
-**Principio:** todo se desarrolla solo con el puente sano, como en un puente real. Los datos con daño se usan solo para evaluar, al final.
+**Principio:** los modelos y el algoritmo de detección se construyen solo con el puente sano, como en un puente real. Los datos con daño se usan solo para evaluar, al final.
 
-Cada paso dice qué se hace, qué se encontró y qué se decide para el siguiente.
+Cada sección dice qué se hace, qué se encontró y qué se decide para la siguiente.
 
 **Índice**
-1. [Frecuencias frente a la temperatura](#sec1)
-2. [Preparación del daño](#sec2)
-3. [División de los datos y validación](#sec3)
-4. [Primer modelo: dos pendientes, una sobre 0 °C y otra bajo 0 °C](#sec4)
-5. [¿Importa la temperatura de las horas anteriores?](#sec5)
-6. [La historia de la temperatura en la regresión lineal](#sec6)
-7. [Red neuronal](#sec7)
-8. [Random forest](#sec8)
-9. [Elección del modelo de cada modo](#sec9)
-10. [Residuos en los bloques de prueba](#sec10)
-11. [Un indicador con los tres residuos](#sec11)
-12. [Suavizado en el tiempo y límite de alarma](#sec12)
-13. [Evaluación con los bloques de prueba](#sec13)
+1. [Datos](#sec1)
+2. [Análisis exploratorio](#sec2)
+3. [Limpieza de los datos](#sec3)
+4. [Conjuntos de entrenamiento, validación y prueba](#sec4)
+5. [Entrenamiento y evaluación de modelos](#sec5)
+6. [Modelo seleccionado para cada frecuencia](#sec6)
+7. [Algoritmo de detección de daño](#sec7)
+8. [Evaluación con los conjuntos de prueba](#sec8)
 """)
 
 code(r'''
@@ -99,9 +95,14 @@ def show_figure(fig, number, caption):
 md(r"""
 ---
 <a id="sec1"></a>
-## 1. Frecuencias frente a la temperatura
+## 1. Datos
 
-**Qué se hace:** se grafican las frecuencias de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$, identificadas cada hora en `z24_natural_frequencies_ems.ipynb`) frente a la temperatura del pavimento, $T$ (media de TP1 y TP2), con el puente sano (antes del 05.08.1998). También se calcula la temperatura de la losa, $T_\text{losa}$ (media de TDT2, TDT3, TDS1 y TDS2). Los códigos de error del registrador (100 °C o más) se dejan vacíos.
+**Qué se hace:** se juntan, para cada medición horaria del 10.11.1997 al 10.09.1998:
+
+- Las frecuencias de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$), identificadas en `z24_natural_frequencies_ems.ipynb`. Son las variables que se van a predecir.
+- La temperatura del pavimento, $T$ (media de los sensores TP1 y TP2), y la de la losa, $T_\text{losa}$ (media de TDT2, TDT3, TDS1 y TDS2). Son las variables de entrada candidatas. Los códigos de error del registrador (100 °C o más) se dejan vacíos.
+
+El puente sano va hasta el 04.08.1998.
 """)
 
 code(r'''
@@ -127,11 +128,21 @@ data = data.sort_values("start").reset_index(drop=True)
 healthy = data[data["start"] < PREP_START]
 
 correlation = healthy["T"].corr(healthy["T_slab"])
+print(f"All measurements: {len(data)}, from {data['start'].min():%d.%m.%Y} to {data['start'].max():%d.%m.%Y}")
 print(f"Healthy measurements: {len(healthy)}, from {healthy['start'].min():%d.%m.%Y} to {healthy['start'].max():%d.%m.%Y}")
 print(f"Correlation between pavement and slab temperature: {correlation:.3f}")
 print(f"Pavement: from {healthy['T'].min():.1f} to {healthy['T'].max():.1f} °C")
 print(f"Slab: from {healthy['T_slab'].min():.1f} to {healthy['T_slab'].max():.1f} °C")
 ''')
+
+# ---------------------------------------------------------------- 2
+md(r"""
+---
+<a id="sec2"></a>
+## 2. Análisis exploratorio
+
+**Qué se hace:** se grafican las frecuencias del puente sano frente a la temperatura del pavimento (Figura 1).
+""")
 
 code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4))
@@ -159,21 +170,23 @@ show_figure(fig, 1, "Frecuencia frente a la temperatura del pavimento, puente sa
 md(r"""
 **Qué se encontró:**
 
-- Las dos temperaturas tienen una correlación de 0.982, pero el pavimento tiene más rango (recibe el sol directo). Las dos se comparan como entrada en el paso 4.
+- Las dos temperaturas tienen una correlación de 0.982, pero el pavimento tiene más rango (recibe el sol directo). Las dos se comparan como entrada en la sección 5.1.
 - **Sobre 0 °C**, las frecuencias bajan poco al subir la temperatura ($f_1$, de unos 4.05 a 3.90 Hz entre 0 y 30 °C); $f_2$ casi no cambia. **Bajo 0 °C**, las tres suben con fuerza: el asfalto se congela y rigidiza el tablero (Figura 1).
 - Bajo 0 °C, con la misma temperatura la frecuencia cambia mucho ($f_2$, entre 5.2 y 5.8 Hz a −2 °C).
-- Hay puntos aislados lejos de la nube. Hipótesis: errores de identificación. No se quitan, porque en un monitoreo continuo tampoco se podrían revisar uno por uno.
+- Hay puntos aislados lejos de la nube. Hipótesis: errores de identificación.
 
-**Conclusión:** la relación no es lineal; tiene un quiebre en 0 °C.
+**Conclusión:** la relación no es lineal; tiene un quiebre en 0 °C. Los puntos aislados no se quitan, porque en un monitoreo continuo tampoco se podrían revisar uno por uno.
 """)
 
-# ---------------------------------------------------------------- 2
+# ---------------------------------------------------------------- 3
 md(r"""
 ---
-<a id="sec2"></a>
-## 2. Preparación del daño
+<a id="sec3"></a>
+## 3. Limpieza de los datos
 
-**Qué se hace:** del 05.08.1998 al primer descenso de la pila (11.08.1998, 13:15) se instaló el sistema para bajarla (Tabla 2 de `z24_modal_distributions.ipynb`). Se comparan esas mediciones con las del puente sano: sobre la nube (Figura 2), en el tiempo (Figura 3) y con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1).
+### 3.1 Preparación del daño
+
+**Qué se hace:** del 05.08.1998 al primer descenso de la pila (11.08.1998, 13:15) se instaló el sistema para bajarla (Tabla 2 de `z24_modal_distributions.ipynb`). Se comparan esas mediciones con las del puente sano: con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1), sobre la nube (Figura 2) y en el tiempo (Figura 3).
 """)
 
 code(r'''
@@ -256,15 +269,30 @@ md(r"""
 - Un aumento de masa solo bajaría las frecuencias; que unas suban y otras bajen indica que cambiaron las condiciones de apoyo de la pila.
 
 **Decisión:** las 158 mediciones de la preparación no representan al puente sano ni al daño. Se **excluyen** de todo.
+
+### 3.2 Mediciones incompletas
+
+**Qué se hace:** se cuentan las mediciones sin alguna de las tres frecuencias o sin alguna de las dos temperaturas.
 """)
 
-# ---------------------------------------------------------------- 3
+code(r'''
+# Complete measurements: the three frequencies and the two temperatures
+complete = (data["f1"].notna() & data["f2"].notna() & data["f3"].notna()
+            & data["T"].notna() & data["T_slab"].notna())
+print(f"Incomplete measurements: {(~complete).sum()} of {len(data)}")
+''')
+
+md(r"""
+**Decisión:** se quitan, porque sin frecuencia no hay nada que comparar y sin temperatura no se puede predecir. Las mediciones completas y fuera de la preparación son las **mediciones válidas**.
+""")
+
+# ---------------------------------------------------------------- 4
 md(r"""
 ---
-<a id="sec3"></a>
-## 3. División de los datos y validación
+<a id="sec4"></a>
+## 4. Conjuntos de entrenamiento, validación y prueba
 
-### 3.1 Bloques de entrenamiento y de prueba
+### 4.1 Conjuntos de prueba
 
 **Qué se hace:** se reservan tres bloques de prueba. El resto, hasta el 14.07.1998, es el **entrenamiento**.
 
@@ -272,27 +300,23 @@ md(r"""
 - **Puente sano, invierno:** dos semanas con helada, para probarlo también bajo 0 °C.
 - **Puente con daño:** desde el 11.08.1998, 13:15.
 
-Se quitan las mediciones sin alguna frecuencia o sin temperatura. Para el invierno se comparan tres pares de semanas con helada moderada (sin la helada más fría, para quedar dentro del rango del entrenamiento): cada medición bajo 0 °C que va a la prueba se le quita al entrenamiento (Tabla 2).
+Para el invierno se comparan tres pares de semanas con helada moderada (sin la helada más fría, para quedar dentro del rango del entrenamiento): cada medición bajo 0 °C que va a la prueba se le quita al entrenamiento (Tabla 2).
 """)
 
 code(r'''
 TEST_START = pd.Timestamp("1998-07-15")           # start of the healthy test block in summer
 
-# 1. Complete measurements: the three frequencies and the two temperatures
-complete = (data["f1"].notna() & data["f2"].notna() & data["f3"].notna()
-            & data["T"].notna() & data["T_slab"].notna())
-
-# 2. Complete measurements before the summer test
+# 1. Complete measurements before the summer test
 before_summer = data[complete & (data["start"] < TEST_START)]
 
-# 3. Candidate two-week periods: name, first day, day after the last day
+# 2. Candidate two-week periods: name, first day, day after the last day
 CANDIDATES = [
     ("01.12 al 14.12.1997", "1997-12-01", "1997-12-15"),
     ("15.12 al 28.12.1997", "1997-12-15", "1997-12-29"),
     ("12.01 al 25.01.1998", "1998-01-12", "1998-01-26"),
 ]
 
-# 4. Frost in the test and frost left for training, for each candidate
+# 3. Frost in the test and frost left for training, for each candidate
 rows = []
 for name, first_day, end_day in CANDIDATES:
     in_test = (before_summer["start"] >= pd.Timestamp(first_day)) & (before_summer["start"] < pd.Timestamp(end_day))
@@ -317,7 +341,7 @@ show_table(pd.DataFrame(rows), 2, "Pares de semanas candidatos para la prueba de
 md(r"""
 **Qué se encontró:** con el 01.12 o el 12.01, la prueba tendría más helada (152 y 144 mediciones bajo 0 °C), pero al entrenamiento le quedarían 573 y 581. Con el 15.12, la prueba tiene 82 y al entrenamiento le quedan 643.
 
-**Decisión:** la prueba de invierno va del **15.12 al 28.12.1997**: deja más helada para ajustar los modelos y aun así prueba el puente sano bajo 0 °C.
+**Decisión:** la prueba de invierno va del **15.12 al 28.12.1997**: deja más helada para ajustar los modelos y aun así prueba el puente sano bajo 0 °C (Tabla 3, Figura 4).
 """)
 
 code(r'''
@@ -341,7 +365,7 @@ def get_block(date):
 
 data["block"] = data["start"].apply(get_block)
 
-# 2. Valid measurements: complete and not in the preparation
+# 2. Valid measurements: complete and not in the preparation (section 3)
 data["valid"] = complete & (data["block"] != "Preparación del daño")
 ''')
 
@@ -351,7 +375,7 @@ BLOCK_USE = {
     "Entrenamiento": "Ajustar y comparar los modelos",
     "Prueba, puente sano (invierno)": "Solo evaluación: no debe indicar daño",
     "Prueba, puente sano (verano)": "Solo evaluación: no debe indicar daño",
-    "Preparación del daño": "Excluida (paso 2)",
+    "Preparación del daño": "Excluida (sección 3.1)",
     "Prueba, con daño": "Solo evaluación: cuánto tarda en detectar",
 }
 rows = []
@@ -397,9 +421,9 @@ md(r"""
 - El entrenamiento va de noviembre a mediados de julio (con un vacío en mayo) y cubre de −6.7 a 40.4 °C. Los bloques de prueba quedan dentro de ese rango (Tabla 3, Figura 4). Con la losa, solo 4 mediciones de prueba lo superan, por menos de 1.2 °C.
 - **Limitaciones:** la prueba de invierno solo tiene helada moderada, y el daño solo se puede probar en verano.
 
-### 3.2 ¿Por qué no un k-fold aleatorio?
+### 4.2 Validación: ¿por qué no un k-fold aleatorio?
 
-**Qué se hace:** los modelos se comparan con **validación cruzada de $k$ folds**: cada fold se predice con un modelo ajustado con los otros $k-1$. Para ver si los folds pueden ser aleatorios, se predice cada frecuencia copiando el valor de la hora anterior (Tabla 4).
+**Qué se hace:** los modelos se comparan con **validación cruzada de $k$ folds** dentro del entrenamiento: cada fold se predice con un modelo ajustado con los otros $k-1$. Para ver si los folds pueden ser aleatorios, se predice cada frecuencia copiando el valor de la hora anterior (Tabla 4).
 """)
 
 code(r'''
@@ -431,7 +455,7 @@ md(r"""
 
 **Decisión:** los folds se forman con **bloques de tiempo**.
 
-### 3.3 Tamaño del bloque
+### 4.3 Tamaño del bloque
 
 **Qué se hace:** se cuentan los episodios de helada del entrenamiento (para no partirlos) y se compara cuánta helada recibe cada fold con bloques de una semana o de un mes, repartidos por turnos en $k = 5$ folds (Tabla 5, Figura 5).
 """)
@@ -513,7 +537,7 @@ md(r"""
 
 **Decisión:** validación cruzada con **bloques de una semana repartidos por turnos en 5 folds**.
 
-### 3.4 Métrica
+### 4.4 Métrica
 
 El **residuo** de cada modo $m$ y medición $i$ y el error de un modelo (**RMSE**, raíz del error cuadrático medio, en Hz) son:
 
@@ -530,11 +554,15 @@ $$
 donde $f_{m,i}$ es la frecuencia medida, $\hat{f}_{m,i}$ la predicha por un modelo ajustado sin el fold de la medición $i$ y $n$ el número de mediciones. El RMSE se calcula por modo, en total y por separado bajo y sobre 0 °C: las mediciones bajo 0 °C son solo el 16 % del entrenamiento y el total escondería su error.
 """)
 
-# ---------------------------------------------------------------- 4
+# ---------------------------------------------------------------- 5
 md(r"""
 ---
-<a id="sec4"></a>
-## 4. Primer modelo: dos pendientes, una sobre 0 °C y otra bajo 0 °C
+<a id="sec5"></a>
+## 5. Entrenamiento y evaluación de modelos
+
+Cada modelo se entrena y se evalúa con la validación cruzada por semanas (sección 4). Se empieza por el más simple y se agrega complejidad solo cuando los residuos lo piden.
+
+### 5.1 Regresión lineal con dos pendientes
 
 **Qué se hace:** por el quiebre de la Figura 1, el primer modelo es una regresión lineal con la temperatura y la **temperatura bajo cero**, $\min(T, 0)$:
 
@@ -552,7 +580,7 @@ training["T_below_zero"] = np.minimum(training["T"], 0)
 training["T_slab_below_zero"] = np.minimum(training["T_slab"], 0)
 
 
-# 2. Week-blocked cross-validation (step 3): out-of-fold prediction of every training measurement
+# 2. Week-blocked cross-validation (section 4): out-of-fold prediction of every training measurement
 def cross_validate(model_name, features, mode):
     column = f"f{mode}"
     predictions = np.zeros(len(training))
@@ -700,13 +728,11 @@ md(r"""
 **Conclusión:** cerca de 0 °C, con la misma temperatura, unas veces el puente está mucho más rígido que otras. La temperatura del momento no basta para distinguirlo.
 """)
 
-# ---------------------------------------------------------------- 5
+# ---------------------------------------------------------------- 5.2
 md(r"""
----
-<a id="sec5"></a>
-## 5. ¿Importa la temperatura de las horas anteriores?
+### 5.2 Historia de la temperatura
 
-**Hipótesis:** si el puente viene de días de helada, sigue frío y rígido aunque el pavimento ya esté cerca de 0 °C. Entonces, cerca de 0 °C, el residuo del paso 4 debería ser mayor cuanto más fría haya sido la temperatura de las horas anteriores.
+**Hipótesis:** si el puente viene de días de helada, sigue frío y rígido aunque el pavimento ya esté cerca de 0 °C. Entonces, cerca de 0 °C, el residuo de la sección 5.1 debería ser mayor cuanto más fría haya sido la temperatura de las horas anteriores.
 
 **Qué se hace:** se calcula la **temperatura media de las últimas $w$ horas**:
 
@@ -786,20 +812,16 @@ show_table(pd.DataFrame(rows), 8, "Correlación entre el residuo del modelo de d
 md(r"""
 **Qué se encontró:**
 
-- **La hipótesis se cumple con el pavimento** (Figura 8a–c): si la media de las últimas 24 h fue negativa, los residuos son casi siempre positivos (en $f_1$, hasta 0.15 Hz); si fue positiva, quedan alrededor de 0. El efecto tiene un quiebre en 0 °C, como en el paso 4.
+- **La hipótesis se cumple con el pavimento** (Figura 8a–c): si la media de las últimas 24 h fue negativa, los residuos son casi siempre positivos (en $f_1$, hasta 0.15 Hz); si fue positiva, quedan alrededor de 0. El efecto tiene un quiebre en 0 °C, como en la sección 5.1.
 - La correlación es negativa en todos los casos y crece con la ventana: en $f_2$, de −0.13 con 6 h a −0.51 con una semana (Tabla 8). Con la losa es más débil.
 - No lo explica todo: en $f_2$ quedan residuos de 0 y de 0.3 Hz con la misma $\bar{T}_{24}$ (Figura 8b).
 
 **Decisión:** el modelo necesita la **historia de la temperatura**. Falta decidir qué ventanas y con qué forma.
 """)
 
-# ---------------------------------------------------------------- 6
+# ---------------------------------------------------------------- 5.3
 md(r"""
----
-<a id="sec6"></a>
-## 6. La historia de la temperatura en la regresión lineal
-
-### 6.1 ¿Qué ventanas?
+### 5.3 Regresión lineal con la historia de la temperatura
 
 **Qué se hace:** a la historia se le da la misma forma que a la temperatura del momento, con un quiebre en 0 °C:
 
@@ -818,7 +840,7 @@ for w in WINDOWS:
     training[f"T_slab_mean_{w}h_below_zero"] = np.minimum(training[f"T_slab_mean_{w}h"], 0)
 
 
-# 2. Input variables: two slopes (step 4) plus the history of the given windows (Eq. 5)
+# 2. Input variables: two slopes (section 5.1) plus the history of the given windows (Eq. 5)
 def linear_features(prefix, windows):
     features = [prefix, f"{prefix}_below_zero"]
     for w in windows:
@@ -827,8 +849,8 @@ def linear_features(prefix, windows):
     return features
 
 
-# 3. Options: no history (step 4), one window, all the windows
-OPTIONS = [("Dos pendientes (paso 4)", [])]
+# 3. Options: no history (section 5.1), one window, all the windows
+OPTIONS = [("Dos pendientes (sección 5.1)", [])]
 for w in WINDOWS:
     OPTIONS.append((f"+ ventana de {w} h", [w]))
 OPTIONS.append(("+ todas las ventanas", WINDOWS))
@@ -858,7 +880,7 @@ best_linear = {}
 for mode in MODES:
     column = f"RMSE f{mode} (Hz)"
     pavement_rows = linear_table[(linear_table["Temperatura"] == "Pavimento")
-                                 & (linear_table["Variables"] != "Dos pendientes (paso 4)")]
+                                 & (linear_table["Variables"] != "Dos pendientes (sección 5.1)")]
     best_row = pavement_rows.loc[pavement_rows[column].idxmin()]
     for option_label, windows in OPTIONS:
         if option_label == best_row["Variables"]:
@@ -904,7 +926,7 @@ md(r"""
 
 **Decisión:** desde aquí se usa solo la **temperatura del pavimento**.
 
-### 6.2 ¿Frío acumulado?
+### 5.4 Índice de congelamiento
 
 **Hipótesis:** bajo 0 °C, la rigidez depende de cuánto se ha congelado el pavimento en profundidad, es decir, del frío acumulado.
 
@@ -962,11 +984,9 @@ md(r"""
 **Decisión:** no se usa el índice de congelamiento. A la regresión lineal le falta aplanarse con el frío intenso y curvarse con el calor, y hay que darle a mano la forma de cada término. Se prueba un modelo que aprenda la forma por sí solo.
 """)
 
-# ---------------------------------------------------------------- 7
+# ---------------------------------------------------------------- 5.5
 md(r"""
----
-<a id="sec7"></a>
-## 7. Red neuronal
+### 5.5 Red neuronal
 
 **Qué se hace:** se prueba una **red neuronal** (perceptrón multicapa). Cada neurona calcula
 
@@ -985,7 +1005,7 @@ Se evalúa con la misma validación cruzada (Tabla 11, Figura 10).
 """)
 
 code(r'''
-# 1. Week-blocked cross-validation (step 3) of a neural network
+# 1. Week-blocked cross-validation (section 4) of a neural network
 def cross_validate_mlp(features, mode, hidden_layers, alpha):
     column = f"f{mode}"
     predictions = np.zeros(len(training))
@@ -1091,11 +1111,9 @@ md(r"""
 **Conclusión:** un modelo flexible mejora $f_1$ y $f_3$. Se prueba otro de distinta naturaleza.
 """)
 
-# ---------------------------------------------------------------- 8
+# ---------------------------------------------------------------- 5.6
 md(r"""
----
-<a id="sec8"></a>
-## 8. Random forest
+### 5.6 Random forest
 
 **Qué se hace:** el congelamiento puede producir cambios bruscos de rigidez, y la red forma transiciones suaves. Se prueba un **random forest**, que divide las variables por rangos. Cada **árbol de regresión** divide las mediciones con preguntas sobre una variable (por ejemplo, "¿$\bar{T}_{72}$ < −0.5 °C?") hasta llegar a grupos pequeños, las **hojas**, y predice la media de la hoja. El random forest promedia $B$ árboles:
 
@@ -1109,13 +1127,13 @@ donde $h_b(\mathbf{x})$ es la predicción del árbol $b$ para las entradas $\mat
 - Cada árbol usa una muestra al azar de las mediciones y, en cada división, unas pocas variables al azar.
 - **Entradas:** las mismas de la red. $B$ = 200 árboles, semilla 42.
 - **Hiperparámetros:** mínimo de mediciones por hoja (1, 5, 10, 20 o 50) y variables por división (1, 3, 5 o 7).
-- **Limitación:** fuera del rango del entrenamiento predice un valor constante; las temperaturas de prueba quedan dentro del rango (paso 3.1).
+- **Limitación:** fuera del rango del entrenamiento predice un valor constante; las temperaturas de prueba quedan dentro del rango (sección 4.1).
 
 Se evalúa con la misma validación cruzada (Tabla 12, Figura 11).
 """)
 
 code(r'''
-# 1. Week-blocked cross-validation (step 3) of a random forest
+# 1. Week-blocked cross-validation (section 4) of a random forest
 def cross_validate_forest(features, mode, min_samples_leaf, max_features):
     column = f"f{mode}"
     predictions = np.zeros(len(training))
@@ -1206,13 +1224,11 @@ md(r"""
 **Conclusión:** en $f_1$ y $f_3$ los tres tipos de modelo difieren en milésimas de Hz. Hace falta un criterio para elegir.
 """)
 
-# ---------------------------------------------------------------- 9
+# ---------------------------------------------------------------- 6
 md(r"""
 ---
-<a id="sec9"></a>
-## 9. Elección del modelo de cada modo
-
-### 9.1 Criterio: regla de un error estándar
+<a id="sec6"></a>
+## 6. Modelo seleccionado para cada frecuencia
 
 **Qué se hace:** el RMSE cambia de un fold a otro, así que el menor RMSE puede ganar por azar. La **regla de un error estándar** elige el modelo más simple que cumple
 
@@ -1370,124 +1386,25 @@ md(r"""
 | $f_3$ | Random forest (Ec. 8) | $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$ | 200 árboles, mínimo 20 por hoja, 7 variables por división | 0.1015 |
 """)
 
-# ---------------------------------------------------------------- 10
+# ---------------------------------------------------------------- 7
 md(r"""
 ---
-<a id="sec10"></a>
-## 10. Residuos en los bloques de prueba
+<a id="sec7"></a>
+## 7. Algoritmo de detección de daño
 
-**Qué se hace:** cada modelo de la Tabla 14 se ajusta con todo el entrenamiento y predice las mediciones válidas de los bloques de prueba; las entradas se calculan con la medición actual y las anteriores (Ec. 4). En el entrenamiento se usan los residuos fuera del fold del modelo elegido, para comparar con mediciones que el modelo no vio (Tabla 15, Figura 13).
+El algoritmo convierte los residuos de los tres modelos en una alarma. Se construye y se calibra solo con el entrenamiento.
+
+### 7.1 Residuos del puente sano
+
+**Qué se hace:** se calculan los residuos fuera del fold (Ec. 1) del modelo elegido de cada modo (Tabla 14). Como no se sabe qué modo cambiará con el daño, se usan los tres. Para juntarlos se mira su escala, su correlación (Tabla 15) y su distribución (Figura 13).
 """)
 
 code(r'''
-# 1. Variables of the linear model (Eq. 5) for all the measurements
-data["T_below_zero"] = np.minimum(data["T"], 0)
-for w in WINDOWS:
-    data[f"T_mean_{w}h_below_zero"] = np.minimum(data[f"T_mean_{w}h"], 0)
-
-# 2. Measurements to predict: the valid ones of the test blocks
-test = data[data["valid"] & (data["block"] != "Entrenamiento")].copy()
-
-# 3. f1: neural network with two layers of 30 and alpha = 0.01 (Table 14)
-scaler = StandardScaler()
-x_training = scaler.fit_transform(training[FLEXIBLE_FEATURES])
-f1_mean = training["f1"].mean()
-f1_std = training["f1"].std()
-network = MLPRegressor(hidden_layer_sizes=(30, 30), alpha=0.01, early_stopping=True, max_iter=2000,
-                       random_state=SEED)
-network.fit(x_training, (training["f1"] - f1_mean) / f1_std)
-test["predicted_f1"] = network.predict(scaler.transform(test[FLEXIBLE_FEATURES])) * f1_std + f1_mean
-
-# 4. f2: linear regression with the one-week window (Table 14)
-F2_FEATURES = linear_features("T", [168])
-linear_model = LinearRegression()
-linear_model.fit(training[F2_FEATURES], training["f2"])
-test["predicted_f2"] = linear_model.predict(test[F2_FEATURES])
-
-# 5. f3: random forest with leaves of at least 20 and 7 variables per split (Table 14)
-forest = RandomForestRegressor(n_estimators=200, min_samples_leaf=20, max_features=7, random_state=SEED, n_jobs=-1)
-forest.fit(training[FLEXIBLE_FEATURES], training["f3"])
-test["predicted_f3"] = forest.predict(test[FLEXIBLE_FEATURES])
-
-# 6. Residuals (Eq. 1): test blocks with the final models, training out of the fold (step 9)
+# 1. Out-of-fold residuals (Eq. 1) of the chosen model of each mode (Table 14)
 for mode in MODES:
-    test[f"residual_f{mode}"] = test[f"f{mode}"] - test[f"predicted_f{mode}"]
     training[f"residual_f{mode}"] = training[f"f{mode}"] - predict_candidate(chosen_models[mode], mode)
 
-# 7. One table with the residuals of all the blocks, in time order
-columns = ["start", "block", "T", "residual_f1", "residual_f2", "residual_f3"]
-residuals_all = pd.concat([training[columns], test[columns]]).sort_values("start")
-''')
-
-code_hidden(r'''
-# Mean and standard deviation of the residual of each mode in each block
-rows = []
-for block in BLOCK_USE:
-    block_rows = residuals_all[residuals_all["block"] == block]
-    if len(block_rows) == 0:
-        continue                                  # the preparation has no valid measurements
-    row = {"Bloque": block, "Mediciones": len(block_rows)}
-    for mode in MODES:
-        row[f"Media f{mode} (Hz)"] = block_rows[f"residual_f{mode}"].mean()
-        row[f"Desv. est. f{mode} (Hz)"] = block_rows[f"residual_f{mode}"].std()
-    rows.append(row)
-show_table(pd.DataFrame(rows), 15, "Media y desviación estándar del residuo (Ec. 1) de cada modo en cada bloque. "
-           "Entrenamiento: residuos fuera del fold; bloques de prueba: modelos ajustados con todo el entrenamiento.",
-           decimals=4)
-''')
-
-code_hidden(r'''
-# Residuals in time: left column the whole monitoring, right column from 01.07.1998 on
-#    (start of the period, column of the figure)
-PERIODS = [(data["start"].min(), 0), (pd.Timestamp("1998-07-01"), 1)]
-
-fig, axes = plt.subplots(3, 2, figsize=(14, 8), sharey="row")
-for period_start, col in PERIODS:
-    period_rows = residuals_all[residuals_all["start"] >= period_start]
-    for i in range(3):
-        mode = MODES[i]
-        ax = axes[i][col]
-        for block in BLOCK_USE:
-            block_rows = period_rows[period_rows["block"] == block]
-            if len(block_rows) > 0:
-                ax.plot(block_rows["start"], block_rows[f"residual_f{mode}"], ".", markersize=2,
-                        color=COLORS[block], label=block)
-        ax.axhline(0, color="black", linewidth=1)
-        ax.axvline(DAMAGE_START, color="tab:red", linestyle="--")
-        ax.set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
-        ax.set_title(labels[2 * i + col], loc="left")
-        ax.tick_params(axis="x", labelrotation=30)
-        ax.grid(alpha=0.3)
-axes[0][0].legend(markerscale=6, fontsize=7, loc="upper left")
-
-fig.tight_layout()
-show_figure(fig, 13, "Residuos (Ec. 1) de los modelos elegidos (Tabla 14), por bloque: a la izquierda del 10.11.1997 "
-            "al 10.09.1998 ((a) $f_1$, (c) $f_2$, (e) $f_3$) y a la derecha desde el 01.07.1998 ((b) $f_1$, "
-            "(d) $f_2$, (f) $f_3$). La línea discontinua roja marca el primer descenso de la pila (11.08.1998, 13:15).")
-''')
-
-md(r"""
-**Qué se encontró:**
-
-- **Puente sano, invierno:** residuos como los del entrenamiento; medias de 0.007 a 0.023 Hz (Tabla 15, Figura 13a, c y e).
-- **Puente sano, verano** (Figura 13b, d y f): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15 y 16.07 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
-- **Puente con daño:** $f_2$ es el modo más sensible; baja por escalones hasta −0.5 Hz (media −0.410 Hz, unas 6.5 desviaciones estándar). $f_1$ y $f_3$ bajan unas 2 desviaciones estándar.
-- En el entrenamiento hay episodios de varios días con residuos del mismo signo en los tres modos (diciembre, febrero).
-
-**Decisión:** se mantienen los modelos de la Tabla 14. Falta convertir los tres residuos de cada medición en una alarma.
-""")
-
-# ---------------------------------------------------------------- 11
-md(r"""
----
-<a id="sec11"></a>
-## 11. Un indicador con los tres residuos
-
-**Qué se hace:** como no se sabe qué modo cambiará con el daño, se usan los tres residuos. Para juntarlos, se mira en el entrenamiento (fuera del fold) su escala, su correlación (Tabla 16) y su distribución (Figura 14).
-""")
-
-code(r'''
-# Training residuals (out of the fold, step 10) of the three modes
+# 2. The three residuals of every training measurement
 RESIDUAL_COLUMNS = ["residual_f1", "residual_f2", "residual_f3"]
 training_residuals = training[RESIDUAL_COLUMNS]
 ''')
@@ -1502,7 +1419,7 @@ for mode in MODES:
     for other_mode in MODES:
         row[f"Correlación con f{other_mode}"] = correlation.loc[column, f"residual_f{other_mode}"]
     rows.append(row)
-show_table(pd.DataFrame(rows), 16, "Desviación estándar del residuo (Ec. 1) de cada modo y correlación entre los "
+show_table(pd.DataFrame(rows), 15, "Desviación estándar del residuo (Ec. 1) de cada modo y correlación entre los "
            "residuos de los tres modos, en el entrenamiento (fuera del fold).", decimals=3)
 ''')
 
@@ -1537,7 +1454,7 @@ for i in range(3):
 axes[0][0].legend(fontsize=8)
 
 fig.tight_layout()
-show_figure(fig, 14, "Histograma de los residuos fuera del fold (Ec. 1) del entrenamiento, con la curva normal de "
+show_figure(fig, 13, "Histograma de los residuos fuera del fold (Ec. 1) del entrenamiento, con la curva normal de "
             "la misma media y desviación estándar: arriba con eje vertical lineal ((a) $f_1$, (b) $f_2$, "
             "(c) $f_3$) y abajo con eje vertical logarítmico, para ver las colas ((d) $f_1$, (e) $f_2$, (f) $f_3$).")
 ''')
@@ -1545,18 +1462,22 @@ show_figure(fig, 14, "Histograma de los residuos fuera del fold (Ec. 1) del entr
 md(r"""
 **Qué se encontró:**
 
-- **Escalas distintas:** la desviación estándar de $f_3$ es unas 3.5 veces la de $f_1$ (Tabla 16). Sumados tal cual, $f_3$ dominaría.
-- **Algo correlacionados:** de 0.19 a 0.26 (Tabla 16), por los episodios que aparecen en los tres modos.
-- **No son normales:** el centro es más estrecho y las colas más pesadas que las de una normal; del 1.2 al 1.8 % de los residuos está a más de 3 desviaciones estándar (normal: 0.27 %) (Figura 14).
+- **Escalas distintas:** la desviación estándar de $f_3$ es unas 3.5 veces la de $f_1$ (Tabla 15). Sumados tal cual, $f_3$ dominaría.
+- **Algo correlacionados:** de 0.19 a 0.26 (Tabla 15).
+- **No son normales:** el centro es más estrecho y las colas más pesadas que las de una normal; del 1.2 al 1.8 % de los residuos está a más de 3 desviaciones estándar (normal: 0.27 %) (Figura 13).
 
-**Decisión:** se juntan con la **distancia de Mahalanobis**, que mide qué tan lejos está el vector de residuos del puente sano en unidades de su variación y descontando lo que los modos tienen en común:
+**Decisión:** los tres residuos se juntan con la distancia de Mahalanobis.
+
+### 7.2 Indicador: distancia de Mahalanobis
+
+**Qué se hace:** la **distancia de Mahalanobis** mide qué tan lejos está el vector de residuos de una medición del comportamiento del puente sano, en unidades de su variación y descontando lo que los modos tienen en común:
 
 $$
 D_i^2 = \left(\mathbf{r}_i - \bar{\mathbf{r}}\right)^\top \mathbf{S}^{-1} \left(\mathbf{r}_i - \bar{\mathbf{r}}\right)
 \tag{10}
 $$
 
-donde $\mathbf{r}_i = (r_{1,i}, r_{2,i}, r_{3,i})$ es el vector de residuos de la medición $i$ (Ec. 1), y $\bar{\mathbf{r}}$ y $\mathbf{S}$ su media y su matriz de covarianza en el entrenamiento. Con residuos normales, $D^2$ del puente sano tendría media 3. Se calcula para todas las mediciones (Tabla 17, Figura 15).
+donde $\mathbf{r}_i = (r_{1,i}, r_{2,i}, r_{3,i})$ es el vector de residuos de la medición $i$ (Ec. 1), y $\bar{\mathbf{r}}$ y $\mathbf{S}$ su media y su matriz de covarianza en el entrenamiento. Con residuos normales, $D^2$ del puente sano tendría media 3. Se calcula para el entrenamiento.
 """)
 
 code(r'''
@@ -1575,68 +1496,19 @@ def mahalanobis_squared(residual_table):
     return distances
 
 
-residuals_all["D2"] = mahalanobis_squared(residuals_all)
-''')
-
-code_hidden(r'''
-# Summary of D2 in each block
-rows = []
-for block in BLOCK_USE:
-    block_rows = residuals_all[residuals_all["block"] == block]
-    if len(block_rows) == 0:
-        continue                                  # the preparation has no valid measurements
-    rows.append({
-        "Bloque": block,
-        "Mediciones": len(block_rows),
-        "Media de D²": block_rows["D2"].mean(),
-        "Mediana de D²": block_rows["D2"].median(),
-        "D² máximo": block_rows["D2"].max(),
-    })
-show_table(pd.DataFrame(rows), 17, "Distancia de Mahalanobis al cuadrado (Ec. 10) en cada bloque.", decimals=2)
-''')
-
-code_hidden(r'''
-fig, axes = plt.subplots(2, 1, figsize=(13, 7))
-PANELS = [(data["start"].min(), "(a)"), (pd.Timestamp("1998-07-01"), "(b)")]
-for i in range(2):
-    period_start, panel_label = PANELS[i]
-    period_rows = residuals_all[residuals_all["start"] >= period_start]
-    for block in BLOCK_USE:
-        block_rows = period_rows[period_rows["block"] == block]
-        if len(block_rows) > 0:
-            axes[i].plot(block_rows["start"], block_rows["D2"], ".", markersize=2, color=COLORS[block], label=block)
-    axes[i].axvline(DAMAGE_START, color="tab:red", linestyle="--")
-    axes[i].set_yscale("log")
-    axes[i].set_ylabel("$D^2$")
-    axes[i].set_title(panel_label, loc="left")
-    axes[i].grid(alpha=0.3)
-axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
-
-fig.tight_layout()
-show_figure(fig, 15, "Distancia de Mahalanobis al cuadrado (Ec. 10, escala logarítmica) por bloque: (a) todo el "
-            "monitoreo y (b) desde el 01.07.1998. La línea discontinua roja marca el primer descenso de la pila.")
+training["D2"] = mahalanobis_squared(training)
+print(f"Training D2: mean {training['D2'].mean():.2f}, median {training['D2'].median():.2f}, "
+      f"maximum {training['D2'].max():.1f}")
 ''')
 
 md(r"""
-**Qué se encontró:**
+**Qué se encontró:** en el entrenamiento, $D^2$ tiene media 3.00, pero mediana 1.24 y máximo de unos 118. Casi todas las horas tienen $D^2$ pequeño y unas pocas, aisladas, muy grande (los puntos aislados de la Figura 1). Un límite sobre cada hora daría alarma con esas horas, mientras que un daño real se mantiene en el tiempo.
 
-- **Entrenamiento:** media de $D^2$ 3.00, mediana 1.24 y máximo 118, con episodios de varios días entre 10 y 30 (Tabla 17, Figura 15a). El invierno de prueba es igual.
-- **Verano sano:** mediana 1.93 (por el desplazamiento de $f_2$) y horas del 15 y 16.07 con $D^2$ = 136.
-- **Con daño:** mediana 49, unas 40 veces la del entrenamiento, pero en los primeros días $D^2$ está entre 10 y 30, por debajo de esas horas aisladas del puente sano (Figura 15b).
-- Un límite sobre cada hora tendría que superar 136 y no detectaría los primeros días del daño. La diferencia útil es que las horas altas del puente sano son aisladas y el daño se mantiene.
+**Decisión:** el indicador es $D^2$, suavizado en el tiempo para que una hora aislada no dé alarma.
 
-**Decisión:** el indicador es $D^2$ (Ec. 10). Falta tratar el ruido de las horas aisladas.
-""")
+### 7.3 Suavizado en el tiempo (EWMA)
 
-# ---------------------------------------------------------------- 12
-md(r"""
----
-<a id="sec12"></a>
-## 12. Suavizado en el tiempo y límite de alarma
-
-### 12.1 Suavizado
-
-**Qué se hace:** la alarma se basa en un **promedio móvil exponencial** (EWMA, *exponentially weighted moving average*) de $D^2$, calculado medición por medición en orden de tiempo:
+**Qué se hace:** se calcula un **promedio móvil exponencial** (EWMA, *exponentially weighted moving average*) de $D^2$, medición por medición en orden de tiempo:
 
 $$
 Z_i = \lambda \, D_i^2 + (1 - \lambda) \, Z_{i-1}
@@ -1646,9 +1518,9 @@ $$
 donde $D_i^2$ es la distancia de Mahalanobis de la medición $i$ (Ec. 10), $Z_{i-1}$ el indicador de la medición anterior y $\lambda$ (entre 0 y 1) el peso de la actual; $Z_1 = D_1^2$.
 
 - La medición de hace $k$ horas pesa $\lambda (1 - \lambda)^k$. Con $\lambda$ grande, $Z$ reacciona rápido pero tiene más ruido; con $\lambda$ pequeño, una hora mala casi no lo mueve, pero responde más lento. Con $\lambda = 1$, $Z = D^2$.
-- $\lambda$ es un hiperparámetro (paso 12.3). Se prueban $\lambda$ = 1, 0.3, 0.1 y 0.05.
+- $\lambda$ es un hiperparámetro (sección 7.5). Se prueban $\lambda$ = 1, 0.3, 0.1 y 0.05.
 
-**Tabla 18.** Ejemplo ilustrativo del cálculo de $Z$ (Ec. 11) con $\lambda = 0.1$ (valores inventados, no del puente).
+**Tabla 16.** Ejemplo ilustrativo del cálculo de $Z$ (Ec. 11) con $\lambda = 0.1$ (valores inventados, no del puente).
 
 | Hora | $D^2$ | Cálculo | $Z$ |
 |---|---|---|---|
@@ -1677,13 +1549,14 @@ def ewma(values, smoothing):
     return smoothed
 
 
+# Smoothed indicator of the training measurements (already in time order) for each lambda
 LAMBDAS = [1, 0.3, 0.1, 0.05]
 for smoothing in LAMBDAS:
-    residuals_all[f"Z_{smoothing}"] = ewma(residuals_all["D2"], smoothing)
+    training[f"Z_{smoothing}"] = ewma(training["D2"], smoothing)
 ''')
 
 md(r"""
-### 12.2 Límite de alarma
+### 7.4 Límite de alarma
 
 **Qué se hace:** el límite $Z_\text{lím}$ es el percentil $p$ de los valores de $Z$ del entrenamiento: se ordenan de menor a mayor y se toma el que está en la posición
 
@@ -1692,11 +1565,11 @@ k = \frac{p}{100} \, (n - 1)
 \tag{12}
 $$
 
-contando desde 0 e interpolando si $k$ no es entero (`np.percentile(Z, p)`), donde $n$ es el número de valores. Cada medición con $Z > Z_\text{lím}$ es una **alarma**. Con el puente sano, $Z$ supera el límite en el $(100 - p)$ % de las horas. No se usa un límite teórico (chi-cuadrado) porque los residuos no son normales (Figura 14).
+contando desde 0 e interpolando si $k$ no es entero (`np.percentile(Z, p)`), donde $n$ es el número de valores. Cada medición con $Z > Z_\text{lím}$ es una **alarma**. Con el puente sano, $Z$ supera el límite en el $(100 - p)$ % de las horas. No se usa un límite teórico (chi-cuadrado) porque los residuos no son normales (Figura 13).
 
-### 12.3 Elección de $\lambda$ y del percentil
+### 7.5 Elección de $\lambda$ y del percentil
 
-**Qué se hace:** el objetivo es detectar el daño temprano con pocas falsas alarmas. Se comparan combinaciones de $\lambda$ y $p$ solo con el entrenamiento (246 días), con dos medidas (Tabla 19):
+**Qué se hace:** el objetivo es detectar el daño temprano con pocas falsas alarmas. Se comparan combinaciones de $\lambda$ y $p$ con el entrenamiento (246 días) y dos medidas (Tabla 17):
 
 - **Episodios de falsa alarma:** alarmas separadas por menos de 24 h cuentan como un episodio (una inspección).
 - **Horas para detectar un cambio de referencia:** $D^2$ pasa de la mediana del entrenamiento a su percentil 99 y se queda ahí. Es un cambio inventado, sin datos del daño.
@@ -1716,9 +1589,8 @@ def count_episodes(alarm, starts):
 
 
 # 2. Reference sustained change: D2 jumps from its typical healthy level to its 99th percentile
-training_rows = residuals_all[residuals_all["block"] == "Entrenamiento"]
-healthy_level = training_rows["D2"].median()
-reference_level = np.percentile(training_rows["D2"], 99)
+healthy_level = training["D2"].median()
+reference_level = np.percentile(training["D2"], 99)
 print(f"Typical healthy D2 (median): {healthy_level:.2f}; reference level (99th percentile): {reference_level:.1f}")
 
 # 3. Limit (Eq. 12), training episodes and detection hours of each combination
@@ -1726,9 +1598,9 @@ PERCENTILES = [90, 95, 97.5, 99]
 rows = []
 for smoothing in LAMBDAS:
     for percentile in PERCENTILES:
-        z_training = training_rows[f"Z_{smoothing}"]
+        z_training = training[f"Z_{smoothing}"]
         limit = np.percentile(z_training, percentile)
-        episodes = count_episodes(z_training > limit, training_rows["start"])
+        episodes = count_episodes(z_training > limit, training["start"])
 
         # Hours until Z (Eq. 11) passes the limit after the reference change (at most 1000)
         z = healthy_level
@@ -1745,25 +1617,24 @@ for smoothing in LAMBDAS:
 ''')
 
 code_hidden(r'''
-show_table(pd.DataFrame(rows), 19, "Límite de alarma (Ec. 12), episodios de falsa alarma en el entrenamiento y horas "
+show_table(pd.DataFrame(rows), 17, "Límite de alarma (Ec. 12), episodios de falsa alarma en el entrenamiento y horas "
            "para detectar el cambio sostenido de referencia, para cada combinación de λ (Ec. 11) y percentil.",
            decimals=1)
 ''')
 
 md(r"""
-**Qué se encontró** (Tabla 19): sin suavizar ($\lambda = 1$) hay de 24 a 56 episodios en 246 días (de 3 a 7 al mes). Suavizar los reduce mucho y casi no retrasa la detección: con $\lambda = 0.1$ y $p = 95$ hay 9 episodios (uno al mes) y el cambio de referencia se detecta en 3 horas. Con más suavizado o un percentil más alto hay algo menos de episodios, pero la detección tarda más.
+**Qué se encontró** (Tabla 17): sin suavizar ($\lambda = 1$) hay de 24 a 56 episodios en 246 días (de 3 a 7 al mes). Suavizar los reduce mucho y casi no retrasa la detección: con $\lambda = 0.1$ y $p = 95$ hay 9 episodios (uno al mes) y el cambio de referencia se detecta en 3 horas. Con más suavizado o un percentil más alto hay algo menos de episodios, pero la detección tarda más.
 
-**Decisión:** $\lambda = 0.1$ y límite en el **percentil 95** del entrenamiento: un episodio de falsa alarma al mes se considera aceptable, y es la combinación que detecta más rápido entre las que lo cumplen (Figura 16).
+**Decisión:** $\lambda = 0.1$ y límite en el **percentil 95** del entrenamiento: un episodio de falsa alarma al mes se considera aceptable, y es la combinación que detecta más rápido entre las que lo cumplen (Figura 14).
 """)
 
 code(r'''
 # Chosen smoothing and limit
 LAMBDA = 0.1
 PERCENTILE = 95
-residuals_all["Z"] = residuals_all[f"Z_{LAMBDA}"]
-training_rows = residuals_all[residuals_all["block"] == "Entrenamiento"]
-Z_LIMIT = np.percentile(training_rows["Z"], PERCENTILE)
-print(f"Limit: Z_lim = {Z_LIMIT:.2f} (percentile {PERCENTILE} of {len(training_rows)} training values)")
+training["Z"] = training[f"Z_{LAMBDA}"]
+Z_LIMIT = np.percentile(training["Z"], PERCENTILE)
+print(f"Limit: Z_lim = {Z_LIMIT:.2f} (percentile {PERCENTILE} of {len(training)} training values)")
 ''')
 
 code_hidden(r'''
@@ -1771,10 +1642,10 @@ fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
 # (a) Histogram of Z in the training, linear axis (bins of equal width)
 # (b) The same histogram with a logarithmic horizontal axis (bins of equal width in logarithmic scale)
-linear_bins = np.linspace(0, training_rows["Z"].max(), 60)
-log_bins = np.logspace(np.log10(training_rows["Z"].min()), np.log10(training_rows["Z"].max()), 60)
+linear_bins = np.linspace(0, training["Z"].max(), 60)
+log_bins = np.logspace(np.log10(training["Z"].min()), np.log10(training["Z"].max()), 60)
 for i, bins in [(0, linear_bins), (1, log_bins)]:
-    axes[i].hist(training_rows["Z"], bins=bins, color="tab:blue", alpha=0.7)
+    axes[i].hist(training["Z"], bins=bins, color="tab:blue", alpha=0.7)
     axes[i].axvline(Z_LIMIT, color="tab:red", linestyle="--", label=f"Límite $Z_{{lím}}$ = {Z_LIMIT:.1f}")
     axes[i].set_ylabel("Mediciones")
     axes[i].text(Z_LIMIT * 1.1, axes[i].get_ylim()[1] * 0.8, f"{100 - PERCENTILE} %\nalarmas", color="tab:red")
@@ -1785,10 +1656,10 @@ axes[1].set_xscale("log")
 axes[1].set_xlabel("$Z$ (Ec. 11, escala logarítmica)")
 
 # (c) Z in time, with the alarms in red
-alarm = training_rows["Z"] > Z_LIMIT
-axes[2].plot(training_rows.loc[~alarm, "start"], training_rows.loc[~alarm, "Z"], ".", markersize=2,
+alarm = training["Z"] > Z_LIMIT
+axes[2].plot(training.loc[~alarm, "start"], training.loc[~alarm, "Z"], ".", markersize=2,
              color="tab:blue", label="Normal")
-axes[2].plot(training_rows.loc[alarm, "start"], training_rows.loc[alarm, "Z"], ".", markersize=2,
+axes[2].plot(training.loc[alarm, "start"], training.loc[alarm, "Z"], ".", markersize=2,
              color="tab:red", label="Alarma")
 axes[2].axhline(Z_LIMIT, color="tab:red", linestyle="--")
 axes[2].set_yscale("log")
@@ -1801,31 +1672,141 @@ for i in range(3):
     axes[i].grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 16, "Indicador suavizado $Z$ (Ec. 11, λ = 0.1) del entrenamiento: histograma con eje horizontal "
+show_figure(fig, 14, "Indicador suavizado $Z$ (Ec. 11, λ = 0.1) del entrenamiento: histograma con eje horizontal "
             "(a) lineal y (b) logarítmico, con el límite en el percentil 95 (Ec. 12), y (c) en el tiempo, con las "
             "mediciones sobre el límite en rojo.")
 ''')
 
 md(r"""
-**Qué se encontró** (Figura 16): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite (8.5) deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10.11, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
+**Qué se encontró** (Figura 14): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10.11, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
+
+### 7.6 Resumen del algoritmo
+
+Para cada medición nueva, en orden de tiempo:
+
+1. Calcular $T$ y sus medias de las últimas 6, 12, 24, 48, 72 y 168 h (Ec. 4).
+2. Predecir $f_1$, $f_2$ y $f_3$ con los modelos de la Tabla 14 y calcular los tres residuos (Ec. 1).
+3. Calcular $D^2$ con la media y la covarianza de los residuos del entrenamiento (Ec. 10).
+4. Actualizar $Z$ con $\lambda = 0.1$ (Ec. 11).
+5. Dar **alarma** si $Z > Z_\text{lím}$, el percentil 95 de $Z$ en el entrenamiento (Ec. 12).
 """)
 
-# ---------------------------------------------------------------- 13
+# ---------------------------------------------------------------- 8
 md(r"""
 ---
-<a id="sec13"></a>
-## 13. Evaluación con los bloques de prueba
+<a id="sec8"></a>
+## 8. Evaluación con los conjuntos de prueba
 
-**Qué se hace:** con el sistema fijo (modelos de la Tabla 14, Ec. 10, $\lambda = 0.1$ y percentil 95), se evalúa una sola vez con los bloques de prueba:
+El sistema queda fijo: modelos de la Tabla 14 y algoritmo de la sección 7.6. Se evalúa una sola vez con los tres bloques de prueba.
 
-- **Puente sano (invierno y verano):** mediciones y episodios de falsa alarma (Tabla 20).
-- **Puente con daño:** **retraso** de la primera alarma desde el primer descenso de la pila y parte de las mediciones con daño en alarma (Tabla 21, Figura 17).
+### 8.1 Residuos
 
-### 13.1 Falsas alarmas y retraso
+**Qué se hace:** cada modelo de la Tabla 14 se ajusta con todo el entrenamiento y predice las mediciones válidas de los bloques de prueba. Se comparan con los residuos fuera del fold del entrenamiento (Tabla 18, Figura 15).
 """)
 
 code(r'''
-# 1. Alarm: Z above the limit (step 12)
+# 1. Variables of the linear model (Eq. 5) for all the measurements
+data["T_below_zero"] = np.minimum(data["T"], 0)
+for w in WINDOWS:
+    data[f"T_mean_{w}h_below_zero"] = np.minimum(data[f"T_mean_{w}h"], 0)
+
+# 2. Measurements to predict: the valid ones of the test blocks
+test = data[data["valid"] & (data["block"] != "Entrenamiento")].copy()
+
+# 3. f1: neural network with two layers of 30 and alpha = 0.01 (Table 14)
+scaler = StandardScaler()
+x_training = scaler.fit_transform(training[FLEXIBLE_FEATURES])
+f1_mean = training["f1"].mean()
+f1_std = training["f1"].std()
+network = MLPRegressor(hidden_layer_sizes=(30, 30), alpha=0.01, early_stopping=True, max_iter=2000,
+                       random_state=SEED)
+network.fit(x_training, (training["f1"] - f1_mean) / f1_std)
+test["predicted_f1"] = network.predict(scaler.transform(test[FLEXIBLE_FEATURES])) * f1_std + f1_mean
+
+# 4. f2: linear regression with the one-week window (Table 14)
+F2_FEATURES = linear_features("T", [168])
+linear_model = LinearRegression()
+linear_model.fit(training[F2_FEATURES], training["f2"])
+test["predicted_f2"] = linear_model.predict(test[F2_FEATURES])
+
+# 5. f3: random forest with leaves of at least 20 and 7 variables per split (Table 14)
+forest = RandomForestRegressor(n_estimators=200, min_samples_leaf=20, max_features=7, random_state=SEED, n_jobs=-1)
+forest.fit(training[FLEXIBLE_FEATURES], training["f3"])
+test["predicted_f3"] = forest.predict(test[FLEXIBLE_FEATURES])
+
+# 6. Test residuals (Eq. 1)
+for mode in MODES:
+    test[f"residual_f{mode}"] = test[f"f{mode}"] - test[f"predicted_f{mode}"]
+
+# 7. One table with the residuals of all the blocks (training out of the fold, section 7.1), in time order
+columns = ["start", "block", "T", "residual_f1", "residual_f2", "residual_f3"]
+residuals_all = pd.concat([training[columns], test[columns]]).sort_values("start")
+''')
+
+code_hidden(r'''
+# Mean and standard deviation of the residual of each mode in each block
+rows = []
+for block in BLOCK_USE:
+    block_rows = residuals_all[residuals_all["block"] == block]
+    if len(block_rows) == 0:
+        continue                                  # the preparation has no valid measurements
+    row = {"Bloque": block, "Mediciones": len(block_rows)}
+    for mode in MODES:
+        row[f"Media f{mode} (Hz)"] = block_rows[f"residual_f{mode}"].mean()
+        row[f"Desv. est. f{mode} (Hz)"] = block_rows[f"residual_f{mode}"].std()
+    rows.append(row)
+show_table(pd.DataFrame(rows), 18, "Media y desviación estándar del residuo (Ec. 1) de cada modo en cada bloque. "
+           "Entrenamiento: residuos fuera del fold; bloques de prueba: modelos ajustados con todo el entrenamiento.",
+           decimals=4)
+''')
+
+code_hidden(r'''
+# Residuals in time: left column the whole monitoring, right column from 01.07.1998 on
+#    (start of the period, column of the figure)
+PERIODS = [(data["start"].min(), 0), (pd.Timestamp("1998-07-01"), 1)]
+
+fig, axes = plt.subplots(3, 2, figsize=(14, 8), sharey="row")
+for period_start, col in PERIODS:
+    period_rows = residuals_all[residuals_all["start"] >= period_start]
+    for i in range(3):
+        mode = MODES[i]
+        ax = axes[i][col]
+        for block in BLOCK_USE:
+            block_rows = period_rows[period_rows["block"] == block]
+            if len(block_rows) > 0:
+                ax.plot(block_rows["start"], block_rows[f"residual_f{mode}"], ".", markersize=2,
+                        color=COLORS[block], label=block)
+        ax.axhline(0, color="black", linewidth=1)
+        ax.axvline(DAMAGE_START, color="tab:red", linestyle="--")
+        ax.set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
+        ax.set_title(labels[2 * i + col], loc="left")
+        ax.tick_params(axis="x", labelrotation=30)
+        ax.grid(alpha=0.3)
+axes[0][0].legend(markerscale=6, fontsize=7, loc="upper left")
+
+fig.tight_layout()
+show_figure(fig, 15, "Residuos (Ec. 1) de los modelos elegidos (Tabla 14), por bloque: a la izquierda del 10.11.1997 "
+            "al 10.09.1998 ((a) $f_1$, (c) $f_2$, (e) $f_3$) y a la derecha desde el 01.07.1998 ((b) $f_1$, "
+            "(d) $f_2$, (f) $f_3$). La línea discontinua roja marca el primer descenso de la pila (11.08.1998, 13:15).")
+''')
+
+md(r"""
+**Qué se encontró:**
+
+- **Puente sano, invierno:** residuos como los del entrenamiento; medias de 0.007 a 0.023 Hz (Tabla 18, Figura 15a, c y e).
+- **Puente sano, verano** (Figura 15b, d y f): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15 y 16.07 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
+- **Puente con daño:** $f_2$ es el modo más sensible; baja por escalones hasta −0.5 Hz (media −0.410 Hz, unas 6.5 desviaciones estándar). $f_1$ y $f_3$ bajan unas 2 desviaciones estándar.
+- En el entrenamiento hay episodios de varios días con residuos del mismo signo en los tres modos (diciembre, febrero), lo que explica su correlación (Tabla 15).
+
+### 8.2 Falsas alarmas y retraso de la detección
+
+**Qué se hace:** se aplica el algoritmo (sección 7.6) a todas las mediciones válidas en orden de tiempo, como en un monitoreo continuo. Se mide $D^2$ en cada bloque (Tabla 19, Figura 16), las falsas alarmas del puente sano (Tabla 20) y el **retraso** de la primera alarma desde el primer descenso de la pila (Tabla 21, Figura 17).
+""")
+
+code(r'''
+# 1. Algorithm (section 7.6) on all the measurements in time order
+residuals_all["D2"] = mahalanobis_squared(residuals_all)
+residuals_all["Z"] = ewma(residuals_all["D2"], LAMBDA)
 residuals_all["alarm"] = residuals_all["Z"] > Z_LIMIT
 
 # 2. Healthy test blocks: measurements and episodes in alarm
@@ -1842,6 +1823,7 @@ for block in ["Prueba, puente sano (invierno)", "Prueba, puente sano (verano)"]:
         "Episodios de falsa alarma": count_episodes(block_rows["alarm"], block_rows["start"]),
         "Días con alarma": ", ".join(alarm_days),
     })
+false_alarm_table = pd.DataFrame(rows)
 
 # 3. Damage block: first alarm, delay and share of measurements in alarm
 damage_rows = residuals_all[residuals_all["block"] == "Prueba, con daño"]
@@ -1854,7 +1836,46 @@ share_after = after_first["alarm"].mean() * 100
 ''')
 
 code_hidden(r'''
-show_table(pd.DataFrame(rows), 20, "Falsas alarmas en los bloques de prueba del puente sano. Un episodio agrupa "
+# Summary of D2 in each block
+rows = []
+for block in BLOCK_USE:
+    block_rows = residuals_all[residuals_all["block"] == block]
+    if len(block_rows) == 0:
+        continue                                  # the preparation has no valid measurements
+    rows.append({
+        "Bloque": block,
+        "Mediciones": len(block_rows),
+        "Media de D²": block_rows["D2"].mean(),
+        "Mediana de D²": block_rows["D2"].median(),
+        "D² máximo": block_rows["D2"].max(),
+    })
+show_table(pd.DataFrame(rows), 19, "Distancia de Mahalanobis al cuadrado (Ec. 10) en cada bloque.", decimals=2)
+''')
+
+code_hidden(r'''
+fig, axes = plt.subplots(2, 1, figsize=(13, 7))
+PANELS = [(data["start"].min(), "(a)"), (pd.Timestamp("1998-07-01"), "(b)")]
+for i in range(2):
+    period_start, panel_label = PANELS[i]
+    period_rows = residuals_all[residuals_all["start"] >= period_start]
+    for block in BLOCK_USE:
+        block_rows = period_rows[period_rows["block"] == block]
+        if len(block_rows) > 0:
+            axes[i].plot(block_rows["start"], block_rows["D2"], ".", markersize=2, color=COLORS[block], label=block)
+    axes[i].axvline(DAMAGE_START, color="tab:red", linestyle="--")
+    axes[i].set_yscale("log")
+    axes[i].set_ylabel("$D^2$")
+    axes[i].set_title(panel_label, loc="left")
+    axes[i].grid(alpha=0.3)
+axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
+
+fig.tight_layout()
+show_figure(fig, 16, "Distancia de Mahalanobis al cuadrado (Ec. 10, escala logarítmica) por bloque: (a) todo el "
+            "monitoreo y (b) desde el 01.07.1998. La línea discontinua roja marca el primer descenso de la pila.")
+''')
+
+code_hidden(r'''
+show_table(false_alarm_table, 20, "Falsas alarmas en los bloques de prueba del puente sano. Un episodio agrupa "
            "alarmas separadas por menos de 24 h.", decimals=1)
 
 damage_table = pd.DataFrame([{
@@ -1895,11 +1916,12 @@ show_figure(fig, 17, "Indicador suavizado $Z$ (Ec. 11) por bloque y límite de a
 md(r"""
 **Qué se encontró:**
 
+- **$D^2$** (Tabla 19, Figura 16): el invierno de prueba se parece al entrenamiento (mediana 1.16). En el verano sano la mediana sube a 1.93, por el desplazamiento de $f_2$, y las horas del 15 y 16.07 llegan a 136. Con daño, la mediana es 49, unas 40 veces la del entrenamiento, aunque en los primeros días $D^2$ está entre 10 y 30.
 - **Invierno sano:** 4 mediciones en alarma (1.2 %), en un episodio el 17.12 (Tabla 20).
 - **Verano sano:** 40 mediciones en alarma (12.3 %), en un solo episodio del 15 al 17.07: el error de identificación de unas 8 horas del 15.07 sube $Z$ hasta unos 45, y tarda unos dos días en volver bajo el límite (Figura 17b).
 - **Con daño:** primera alarma el 12.08 a las 08:00, **18.8 h** después del primer descenso, en la séptima medición con daño (entre las 14:00 del 11.08 y las 02:00 del 12.08 no hay mediciones). Desde ahí, el 100 % de las mediciones con daño quedan en alarma (Tabla 21).
 
-### 13.2 Separación entre puente sano y dañado (curva ROC)
+### 8.3 Separación entre puente sano y dañado (curva ROC)
 
 **Qué se hace:** para evaluar el indicador con cualquier límite, se usa la **curva ROC** (*receiver operating characteristic*): para cada límite, la fracción de mediciones con daño en alarma (**tasa de detección**) frente a la de mediciones sanas de prueba en alarma (**tasa de falsas alarmas**). Su **área bajo la curva** es
 
