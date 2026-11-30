@@ -26,18 +26,18 @@ OUTPUT = None
 # --- Página ---
 PAGE_SIZE = "A4"        # "Letter", "A4", "Legal", "A3" o medidas: "210mm 297mm"
 LANDSCAPE = False           # True = horizontal
-MARGIN = "2cm"              # "2cm" | "arriba+abajo lados": "2.5cm 2cm" | "arriba der abajo izq": "2cm 1.5cm 2cm 1.5cm"
+MARGIN = "1.5cm"            # "2cm" | "arriba+abajo lados": "2.5cm 2cm" | "arriba der abajo izq": "2cm 1.5cm 2cm 1.5cm"
 PAGE_NUMBERS = True        # "1 / 20" al pie de cada página
 
 # --- Tipografía ---
-FONT_SIZE = "11pt"          # texto markdown
+FONT_SIZE = "10pt"          # texto markdown
 H1_SIZE = "20pt"            # título H1 (H2, H3, H4 se escalan a partir de este)
 CODE_FONT_SIZE = "10pt"      # código de entrada
 OUTPUT_FONT_SIZE = "10pt"    # salidas de texto (print, errores...)
-TABLE_FONT_SIZE = "10pt"     # tablas / DataFrames
+TABLE_FONT_SIZE = "8.5pt"    # tablas / DataFrames
 FONT_FAMILY = "sans-serif, 'Calibri', 'Segoe UI', Arial, sans-serif"
 CODE_FONT_FAMILY = "Consolas, 'Courier New', monospace"
-LINE_HEIGHT = "1.4"         # interlineado del texto
+LINE_HEIGHT = "1.25"        # interlineado del texto
 
 # --- Contenido ---
 # Etiquetas de celda que deciden qué se exporta. Se ponen en Jupyter desde la barra
