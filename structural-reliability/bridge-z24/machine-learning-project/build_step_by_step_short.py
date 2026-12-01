@@ -97,12 +97,12 @@ md(r"""
 <a id="sec1"></a>
 ## 1. Datos
 
-**Qué se hace:** se juntan, para cada medición horaria del 10.11.1997 al 10.09.1998:
+Los datos son las mediciones horarias del monitoreo continuo del puente Z24, del 10.11.1997 al 10.09.1998:
 
-- Las frecuencias de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$), identificadas en `z24_natural_frequencies_ems.ipynb`. Son las variables que se van a predecir.
-- La temperatura del pavimento, $T$ (media de los sensores TP1 y TP2), y la de la losa, $T_\text{losa}$ (media de TDT2, TDT3, TDS1 y TDS2). Son las variables de entrada candidatas. Los códigos de error del registrador (100 °C o más) se dejan vacíos.
+- **Frecuencias naturales** de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$), obtenidas de las aceleraciones de cada medición con el método de descomposición en el dominio de la frecuencia (FDD). Son las variables que se predicen.
+- **Temperatura del pavimento**, $T$, y **de la losa**, $T_\text{losa}$. Son las variables de entrada candidatas.
 
-El puente sano va hasta el 04.08.1998.
+El puente está sano hasta el 04.08.1998; desde el 11.08.1998 se le aplica daño.
 """)
 
 code(r'''
@@ -186,7 +186,7 @@ md(r"""
 
 ### 3.1 Preparación del daño
 
-**Qué se hace:** del 05.08.1998 al primer descenso de la pila (11.08.1998, 13:15) se instaló el sistema para bajarla (Tabla 2 de `z24_modal_distributions.ipynb`). Se comparan esas mediciones con las del puente sano: con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1), sobre la nube (Figura 2) y en el tiempo (Figura 3).
+**Qué se hace:** del 05.08.1998 al primer descenso de la pila (11.08.1998, 13:15) se instaló el sistema para bajarla. Se comparan esas mediciones con las del puente sano: con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1), sobre la nube (Figura 2) y en el tiempo (Figura 3).
 """)
 
 code(r'''
