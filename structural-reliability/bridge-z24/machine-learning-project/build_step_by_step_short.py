@@ -104,7 +104,7 @@ md(r"""
 Los datos son las mediciones horarias del monitoreo continuo del puente Z24, del 10-11-1997 al 10-09-1998:
 
 - **Frecuencias naturales** de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$), obtenidas de las aceleraciones de cada medición con el método de descomposición en el dominio de la frecuencia (FDD). Son las variables que se predicen.
-- **Temperatura del pavimento**, $T$, y **de la losa**, $T_\text{losa}$. Son las variables de entrada candidatas.
+- **Temperatura del pavimento**, $T_\text{pav}$, y **de la losa**, $T_\text{losa}$. Son las variables de entrada candidatas.
 
 El puente está sano hasta el 04-08-1998; desde el 11-08-1998 se le aplica daño.
 """)
@@ -120,22 +120,22 @@ temperatures = pd.read_csv(ENVIRONMENT_FILE, usecols=["code"] + PAVEMENT_SENSORS
 for column in PAVEMENT_SENSORS + SLAB_SENSORS:
     temperatures.loc[temperatures[column].abs() >= 100, column] = np.nan
 
-# 3. Pavement temperature (T) and slab temperature (T_slab)
-temperatures["T"] = temperatures[PAVEMENT_SENSORS].mean(axis=1)
+# 3. Pavement temperature (T_pav) and slab temperature (T_slab)
+temperatures["T_pav"] = temperatures[PAVEMENT_SENSORS].mean(axis=1)
 temperatures["T_slab"] = temperatures[SLAB_SENSORS].mean(axis=1)
 
 # 4. One table with both, in time order
-data = pd.merge(frequencies, temperatures[["code", "T", "T_slab"]], on="code", how="left")
+data = pd.merge(frequencies, temperatures[["code", "T_pav", "T_slab"]], on="code", how="left")
 data = data.sort_values("start").reset_index(drop=True)
 
 # 5. Healthy bridge: measurements before the damage preparation
 healthy = data[data["start"] < PREP_START]
 
-correlation = healthy["T"].corr(healthy["T_slab"])
+correlation = healthy["T_pav"].corr(healthy["T_slab"])
 print(f"All measurements: {len(data)}, from {data['start'].min():%d-%m-%Y} to {data['start'].max():%d-%m-%Y}")
 print(f"Healthy measurements: {len(healthy)}, from {healthy['start'].min():%d-%m-%Y} to {healthy['start'].max():%d-%m-%Y}")
 print(f"Correlation between pavement and slab temperature: {correlation:.3f}")
-print(f"Pavement: from {healthy['T'].min():.1f} to {healthy['T'].max():.1f} °C")
+print(f"Pavement: from {healthy['T_pav'].min():.1f} to {healthy['T_pav'].max():.1f} °C")
 print(f"Slab: from {healthy['T_slab'].min():.1f} to {healthy['T_slab'].max():.1f} °C")
 ''')
 
@@ -151,9 +151,9 @@ md(r"""
 code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 
-axes[0].plot(healthy["T"], healthy["f1"], ".", markersize=2, alpha=0.4)
-axes[1].plot(healthy["T"], healthy["f2"], ".", markersize=2, alpha=0.4)
-axes[2].plot(healthy["T"], healthy["f3"], ".", markersize=2, alpha=0.4)
+axes[0].plot(healthy["T_pav"], healthy["f1"], ".", markersize=2, alpha=0.4)
+axes[1].plot(healthy["T_pav"], healthy["f2"], ".", markersize=2, alpha=0.4)
+axes[2].plot(healthy["T_pav"], healthy["f3"], ".", markersize=2, alpha=0.4)
 
 axes[0].set_ylabel("$f_1$ (Hz)")
 axes[1].set_ylabel("$f_2$ (Hz)")
@@ -163,7 +163,7 @@ axes[1].set_title("(b)", loc="left")
 axes[2].set_title("(c)", loc="left")
 for ax in axes:
     ax.axvline(0, color="gray", linestyle="--")     # 0 °C
-    ax.set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    ax.set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     ax.grid(alpha=0.3)
 
 fig.tight_layout()
@@ -199,8 +199,8 @@ preparation = data[(data["start"] >= PREP_START) & (data["start"] < DAMAGE_START
 print(f"Preparation measurements: {len(preparation)}")
 
 # 2. Median frequency of the healthy bridge and of the preparation, both between 20 and 35 °C
-healthy_warm = healthy[(healthy["T"] >= 20) & (healthy["T"] <= 35)]
-preparation_warm = preparation[(preparation["T"] >= 20) & (preparation["T"] <= 35)]
+healthy_warm = healthy[(healthy["T_pav"] >= 20) & (healthy["T_pav"] <= 35)]
+preparation_warm = preparation[(preparation["T_pav"] >= 20) & (preparation["T_pav"] <= 35)]
 print(f"Measurements between 20 and 35 °C: healthy {len(healthy_warm)}, preparation {len(preparation_warm)}")
 
 rows = []
@@ -225,11 +225,11 @@ code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4))
 for i in range(3):
     column = f"f{MODES[i]}"
-    axes[i].plot(healthy["T"], healthy[column], ".", markersize=2, alpha=0.3, color="tab:blue", label="Puente sano")
-    axes[i].plot(preparation["T"], preparation[column], ".", markersize=4, color="tab:orange",
+    axes[i].plot(healthy["T_pav"], healthy[column], ".", markersize=2, alpha=0.3, color="tab:blue", label="Puente sano")
+    axes[i].plot(preparation["T_pav"], preparation[column], ".", markersize=4, color="tab:orange",
                  label="Preparación del daño")
     axes[i].axvline(0, color="gray", linestyle="--")
-    axes[i].set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    axes[i].set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     axes[i].set_ylabel(f"$f_{MODES[i]}$ (Hz)")
     axes[i].set_title(["(a)", "(b)", "(c)"][i], loc="left")
     axes[i].grid(alpha=0.3)
@@ -245,12 +245,12 @@ code_hidden(r'''
 window = data[(data["start"] >= pd.Timestamp("1998-07-15")) & (data["start"] < DAMAGE_START)]
 
 fig, axes = plt.subplots(4, 1, figsize=(12, 9), sharex=True)
-axes[0].plot(window["start"], window["T"], ".", markersize=2)
+axes[0].plot(window["start"], window["T_pav"], ".", markersize=2)
 axes[1].plot(window["start"], window["f1"], ".", markersize=2)
 axes[2].plot(window["start"], window["f2"], ".", markersize=2)
 axes[3].plot(window["start"], window["f3"], ".", markersize=2)
 
-axes[0].set_ylabel("$T$ (°C)")
+axes[0].set_ylabel("$T_\\mathrm{pav}$ (°C)")
 axes[1].set_ylabel("$f_1$ (Hz)")
 axes[2].set_ylabel("$f_2$ (Hz)")
 axes[3].set_ylabel("$f_3$ (Hz)")
@@ -282,7 +282,7 @@ md(r"""
 code(r'''
 # Complete measurements: the three frequencies and the two temperatures
 complete = (data["f1"].notna() & data["f2"].notna() & data["f3"].notna()
-            & data["T"].notna() & data["T_slab"].notna())
+            & data["T_pav"].notna() & data["T_slab"].notna())
 print(f"Incomplete measurements: {(~complete).sum()} of {len(data)}")
 ''')
 
@@ -329,10 +329,10 @@ for name, first_day, end_day in CANDIDATES:
     rows.append({
         "Semanas": name,
         "Mediciones válidas": len(test),
-        "Bajo 0 °C en la prueba": (test["T"] < 0).sum(),
-        "T mínima (°C)": test["T"].min(),
-        "T máxima (°C)": test["T"].max(),
-        "Bajo 0 °C en el entrenamiento": (rest["T"] < 0).sum(),
+        "Bajo 0 °C en la prueba": (test["T_pav"] < 0).sum(),
+        "T<sub>pav</sub> mínima (°C)": test["T_pav"].min(),
+        "T<sub>pav</sub> máxima (°C)": test["T_pav"].max(),
+        "Bajo 0 °C en el entrenamiento": (rest["T_pav"] < 0).sum(),
     })
 ''')
 
@@ -392,8 +392,8 @@ for block in BLOCK_USE:
         "Hasta": block_data["start"].max().strftime("%d-%m-%Y"),
         "Mediciones": len(block_data),
         "Válidas": len(valid_data),
-        "T mínima (°C)": valid_data["T"].min(),
-        "T máxima (°C)": valid_data["T"].max(),
+        "T<sub>pav</sub> mínima (°C)": valid_data["T_pav"].min(),
+        "T<sub>pav</sub> máxima (°C)": valid_data["T_pav"].max(),
         "Uso": BLOCK_USE[block],
     })
 show_table(pd.DataFrame(rows), 3, "Bloques de tiempo: fechas, mediciones, mediciones válidas, rango de temperatura "
@@ -408,9 +408,9 @@ COLORS = {"Entrenamiento": "tab:blue", "Prueba, puente sano (invierno)": "tab:pu
 fig, ax = plt.subplots(figsize=(12, 3.5))
 for block in BLOCK_USE:
     block_data = data[data["block"] == block]
-    ax.plot(block_data["start"], block_data["T"], ".", markersize=1.5, color=COLORS[block], label=block)
+    ax.plot(block_data["start"], block_data["T_pav"], ".", markersize=1.5, color=COLORS[block], label=block)
 ax.axhline(0, color="gray", linestyle="--")
-ax.set_ylabel("$T$ (°C)")
+ax.set_ylabel("$T_\\mathrm{pav}$ (°C)")
 ax.legend(markerscale=6, fontsize=8, loc="upper left")
 ax.grid(alpha=0.3)
 
@@ -465,13 +465,13 @@ md(r"""
 """)
 
 code(r'''
-# 1. Frost episodes: consecutive measurements with T below 0 °C (all training measurements, in time order)
+# 1. Frost episodes: consecutive measurements with T_pav below 0 °C (all training measurements, in time order)
 training_all = data[data["block"] == "Entrenamiento"]
 episode_hours = []
 episode_start = None
 previous_start = None
 for _, row in training_all.iterrows():
-    if row["T"] < 0:
+    if row["T_pav"] < 0:
         if episode_start is None:
             episode_start = row["start"]
         previous_start = row["start"]
@@ -497,7 +497,7 @@ month = (training["start"].dt.year - first_date.year) * 12 + training["start"].d
 monthly_fold = month % N_FOLDS + 1
 
 # 3. Measurements below 0 °C in each fold
-below_zero = training["T"] < 0
+below_zero = training["T_pav"] < 0
 rows = []
 for fold in range(1, N_FOLDS + 1):
     rows.append({
@@ -521,9 +521,9 @@ FOLD_COLORS = ["tab:blue", "tab:orange", "tab:green", "tab:red", "tab:purple"]
 fig, ax = plt.subplots(figsize=(12, 3.5))
 for fold in range(1, N_FOLDS + 1):
     fold_data = training[training["fold"] == fold]
-    ax.plot(fold_data["start"], fold_data["T"], ".", markersize=1.5, color=FOLD_COLORS[fold - 1], label=f"Fold {fold}")
+    ax.plot(fold_data["start"], fold_data["T_pav"], ".", markersize=1.5, color=FOLD_COLORS[fold - 1], label=f"Fold {fold}")
 ax.axhline(0, color="gray", linestyle="--")
-ax.set_ylabel("$T$ (°C)")
+ax.set_ylabel("$T_\\mathrm{pav}$ (°C)")
 ax.legend(markerscale=6, fontsize=8, ncol=5, loc="upper left")
 ax.grid(alpha=0.3)
 
@@ -575,12 +575,12 @@ $$
 \tag{3}
 $$
 
-donde $\hat{f}_m$ es la frecuencia predicha del modo $m$, $\beta_0$ la frecuencia a 0 °C, $\beta_1$ la pendiente sobre 0 °C y $\beta_2$ su cambio bajo 0 °C (la pendiente bajo 0 °C es $\beta_1 + \beta_2$). Se ajusta con el pavimento y con la losa, y se compara con una **referencia** que predice siempre la media de la frecuencia (Tablas 6 y 7, Figuras 6 y 7).
+donde $\hat{f}_m$ es la frecuencia predicha del modo $m$, $\beta_0$ la frecuencia a 0 °C, $\beta_1$ la pendiente sobre 0 °C y $\beta_2$ su cambio bajo 0 °C (la pendiente bajo 0 °C es $\beta_1 + \beta_2$). $T$ es la temperatura de entrada: se ajusta con $T_\text{pav}$ y con $T_\text{losa}$, y se compara con una **referencia** que predice siempre la media de la frecuencia (Tablas 6 y 7, Figuras 6 y 7).
 """)
 
 code(r'''
 # 1. New variable: temperature below 0 °C (0 when the temperature is positive)
-training["T_below_zero"] = np.minimum(training["T"], 0)
+training["T_pav_below_zero"] = np.minimum(training["T_pav"], 0)
 training["T_slab_below_zero"] = np.minimum(training["T_slab"], 0)
 
 
@@ -609,9 +609,9 @@ def rmse(residuals):
 
 # 4. Residuals (Eq. 1) and RMSE of the three models in each mode
 #    (label in the table, model, input variables, short name for the columns)
-MODELS = [("Media", "Media", ["T"], "mean"),
-          ("Dos pendientes, T del pavimento", "Lineal", ["T", "T_below_zero"], "pavement_2s"),
-          ("Dos pendientes, T de la losa", "Lineal", ["T_slab", "T_slab_below_zero"], "slab_2s")]
+MODELS = [("Media", "Media", ["T_pav"], "mean"),
+          ("Dos pendientes, T<sub>pav</sub>", "Lineal", ["T_pav", "T_pav_below_zero"], "pavement_2s"),
+          ("Dos pendientes, T<sub>losa</sub>", "Lineal", ["T_slab", "T_slab_below_zero"], "slab_2s")]
 rows = []
 for mode in MODES:
     for model_label, model_name, features, short_name in MODELS:
@@ -636,7 +636,7 @@ code(r'''
 # Slopes of the two-slope model (Eq. 3), fitted with all the training measurements
 rows = []
 for mode in MODES:
-    for temperature_label, features in [("Pavimento", ["T", "T_below_zero"]),
+    for temperature_label, features in [("Pavimento", ["T_pav", "T_pav_below_zero"]),
                                         ("Losa", ["T_slab", "T_slab_below_zero"])]:
         model = LinearRegression()
         model.fit(training[features], training[f"f{mode}"])
@@ -659,7 +659,7 @@ show_table(pd.DataFrame(rows), 7, "Coeficientes del modelo de dos pendientes (Ec
 code_hidden(r'''
 # Fitted lines of the two-slope model (Eq. 3) over the measurements
 #    (temperature column, its below-zero column, axis label)
-TEMPERATURES = [("T", "T_below_zero", "Temperatura del pavimento, $T$ (°C)"),
+TEMPERATURES = [("T_pav", "T_pav_below_zero", "Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)"),
                 ("T_slab", "T_slab_below_zero", "Temperatura de la losa, $T_\\mathrm{losa}$ (°C)")]
 labels = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)"]
 
@@ -700,8 +700,8 @@ fig, axes = plt.subplots(2, 3, figsize=(14, 7), sharey="col")
 for i in range(3):
     mode = MODES[i]
     # Row 1: pavement temperature
-    axes[0][i].plot(training["T"], training[f"res_pavement_2s_f{mode}"], ".", markersize=2, alpha=0.4)
-    axes[0][i].set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    axes[0][i].plot(training["T_pav"], training[f"res_pavement_2s_f{mode}"], ".", markersize=2, alpha=0.4)
+    axes[0][i].set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     # Row 2: slab temperature
     axes[1][i].plot(training["T_slab"], training[f"res_slab_2s_f{mode}"], ".", markersize=2, alpha=0.4)
     axes[1][i].set_xlabel("Temperatura de la losa, $T_\\mathrm{losa}$ (°C)")
@@ -752,15 +752,15 @@ code(r'''
 # 1. Mean temperature of the last w hours (Eq. 4), with all the measurements in time order
 WINDOWS = [6, 12, 24, 48, 72, 168]
 for w in WINDOWS:
-    data[f"T_mean_{w}h"] = data.rolling(f"{w}h", on="start")["T"].mean()
+    data[f"T_pav_mean_{w}h"] = data.rolling(f"{w}h", on="start")["T_pav"].mean()
     data[f"T_slab_mean_{w}h"] = data.rolling(f"{w}h", on="start")["T_slab"].mean()
 
     # Same values for the training measurements (training keeps the row labels of data)
-    training[f"T_mean_{w}h"] = data.loc[training.index, f"T_mean_{w}h"]
+    training[f"T_pav_mean_{w}h"] = data.loc[training.index, f"T_pav_mean_{w}h"]
     training[f"T_slab_mean_{w}h"] = data.loc[training.index, f"T_slab_mean_{w}h"]
 
 # 2. Training measurements near 0 °C (from -2 to 3 °C), with each temperature
-near_zero_pavement = (training["T"] >= -2) & (training["T"] <= 3)
+near_zero_pavement = (training["T_pav"] >= -2) & (training["T_pav"] <= 3)
 near_zero_slab = (training["T_slab"] >= -2) & (training["T_slab"] <= 3)
 near_pavement = training[near_zero_pavement]
 near_slab = training[near_zero_slab]
@@ -768,7 +768,7 @@ print(f"Measurements near 0 °C: pavement {near_zero_pavement.sum()}, slab {near
 
 # 3. Correlation between the residual of the two-slope model and the mean of the last w hours, near 0 °C
 rows = []
-for temperature_label, prefix, short_name, near_data in [("Pavimento", "T", "pavement_2s", near_pavement),
+for temperature_label, prefix, short_name, near_data in [("Pavimento", "T_pav", "pavement_2s", near_pavement),
                                                           ("Losa", "T_slab", "slab_2s", near_slab)]:
     for w in WINDOWS:
         row = {"Temperatura": temperature_label, "Ventana, w (h)": w}
@@ -783,7 +783,7 @@ fig, axes = plt.subplots(2, 3, figsize=(14, 7), sharey="col")
 for i in range(3):
     mode = MODES[i]
     # Row 1: pavement temperature
-    axes[0][i].plot(near_pavement["T_mean_24h"], near_pavement[f"res_pavement_2s_f{mode}"], ".",
+    axes[0][i].plot(near_pavement["T_pav_mean_24h"], near_pavement[f"res_pavement_2s_f{mode}"], ".",
                     markersize=3, alpha=0.5)
     axes[0][i].set_xlabel("Media de las últimas 24 h, pavimento, $\\bar{T}_{24}$ (°C)")
     # Row 2: slab temperature
@@ -840,7 +840,7 @@ donde $\bar{T}_w$ es la media de las últimas $w$ horas (Ec. 4), $\beta_3$ su pe
 code(r'''
 # 1. History below 0 °C: min(mean of the last w hours, 0), with each temperature
 for w in WINDOWS:
-    training[f"T_mean_{w}h_below_zero"] = np.minimum(training[f"T_mean_{w}h"], 0)
+    training[f"T_pav_mean_{w}h_below_zero"] = np.minimum(training[f"T_pav_mean_{w}h"], 0)
     training[f"T_slab_mean_{w}h_below_zero"] = np.minimum(training[f"T_slab_mean_{w}h"], 0)
 
 
@@ -860,7 +860,7 @@ for w in WINDOWS:
 OPTIONS.append(("+ todas las ventanas", WINDOWS))
 
 # 4. Validation RMSE (Eq. 2) of each option, in each mode and with each temperature
-TEMPERATURE_PREFIXES = [("Pavimento", "T"), ("Losa", "T_slab")]
+TEMPERATURE_PREFIXES = [("Pavimento", "T_pav"), ("Losa", "T_slab")]
 rows = []
 for temperature_label, prefix in TEMPERATURE_PREFIXES:
     for option_label, windows in OPTIONS:
@@ -891,11 +891,11 @@ for mode in MODES:
             best_linear[mode] = (option_label, windows)
 
     # Out-of-fold residuals (Eq. 1) of that option
-    predictions = cross_validate("Lineal", linear_features("T", best_linear[mode][1]), mode)
+    predictions = cross_validate("Lineal", linear_features("T_pav", best_linear[mode][1]), mode)
     training[f"res_linear_history_f{mode}"] = training[f"f{mode}"] - predictions
 
 # 2. Mean residual of the coldest measurements (below -3 °C)
-coldest = training["T"] < -3
+coldest = training["T_pav"] < -3
 print(f"Measurements below -3 °C: {coldest.sum()}")
 for mode in MODES:
     mean_residual = training.loc[coldest, f"res_linear_history_f{mode}"].mean()
@@ -906,11 +906,11 @@ code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4), sharex=True)
 for i in range(3):
     mode = MODES[i]
-    axes[i].plot(training["T"], training[f"res_linear_history_f{mode}"], ".", markersize=2, alpha=0.4)
+    axes[i].plot(training["T_pav"], training[f"res_linear_history_f{mode}"], ".", markersize=2, alpha=0.4)
     axes[i].axhline(0, color="black", linewidth=1)
     axes[i].axvline(0, color="gray", linestyle="--")
     axes[i].axvline(-3, color="tab:red", linestyle=":")
-    axes[i].set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    axes[i].set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     axes[i].set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
     axes[i].set_title(labels[i], loc="left")
     axes[i].grid(alpha=0.3)
@@ -937,11 +937,11 @@ md(r"""
 **Qué se hace:** se calcula el **índice de congelamiento** (°C·h) y se agrega $\sqrt{I}$ a la mejor regresión de cada modo, porque la profundidad congelada crece aproximadamente con $\sqrt{I}$ (ecuación de Stefan) (Tabla 10):
 
 $$
-I_i = \max\left(0,\; I_{i-1} - T_i \, \Delta t_i\right)
+I_i = \max\left(0,\; I_{i-1} - T_{\text{pav},i} \, \Delta t_i\right)
 \tag{6}
 $$
 
-donde $I_i$ es el índice en la medición $i$, $T_i$ la temperatura del pavimento y $\Delta t_i$ las horas desde la medición anterior. Crece bajo 0 °C, baja con el deshielo y nunca es negativo.
+donde $I_i$ es el índice en la medición $i$, $T_{\text{pav},i}$ la temperatura del pavimento y $\Delta t_i$ las horas desde la medición anterior. Crece bajo 0 °C, baja con el deshielo y nunca es negativo.
 """)
 
 code(r'''
@@ -950,9 +950,9 @@ freezing_index = []
 index_value = 0
 previous_start = None
 for _, row in data.iterrows():
-    if previous_start is not None and not np.isnan(row["T"]):
+    if previous_start is not None and not np.isnan(row["T_pav"]):
         hours = (row["start"] - previous_start).total_seconds() / 3600
-        index_value = max(0, index_value - row["T"] * hours)
+        index_value = max(0, index_value - row["T_pav"] * hours)
     freezing_index.append(index_value)
     previous_start = row["start"]
 data["freezing_index"] = freezing_index
@@ -962,7 +962,7 @@ training["sqrt_freezing_index"] = np.sqrt(data.loc[training.index, "freezing_ind
 rows = []
 for mode in MODES:
     option_label, windows = best_linear[mode]
-    features = linear_features("T", windows)
+    features = linear_features("T_pav", windows)
     for variables_label, model_features in [("Sin el índice", features),
                                             ("Con raíz del índice", features + ["sqrt_freezing_index"])]:
         residuals = training[f"f{mode}"] - cross_validate("Lineal", model_features, mode)
@@ -1001,7 +1001,7 @@ $$
 
 donde $x_j$ son sus entradas, $w_j$ sus pesos, $b$ su sesgo y $g$ la activación ReLU. Cada neurona aporta un quiebre, así que la red forma la curva sin que se le diga dónde está el quiebre ni qué ventana usar.
 
-- **Entradas:** $T$ y sus medias de 6, 12, 24, 48, 72 y 168 h (sin las partes bajo cero), estandarizadas, igual que la frecuencia, con los folds de ajuste.
+- **Entradas:** $T_\text{pav}$ y sus medias de 6, 12, 24, 48, 72 y 168 h (sin las partes bajo cero), estandarizadas, igual que la frecuencia, con los folds de ajuste.
 - **Hiperparámetros:** capas ocultas (una de 10 o 30; dos de 30, 50 o 100; tres de 30 o 50) y `alpha`, la penalización de los pesos grandes (0.0001, 0.01, 0.1 o 1).
 - Parada temprana con el 10 % de los folds de ajuste y semilla 42. Los resultados se guardan en un archivo para no repetir el cálculo.
 
@@ -1034,9 +1034,9 @@ def cross_validate_mlp(features, mode, hidden_layers, alpha):
 
 
 # 2. Inputs of the flexible models: the pavement temperature and its means (no below-zero parts)
-FLEXIBLE_FEATURES = ["T"]
+FLEXIBLE_FEATURES = ["T_pav"]
 for w in WINDOWS:
-    FLEXIBLE_FEATURES.append(f"T_mean_{w}h")
+    FLEXIBLE_FEATURES.append(f"T_pav_mean_{w}h")
 
 # 3. Hyperparameter combinations
 HIDDEN_LAYERS = {"10": (10,), "30": (30,), "30 y 30": (30, 30), "50 y 50": (50, 50), "100 y 100": (100, 100),
@@ -1090,11 +1090,11 @@ code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4), sharex=True)
 for i in range(3):
     mode = MODES[i]
-    axes[i].plot(training["T"], training[f"res_mlp_f{mode}"], ".", markersize=2, alpha=0.4)
+    axes[i].plot(training["T_pav"], training[f"res_mlp_f{mode}"], ".", markersize=2, alpha=0.4)
     axes[i].axhline(0, color="black", linewidth=1)
     axes[i].axvline(0, color="gray", linestyle="--")
     axes[i].axvline(-3, color="tab:red", linestyle=":")
-    axes[i].set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    axes[i].set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     axes[i].set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
     axes[i].set_title(labels[i], loc="left")
     axes[i].grid(alpha=0.3)
@@ -1203,11 +1203,11 @@ code_hidden(r'''
 fig, axes = plt.subplots(1, 3, figsize=(14, 4), sharex=True)
 for i in range(3):
     mode = MODES[i]
-    axes[i].plot(training["T"], training[f"res_forest_f{mode}"], ".", markersize=2, alpha=0.4)
+    axes[i].plot(training["T_pav"], training[f"res_forest_f{mode}"], ".", markersize=2, alpha=0.4)
     axes[i].axhline(0, color="black", linewidth=1)
     axes[i].axvline(0, color="gray", linestyle="--")
     axes[i].axvline(-3, color="tab:red", linestyle=":")
-    axes[i].set_xlabel("Temperatura del pavimento, $T$ (°C)")
+    axes[i].set_xlabel("Temperatura del pavimento, $T_\\mathrm{pav}$ (°C)")
     axes[i].set_ylabel(f"Residuo de $f_{mode}$ (Hz)")
     axes[i].set_title(labels[i], loc="left")
     axes[i].grid(alpha=0.3)
@@ -1264,7 +1264,7 @@ candidates = []
 # 2a. Linear options (Table 9, pavement)
 for option_label, windows in OPTIONS:
     table_row = linear_table[(linear_table["Temperatura"] == "Pavimento") & (linear_table["Variables"] == option_label)]
-    n_parameters = len(linear_features("T", windows)) + 1
+    n_parameters = len(linear_features("T_pav", windows)) + 1
     candidate = {"Modelo": "Lineal, " + option_label, "Tipo": "Regresión lineal", "Orden": 1,
                  "Tamaño": n_parameters, "windows": windows, "Neuronas": "", "alpha": 0, "Hoja": 0, "Variables": 0}
     for mode in MODES:
@@ -1296,7 +1296,7 @@ candidates = pd.DataFrame(candidates)
 # 3. Out-of-fold predictions of one candidate
 def predict_candidate(candidate, mode):
     if candidate["Tipo"] == "Regresión lineal":
-        return cross_validate("Lineal", linear_features("T", candidate["windows"]), mode)
+        return cross_validate("Lineal", linear_features("T_pav", candidate["windows"]), mode)
     elif candidate["Tipo"] == "Red neuronal":
         return cross_validate_mlp(FLEXIBLE_FEATURES, mode, HIDDEN_LAYERS[candidate["Neuronas"]], candidate["alpha"])
     else:
@@ -1385,9 +1385,9 @@ md(r"""
 
 | Modo | Modelo | Variables de entrada | Hiperparámetros | RMSE de validación (Hz) |
 |---|---|---|---|---|
-| $f_1$ | Red neuronal (Ec. 7) | $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$ | Dos capas de 30, `alpha` = 0.01 | 0.0291 |
-| $f_2$ | Regresión lineal (Ec. 5) | $T$, $\min(T, 0)$, $\bar{T}_{168}$, $\min(\bar{T}_{168}, 0)$ | — | 0.0628 |
-| $f_3$ | Random forest (Ec. 8) | $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$ | 200 árboles, mínimo 20 por hoja, 7 variables por división | 0.1015 |
+| $f_1$ | Red neuronal (Ec. 7) | $T_\text{pav}$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$ | Dos capas de 30, `alpha` = 0.01 | 0.0291 |
+| $f_2$ | Regresión lineal (Ec. 5) | $T_\text{pav}$, $\min(T_\text{pav}, 0)$, $\bar{T}_{168}$, $\min(\bar{T}_{168}, 0)$ | — | 0.0628 |
+| $f_3$ | Random forest (Ec. 8) | $T_\text{pav}$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$ | 200 árboles, mínimo 20 por hoja, 7 variables por división | 0.1015 |
 """)
 
 # ---------------------------------------------------------------- 7
@@ -1688,7 +1688,7 @@ md(r"""
 
 Para cada medición nueva, en orden de tiempo:
 
-1. Calcular $T$ y sus medias de las últimas 6, 12, 24, 48, 72 y 168 h (Ec. 4).
+1. Calcular $T_\text{pav}$ y sus medias de las últimas 6, 12, 24, 48, 72 y 168 h (Ec. 4).
 2. Predecir $f_1$, $f_2$ y $f_3$ con los modelos de la Tabla 14 y calcular los tres residuos (Ec. 1).
 3. Calcular $D^2$ con la media y la covarianza de los residuos del entrenamiento (Ec. 10).
 4. Actualizar $Z$ con $\lambda = 0.1$ (Ec. 11).
@@ -1710,9 +1710,9 @@ El sistema queda fijo: modelos de la Tabla 14 y algoritmo de la sección 7.6. Se
 
 code(r'''
 # 1. Variables of the linear model (Eq. 5) for all the measurements
-data["T_below_zero"] = np.minimum(data["T"], 0)
+data["T_pav_below_zero"] = np.minimum(data["T_pav"], 0)
 for w in WINDOWS:
-    data[f"T_mean_{w}h_below_zero"] = np.minimum(data[f"T_mean_{w}h"], 0)
+    data[f"T_pav_mean_{w}h_below_zero"] = np.minimum(data[f"T_pav_mean_{w}h"], 0)
 
 # 2. Measurements to predict: the valid ones of the test blocks
 test = data[data["valid"] & (data["block"] != "Entrenamiento")].copy()
@@ -1728,7 +1728,7 @@ network.fit(x_training, (training["f1"] - f1_mean) / f1_std)
 test["predicted_f1"] = network.predict(scaler.transform(test[FLEXIBLE_FEATURES])) * f1_std + f1_mean
 
 # 4. f2: linear regression with the one-week window (Table 14)
-F2_FEATURES = linear_features("T", [168])
+F2_FEATURES = linear_features("T_pav", [168])
 linear_model = LinearRegression()
 linear_model.fit(training[F2_FEATURES], training["f2"])
 test["predicted_f2"] = linear_model.predict(test[F2_FEATURES])
@@ -1743,7 +1743,7 @@ for mode in MODES:
     test[f"residual_f{mode}"] = test[f"f{mode}"] - test[f"predicted_f{mode}"]
 
 # 7. One table with the residuals of all the blocks (training out of the fold, section 7.1), in time order
-columns = ["start", "block", "T", "residual_f1", "residual_f2", "residual_f3"]
+columns = ["start", "block", "T_pav", "residual_f1", "residual_f2", "residual_f3"]
 residuals_all = pd.concat([training[columns], test[columns]]).sort_values("start")
 ''')
 
