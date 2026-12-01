@@ -77,6 +77,10 @@ DAMAGE_START = pd.Timestamp("1998-08-11 13:15")   # first pier lowering
 
 MODES = [1, 2, 3]
 
+# Dates on the figure axes in dd-mm-yyyy format
+plt.rcParams["date.autoformatter.month"] = "%d-%m-%Y"
+plt.rcParams["date.autoformatter.day"] = "%d-%m-%Y"
+
 
 # Shows a table with its caption above it
 def show_table(table, number, caption, decimals=3):
