@@ -97,12 +97,12 @@ md(r"""
 <a id="sec1"></a>
 ## 1. Datos
 
-Los datos son las mediciones horarias del monitoreo continuo del puente Z24, del 10.11.1997 al 10.09.1998:
+Los datos son las mediciones horarias del monitoreo continuo del puente Z24, del 10-11-1997 al 10-09-1998:
 
 - **Frecuencias naturales** de los modos 1, 2 y 3 ($f_1$, $f_2$, $f_3$), obtenidas de las aceleraciones de cada medición con el método de descomposición en el dominio de la frecuencia (FDD). Son las variables que se predicen.
 - **Temperatura del pavimento**, $T$, y **de la losa**, $T_\text{losa}$. Son las variables de entrada candidatas.
 
-El puente está sano hasta el 04.08.1998; desde el 11.08.1998 se le aplica daño.
+El puente está sano hasta el 04-08-1998; desde el 11-08-1998 se le aplica daño.
 """)
 
 code(r'''
@@ -128,8 +128,8 @@ data = data.sort_values("start").reset_index(drop=True)
 healthy = data[data["start"] < PREP_START]
 
 correlation = healthy["T"].corr(healthy["T_slab"])
-print(f"All measurements: {len(data)}, from {data['start'].min():%d.%m.%Y} to {data['start'].max():%d.%m.%Y}")
-print(f"Healthy measurements: {len(healthy)}, from {healthy['start'].min():%d.%m.%Y} to {healthy['start'].max():%d.%m.%Y}")
+print(f"All measurements: {len(data)}, from {data['start'].min():%d-%m-%Y} to {data['start'].max():%d-%m-%Y}")
+print(f"Healthy measurements: {len(healthy)}, from {healthy['start'].min():%d-%m-%Y} to {healthy['start'].max():%d-%m-%Y}")
 print(f"Correlation between pavement and slab temperature: {correlation:.3f}")
 print(f"Pavement: from {healthy['T'].min():.1f} to {healthy['T'].max():.1f} °C")
 print(f"Slab: from {healthy['T_slab'].min():.1f} to {healthy['T_slab'].max():.1f} °C")
@@ -163,7 +163,7 @@ for ax in axes:
     ax.grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 1, "Frecuencia frente a la temperatura del pavimento, puente sano (10.11.1997 al 04.08.1998): "
+show_figure(fig, 1, "Frecuencia frente a la temperatura del pavimento, puente sano (10-11-1997 al 04-08-1998): "
             "(a) modo 1, (b) modo 2 y (c) modo 3. La línea discontinua marca 0 °C.")
 ''')
 
@@ -186,7 +186,7 @@ md(r"""
 
 ### 3.1 Preparación del daño
 
-**Qué se hace:** del 05.08.1998 al primer descenso de la pila (11.08.1998, 13:15) se instaló el sistema para bajarla. Se comparan esas mediciones con las del puente sano: con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1), sobre la nube (Figura 2) y en el tiempo (Figura 3).
+**Qué se hace:** del 05-08-1998 al primer descenso de la pila (11-08-1998, 13:15) se instaló el sistema para bajarla. Se comparan esas mediciones con las del puente sano: con la mediana de las frecuencias entre 20 y 35 °C (Tabla 1), sobre la nube (Figura 2) y en el tiempo (Figura 3).
 """)
 
 code(r'''
@@ -232,7 +232,7 @@ for i in range(3):
 axes[0].legend(markerscale=3, fontsize=8)
 
 fig.tight_layout()
-show_figure(fig, 2, "Mediciones de la preparación del daño (naranja, 05.08.1998 al 11.08.1998, 13:15) sobre las del "
+show_figure(fig, 2, "Mediciones de la preparación del daño (naranja, 05-08-1998 al 11-08-1998, 13:15) sobre las del "
             "puente sano (azul): (a) modo 1, (b) modo 2 y (c) modo 3.")
 ''')
 
@@ -257,15 +257,15 @@ for i in range(4):
     axes[i].grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 3, "Del 15.07.1998 al primer descenso de la pila: (a) temperatura del pavimento, (b) $f_1$, (c) $f_2$ "
+show_figure(fig, 3, "Del 15-07-1998 al primer descenso de la pila: (a) temperatura del pavimento, (b) $f_1$, (c) $f_2$ "
             "y (d) $f_3$. La franja naranja es la preparación del daño.")
 ''')
 
 md(r"""
 **Qué se encontró:**
 
-- $f_2$ baja el 05.08 y se queda bajo la nube del puente sano toda la preparación: −4.7 % a la misma temperatura (Tabla 1, Figura 3c).
-- $f_1$ y $f_3$ suben cerca de un día (06–07.08) y después vuelven a sus valores sanos (Figura 3b y 3d).
+- $f_2$ baja el 05-08-1998 y se queda bajo la nube del puente sano toda la preparación: −4.7 % a la misma temperatura (Tabla 1, Figura 3c).
+- $f_1$ y $f_3$ suben cerca de un día (06-08-1998 y 07-08-1998) y después vuelven a sus valores sanos (Figura 3b y 3d).
 - Un aumento de masa solo bajaría las frecuencias; que unas suban y otras bajen indica que cambiaron las condiciones de apoyo de la pila.
 
 **Decisión:** las 158 mediciones de la preparación no representan al puente sano ni al daño. Se **excluyen** de todo.
@@ -294,11 +294,11 @@ md(r"""
 
 ### 4.1 Conjuntos de prueba
 
-**Qué se hace:** se reservan tres bloques de prueba. El resto, hasta el 14.07.1998, es el **entrenamiento**.
+**Qué se hace:** se reservan tres bloques de prueba. El resto, hasta el 14-07-1998, es el **entrenamiento**.
 
-- **Puente sano, verano:** 15.07 al 04.08.1998. El daño ocurre en verano, así que prueba el puente sano en las mismas condiciones.
+- **Puente sano, verano:** 15-07-1998 al 04-08-1998. El daño ocurre en verano, así que prueba el puente sano en las mismas condiciones.
 - **Puente sano, invierno:** dos semanas con helada, para probarlo también bajo 0 °C.
-- **Puente con daño:** desde el 11.08.1998, 13:15.
+- **Puente con daño:** desde el 11-08-1998, 13:15.
 
 Para el invierno se comparan tres pares de semanas con helada moderada (sin la helada más fría, para quedar dentro del rango del entrenamiento): cada medición bajo 0 °C que va a la prueba se le quita al entrenamiento (Tabla 2).
 """)
@@ -311,9 +311,9 @@ before_summer = data[complete & (data["start"] < TEST_START)]
 
 # 2. Candidate two-week periods: name, first day, day after the last day
 CANDIDATES = [
-    ("01.12 al 14.12.1997", "1997-12-01", "1997-12-15"),
-    ("15.12 al 28.12.1997", "1997-12-15", "1997-12-29"),
-    ("12.01 al 25.01.1998", "1998-01-12", "1998-01-26"),
+    ("01-12-1997 al 14-12-1997", "1997-12-01", "1997-12-15"),
+    ("15-12-1997 al 28-12-1997", "1997-12-15", "1997-12-29"),
+    ("12-01-1998 al 25-01-1998", "1998-01-12", "1998-01-26"),
 ]
 
 # 3. Frost in the test and frost left for training, for each candidate
@@ -339,9 +339,9 @@ show_table(pd.DataFrame(rows), 2, "Pares de semanas candidatos para la prueba de
 ''')
 
 md(r"""
-**Qué se encontró:** con el 01.12 o el 12.01, la prueba tendría más helada (152 y 144 mediciones bajo 0 °C), pero al entrenamiento le quedarían 573 y 581. Con el 15.12, la prueba tiene 82 y al entrenamiento le quedan 643.
+**Qué se encontró:** con el 01-12-1997 o el 12-01-1998, la prueba tendría más helada (152 y 144 mediciones bajo 0 °C), pero al entrenamiento le quedarían 573 y 581. Con el 15-12-1997, la prueba tiene 82 y al entrenamiento le quedan 643.
 
-**Decisión:** la prueba de invierno va del **15.12 al 28.12.1997**: deja más helada para ajustar los modelos y aun así prueba el puente sano bajo 0 °C (Tabla 3, Figura 4).
+**Decisión:** la prueba de invierno va del **15-12-1997 al 28-12-1997**: deja más helada para ajustar los modelos y aun así prueba el puente sano bajo 0 °C (Tabla 3, Figura 4).
 """)
 
 code(r'''
@@ -384,8 +384,8 @@ for block in BLOCK_USE:
     valid_data = block_data[block_data["valid"]]
     rows.append({
         "Bloque": block,
-        "Desde": block_data["start"].min().strftime("%d.%m.%Y"),
-        "Hasta": block_data["start"].max().strftime("%d.%m.%Y"),
+        "Desde": block_data["start"].min().strftime("%d-%m-%Y"),
+        "Hasta": block_data["start"].max().strftime("%d-%m-%Y"),
         "Mediciones": len(block_data),
         "Válidas": len(valid_data),
         "T mínima (°C)": valid_data["T"].min(),
@@ -411,7 +411,7 @@ ax.legend(markerscale=6, fontsize=8, loc="upper left")
 ax.grid(alpha=0.3)
 
 fig.tight_layout()
-show_figure(fig, 4, "Temperatura del pavimento del 10.11.1997 al 10.09.1998, por bloque. La línea discontinua marca "
+show_figure(fig, 4, "Temperatura del pavimento del 10-11-1997 al 10-09-1998, por bloque. La línea discontinua marca "
             "0 °C.")
 ''')
 
@@ -482,7 +482,7 @@ print(f"Longer than 1 day: {(episode_hours > 24).sum()}, longest: {episode_hours
 
 code(r'''
 N_FOLDS = 5
-first_date = training["start"].min().normalize()      # midnight of the first day (Monday 10.11.1997)
+first_date = training["start"].min().normalize()      # midnight of the first day (Monday 10-11-1997)
 
 # 1. Weekly blocks: week counted from the first measurement
 week = (training["start"] - first_date).dt.days // 7
@@ -1678,7 +1678,7 @@ show_figure(fig, 14, "Indicador suavizado $Z$ (Ec. 11, λ = 0.1) del entrenamien
 ''')
 
 md(r"""
-**Qué se encontró** (Figura 14): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10.11, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
+**Qué se encontró** (Figura 14): casi todos los valores de $Z$ del puente sano están entre 1 y 5, con una cola larga a la derecha; el límite deja fuera esa cola. Las alarmas del entrenamiento se agrupan en pocos episodios, todos de invierno: el inicio del monitoreo (10-11-1997, cuando $Z$ empieza con el $D^2$ de la primera medición), diciembre y febrero.
 
 ### 7.6 Resumen del algoritmo
 
@@ -1761,7 +1761,7 @@ show_table(pd.DataFrame(rows), 18, "Media y desviación estándar del residuo (E
 ''')
 
 code_hidden(r'''
-# Residuals in time: left column the whole monitoring, right column from 01.07.1998 on
+# Residuals in time: left column the whole monitoring, right column from 01-07-1998 on
 #    (start of the period, column of the figure)
 PERIODS = [(data["start"].min(), 0), (pd.Timestamp("1998-07-01"), 1)]
 
@@ -1785,16 +1785,16 @@ for period_start, col in PERIODS:
 axes[0][0].legend(markerscale=6, fontsize=7, loc="upper left")
 
 fig.tight_layout()
-show_figure(fig, 15, "Residuos (Ec. 1) de los modelos elegidos (Tabla 14), por bloque: a la izquierda del 10.11.1997 "
-            "al 10.09.1998 ((a) $f_1$, (c) $f_2$, (e) $f_3$) y a la derecha desde el 01.07.1998 ((b) $f_1$, "
-            "(d) $f_2$, (f) $f_3$). La línea discontinua roja marca el primer descenso de la pila (11.08.1998, 13:15).")
+show_figure(fig, 15, "Residuos (Ec. 1) de los modelos elegidos (Tabla 14), por bloque: a la izquierda del 10-11-1997 "
+            "al 10-09-1998 ((a) $f_1$, (c) $f_2$, (e) $f_3$) y a la derecha desde el 01-07-1998 ((b) $f_1$, "
+            "(d) $f_2$, (f) $f_3$). La línea discontinua roja marca el primer descenso de la pila (11-08-1998, 13:15).")
 ''')
 
 md(r"""
 **Qué se encontró:**
 
 - **Puente sano, invierno:** residuos como los del entrenamiento; medias de 0.007 a 0.023 Hz (Tabla 18, Figura 15a, c y e).
-- **Puente sano, verano** (Figura 15b, d y f): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15 y 16.07 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
+- **Puente sano, verano** (Figura 15b, d y f): dispersión igual o menor que en el entrenamiento, pero $f_2$ queda desplazado hacia abajo (media −0.063 Hz, una desviación estándar), de causa no identificada. El 15-07-1998 y el 16-07-1998 hay unas horas seguidas con residuos muy negativos en $f_1$ (hasta −0.33 Hz) y $f_3$ (hasta −0.47 Hz).
 - **Puente con daño:** $f_2$ es el modo más sensible; baja por escalones hasta −0.5 Hz (media −0.410 Hz, unas 6.5 desviaciones estándar). $f_1$ y $f_3$ bajan unas 2 desviaciones estándar.
 - En el entrenamiento hay episodios de varios días con residuos del mismo signo en los tres modos (diciembre, febrero), lo que explica su correlación (Tabla 15).
 
@@ -1814,7 +1814,7 @@ rows = []
 for block in ["Prueba, puente sano (invierno)", "Prueba, puente sano (verano)"]:
     block_rows = residuals_all[residuals_all["block"] == block]
     alarm_rows = block_rows[block_rows["alarm"]]
-    alarm_days = sorted(set(alarm_rows["start"].dt.strftime("%d.%m")))
+    alarm_days = sorted(set(alarm_rows["start"].dt.strftime("%d-%m-%Y")))
     rows.append({
         "Bloque": block,
         "Mediciones": len(block_rows),
@@ -1871,7 +1871,7 @@ axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
 
 fig.tight_layout()
 show_figure(fig, 16, "Distancia de Mahalanobis al cuadrado (Ec. 10, escala logarítmica) por bloque: (a) todo el "
-            "monitoreo y (b) desde el 01.07.1998. La línea discontinua roja marca el primer descenso de la pila.")
+            "monitoreo y (b) desde el 01-07-1998. La línea discontinua roja marca el primer descenso de la pila.")
 ''')
 
 code_hidden(r'''
@@ -1879,8 +1879,8 @@ show_table(false_alarm_table, 20, "Falsas alarmas en los bloques de prueba del p
            "alarmas separadas por menos de 24 h.", decimals=1)
 
 damage_table = pd.DataFrame([{
-    "Inicio del daño": f"{DAMAGE_START:%d.%m.%Y %H:%M}",
-    "Primera alarma": f"{first_alarm:%d.%m.%Y %H:%M}",
+    "Inicio del daño": f"{DAMAGE_START:%d-%m-%Y %H:%M}",
+    "Primera alarma": f"{first_alarm:%d-%m-%Y %H:%M}",
     "Retraso (h)": delay_hours,
     "Mediciones antes de la alarma": measurements_before,
     "% en alarma (todo el bloque)": share_all,
@@ -1910,16 +1910,16 @@ axes[0].legend(markerscale=6, fontsize=8, loc="upper left")
 
 fig.tight_layout()
 show_figure(fig, 17, "Indicador suavizado $Z$ (Ec. 11) por bloque y límite de alarma (Ec. 12): (a) todo el monitoreo "
-            "y (b) desde el 01.07.1998. La línea punteada roja marca el primer descenso de la pila.")
+            "y (b) desde el 01-07-1998. La línea punteada roja marca el primer descenso de la pila.")
 ''')
 
 md(r"""
 **Qué se encontró:**
 
-- **$D^2$** (Tabla 19, Figura 16): el invierno de prueba se parece al entrenamiento (mediana 1.16). En el verano sano la mediana sube a 1.93, por el desplazamiento de $f_2$, y las horas del 15 y 16.07 llegan a 136. Con daño, la mediana es 49, unas 40 veces la del entrenamiento, aunque en los primeros días $D^2$ está entre 10 y 30.
-- **Invierno sano:** 4 mediciones en alarma (1.2 %), en un episodio el 17.12 (Tabla 20).
-- **Verano sano:** 40 mediciones en alarma (12.3 %), en un solo episodio del 15 al 17.07: el error de identificación de unas 8 horas del 15.07 sube $Z$ hasta unos 45, y tarda unos dos días en volver bajo el límite (Figura 17b).
-- **Con daño:** primera alarma el 12.08 a las 08:00, **18.8 h** después del primer descenso, en la séptima medición con daño (entre las 14:00 del 11.08 y las 02:00 del 12.08 no hay mediciones). Desde ahí, el 100 % de las mediciones con daño quedan en alarma (Tabla 21).
+- **$D^2$** (Tabla 19, Figura 16): el invierno de prueba se parece al entrenamiento (mediana 1.16). En el verano sano la mediana sube a 1.93, por el desplazamiento de $f_2$, y las horas del 15-07-1998 y del 16-07-1998 llegan a 136. Con daño, la mediana es 49, unas 40 veces la del entrenamiento, aunque en los primeros días $D^2$ está entre 10 y 30.
+- **Invierno sano:** 4 mediciones en alarma (1.2 %), en un episodio el 17-12-1997 (Tabla 20).
+- **Verano sano:** 40 mediciones en alarma (12.3 %), en un solo episodio del 15-07-1998 al 17-07-1998: el error de identificación de unas 8 horas del 15-07-1998 sube $Z$ hasta unos 45, y tarda unos dos días en volver bajo el límite (Figura 17b).
+- **Con daño:** primera alarma el 12-08-1998 a las 08:00, **18.8 h** después del primer descenso, en la séptima medición con daño (entre las 14:00 del 11-08-1998 y las 02:00 del 12-08-1998 no hay mediciones). Desde ahí, el 100 % de las mediciones con daño quedan en alarma (Tabla 21).
 
 ### 8.3 Separación entre puente sano y dañado (curva ROC)
 
@@ -1975,7 +1975,7 @@ md(r"""
 **Qué se encontró** (Figura 18):
 
 - El indicador separa casi perfectamente al puente sano del dañado: AUC = 0.992 con $Z$ y 0.988 con $D^2$.
-- El límite elegido detecta el 98.8 % de las mediciones con daño, con el 6.8 % de las sanas de prueba en alarma (44 de 644, casi todas del episodio del 15 al 17.07).
+- El límite elegido detecta el 98.8 % de las mediciones con daño, con el 6.8 % de las sanas de prueba en alarma (44 de 644, casi todas del episodio del 15-07-1998 al 17-07-1998).
 - Las falsas alarmas que quedan vienen de un error de identificación, no de la temperatura.
 """)
 
