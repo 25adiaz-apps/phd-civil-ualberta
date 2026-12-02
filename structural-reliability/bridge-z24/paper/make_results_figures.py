@@ -1,7 +1,7 @@
 # Figures of the Results section of the paper z24_early_damage_detection.tex
 # Run from the paper folder:  python make_results_figures.py
-# Repeats the calculations of machine-learning-project/z24_step_by_step.ipynb (steps 3 to 14) with the
-# same data, folds, models and seeds, and prints the values used in the text and tables of the paper.
+# Repeats the calculations of machine-learning-project/z24_step_by_step_short_compact.ipynb (sections 4 to 9)
+# with the same data, folds, models and seeds, and prints the values used in the text and tables of the paper.
 
 import os
 
@@ -10,7 +10,6 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from matplotlib.patches import Patch
-from sklearn.ensemble import RandomForestRegressor
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import roc_auc_score, roc_curve
 from sklearn.neural_network import MLPRegressor
@@ -23,8 +22,7 @@ np.random.seed(SEED)
 # Input files (in the parent folder, bridge-z24) and cached grids of the notebook
 FREQUENCIES_FILE = "../results/ems_natural_frequencies.csv"
 ENVIRONMENT_FILE = "../cache/ems_inventory.csv"
-MLP_FILE = "../machine-learning-project/step_by_step_cache/mlp_cross_validation.csv"
-FOREST_FILE = "../machine-learning-project/step_by_step_cache/forest_cross_validation.csv"
+MLP_FILE = "../machine-learning-project/step_by_step_cache/mlp_cross_validation_short.csv"
 
 # Output folder for the figures
 FIGURES_FOLDER = "figures"
@@ -55,7 +53,7 @@ def rmse(residuals):
 
 
 # ---------------------------------------------------------------
-# 1. Data, blocks and folds (steps 1 to 3 of the notebook)
+# 1. Data, blocks and folds (sections 1 to 4 of the notebook)
 # ---------------------------------------------------------------
 PAVEMENT_SENSORS = ["TP1", "TP2"]
 SLAB_SENSORS = ["TDT2", "TDT3", "TDS1", "TDS2"]
@@ -125,7 +123,7 @@ print(f"Training: {len(training)} measurements, {below_zero.sum()} below 0 °C, 
 
 
 # ---------------------------------------------------------------
-# 2. Week-blocked cross-validation of the three model types
+# 2. Week-blocked cross-validation of the two model types
 # ---------------------------------------------------------------
 def cross_validate_linear(features, mode):
     column = f"f{mode}"
@@ -136,15 +134,6 @@ def cross_validate_linear(features, mode):
         model = LinearRegression()
         model.fit(fit_part[features], fit_part[column])
         predictions[is_validation] = model.predict(training[is_validation][features])
-    return predictions
-
-
-def cross_validate_mean(mode):
-    column = f"f{mode}"
-    predictions = np.zeros(len(training))
-    for fold in range(1, N_FOLDS + 1):
-        is_validation = (training["fold"] == fold).to_numpy()
-        predictions[is_validation] = training[~is_validation][column].mean()
     return predictions
 
 
@@ -167,19 +156,6 @@ def cross_validate_mlp(features, mode, hidden_layers, alpha):
     return predictions
 
 
-def cross_validate_forest(features, mode, min_samples_leaf, max_features):
-    column = f"f{mode}"
-    predictions = np.zeros(len(training))
-    for fold in range(1, N_FOLDS + 1):
-        is_validation = (training["fold"] == fold).to_numpy()
-        fit_part = training[~is_validation]
-        model = RandomForestRegressor(n_estimators=200, min_samples_leaf=min_samples_leaf,
-                                      max_features=max_features, random_state=SEED, n_jobs=-1)
-        model.fit(fit_part[features], fit_part[column])
-        predictions[is_validation] = model.predict(training[is_validation][features])
-    return predictions
-
-
 # Input variables of the linear regression: two slopes plus the history of the given windows
 def linear_features(prefix, windows):
     features = [prefix, f"{prefix}_below_zero"]
@@ -189,51 +165,37 @@ def linear_features(prefix, windows):
     return features
 
 
-# Inputs of the neural network and of the random forest (set "Historia térmica")
+# Inputs of the neural network: the pavement temperature, its means and the square root of the freezing index
 FLEXIBLE_FEATURES = ["T"]
 for w in WINDOWS:
     FLEXIBLE_FEATURES.append(f"T_mean_{w}h")
+FLEXIBLE_FEATURES.append("sqrt_freezing_index")
 
 
 # ---------------------------------------------------------------
-# 3. Two-slope model and residuals near 0 °C (steps 5 and 6)
+# 3. Two-slope model (section 5.1)
 # ---------------------------------------------------------------
 print("\n--- Two-slope model")
 for mode in MODES:
-    training[f"res_mean_f{mode}"] = training[f"f{mode}"] - cross_validate_mean(mode)
     training[f"res_2s_f{mode}"] = training[f"f{mode}"] - cross_validate_linear(["T", "T_below_zero"], mode)
     training[f"res_slab_2s_f{mode}"] = training[f"f{mode}"] - cross_validate_linear(
         ["T_slab", "T_slab_below_zero"], mode)
-    for name in ["mean", "2s", "slab_2s"]:
+    for name in ["2s", "slab_2s"]:
         residuals = training[f"res_{name}_f{mode}"]
         print(f"f{mode} {name}: RMSE {rmse(residuals):.4f}, below 0 {rmse(residuals[below_zero]):.4f}, "
-              f"above 0 {rmse(residuals[~below_zero]):.4f}")
+              f"above 0 {rmse(residuals[~below_zero]):.4f}, mean below -3 {residuals[coldest].mean():+.3f}")
     model = LinearRegression().fit(training[["T", "T_below_zero"]], training[f"f{mode}"])
     print(f"f{mode} slopes: theta0 {model.intercept_:.4f}, above 0 {model.coef_[0]:.4f}, "
           f"below 0 {model.coef_[0] + model.coef_[1]:.4f}")
 
-# Correlation between the residual and the mean of the last w hours, near 0 °C (from -2 to 3 °C)
-near_pavement = (training["T"] >= -2) & (training["T"] <= 3)
-near_slab = (training["T_slab"] >= -2) & (training["T_slab"] <= 3)
-correlations = {}
-for prefix, residual_name, near in [("T", "2s", near_pavement), ("T_slab", "slab_2s", near_slab)]:
-    for mode in MODES:
-        values = []
-        for w in WINDOWS:
-            part = training[near]
-            values.append(part[f"res_{residual_name}_f{mode}"].corr(part[f"{prefix}_mean_{w}h"]))
-        correlations[(prefix, mode)] = values
-        print(f"Correlation {prefix} f{mode}: " + ", ".join(f"{v:.2f}" for v in values))
-
-# Figure: residuals of the two-slope model against T (top) and, near 0 °C, against the 72-h mean (bottom)
-fig, axes = plt.subplots(2, 3, figsize=(PAGE_WIDTH, 3.6))
+# Figure: residuals of the two-slope model against the pavement temperature
+fig, axes = plt.subplots(1, 3, figsize=(PAGE_WIDTH, 1.9))
 for i in range(3):
     mode = MODES[i]
     residuals = training[f"res_2s_f{mode}"]
-
-    # Top: against the pavement temperature, with the mean residual of each 1 °C bin
-    ax = axes[0][i]
+    ax = axes[i]
     ax.plot(training["T"], residuals, ".", markersize=1.2, alpha=0.35, color="tab:blue")
+    # Mean residual of each 1 °C bin
     bin_edges = np.arange(-7, 42, 1)
     centers = []
     means = []
@@ -249,47 +211,14 @@ for i in range(3):
     ax.set_ylabel(f"Residual of $f_{mode}$ (Hz)")
     ax.set_title(PANEL_LABELS[i], loc="left")
     ax.grid(alpha=0.3)
-
-    # Bottom: measurements near 0 °C against the mean of the last 72 h
-    ax = axes[1][i]
-    part = training[near_pavement]
-    ax.plot(part["T_mean_72h"], part[f"res_2s_f{mode}"], ".", markersize=1.5, alpha=0.5, color="tab:blue")
-    ax.axhline(0, color="0.3", linewidth=0.6)
-    ax.axvline(0, color="gray", linestyle="--", linewidth=0.6)
-    ax.set_xlabel(r"Mean of the last 72 h, $\bar{T}_{72}$ (°C)")
-    ax.set_ylabel(f"Residual of $f_{mode}$ (Hz)")
-    ax.set_title(PANEL_LABELS[3 + i], loc="left")
-    ax.grid(alpha=0.3)
-axes[0][0].legend(fontsize=6, loc="upper right")
+axes[0].legend(fontsize=6, loc="upper right")
 fig.tight_layout(pad=0.3)
 fig.savefig(os.path.join(FIGURES_FOLDER, "residuals_two_slope.pdf"))
 plt.close(fig)
 
-# Figure: correlation against the window length, pavement and slab
-fig, ax = plt.subplots(figsize=(COLUMN_WIDTH, 2.1))
-MODE_MARKERS = {1: "o", 2: "s", 3: "^"}
-MODE_COLORS = {1: "tab:blue", 2: "tab:orange", 3: "tab:green"}
-for mode in MODES:
-    ax.plot(WINDOWS, correlations[("T", mode)], "-", marker=MODE_MARKERS[mode], color=MODE_COLORS[mode],
-            markersize=4, label=f"$f_{mode}$, pavement")
-    ax.plot(WINDOWS, correlations[("T_slab", mode)], "--", marker=MODE_MARKERS[mode], color=MODE_COLORS[mode],
-            markersize=4, markerfacecolor="white", label=f"$f_{mode}$, slab")
-ax.set_xscale("log")
-ax.set_xticks(WINDOWS)
-ax.set_xticklabels([str(w) for w in WINDOWS])
-ax.minorticks_off()
-ax.set_xlabel("Window of the mean, $w$ (h)")
-ax.set_ylabel("Correlation with the residual")
-ax.axhline(0, color="0.3", linewidth=0.6)
-ax.grid(alpha=0.3)
-ax.legend(fontsize=5.5, ncol=2, loc="lower left")
-fig.tight_layout(pad=0.3)
-fig.savefig(os.path.join(FIGURES_FOLDER, "history_correlation.pdf"))
-plt.close(fig)
-
 
 # ---------------------------------------------------------------
-# 4. Linear regression with history and freezing index (step 7)
+# 4. Linear regression with history and freezing index (sections 5.2 and 5.3)
 # ---------------------------------------------------------------
 print("\n--- Linear regression with history")
 OPTIONS = [("Two slopes", [])]
@@ -350,34 +279,41 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 5. Neural network and random forest (steps 8 and 9)
+# 5. Neural network (section 5.4)
 # ---------------------------------------------------------------
-print("\n--- Neural network and random forest")
+print("\n--- Neural network")
 HIDDEN_LAYERS = {"10": (10,), "30": (30,), "30 y 30": (30, 30), "50 y 50": (50, 50), "100 y 100": (100, 100),
                  "30, 30 y 30": (30, 30, 30), "50, 50 y 50": (50, 50, 50)}
 mlp_table = pd.read_csv(MLP_FILE, dtype={"Neuronas por capa oculta": str})
-forest_table = pd.read_csv(FOREST_FILE)
 
 for mode in MODES:
     column = f"RMSE f{mode} (Hz)"
     best = mlp_table.loc[mlp_table[column].idxmin()]
     training[f"res_mlp_f{mode}"] = training[f"f{mode}"] - cross_validate_mlp(
         FLEXIBLE_FEATURES, mode, HIDDEN_LAYERS[best["Neuronas por capa oculta"]], best["alpha"])
-    best = forest_table.loc[forest_table[column].idxmin()]
-    training[f"res_forest_f{mode}"] = training[f"f{mode}"] - cross_validate_forest(
-        FLEXIBLE_FEATURES, mode, int(best["Mínimo por hoja"]), int(best["Variables por división"]))
+    print(f"f{mode} best network: {best['Neuronas por capa oculta']}, alpha {best['alpha']:g}")
+
+# Effect of the hyperparameters: mean RMSE of the grid by alpha and by hidden layers
+for mode in MODES:
+    column = f"RMSE f{mode} (Hz)"
+    by_alpha = mlp_table.groupby("alpha")[column].mean()
+    by_layers = mlp_table.groupby("Neuronas por capa oculta")[column].mean()
+    print(f"f{mode} grid: by alpha " + ", ".join(f"{a:g}: {v:.4f}" for a, v in by_alpha.items())
+          + "; by layers " + ", ".join(f"{k}: {v:.4f}" for k, v in by_layers.items()))
+    without_alpha_1 = mlp_table[mlp_table["alpha"] < 1]
+    print(f"f{mode} without alpha = 1: from {without_alpha_1[column].min():.4f} to {without_alpha_1[column].max():.4f}")
 
 # Summary of the best model of each type (table of the paper)
 for mode in MODES:
-    for name in ["2s", "linear", "mlp", "forest"]:
+    for name in ["2s", "linear", "mlp"]:
         residuals = training[f"res_{name}_f{mode}"]
         print(f"f{mode} {name}: RMSE {rmse(residuals):.4f}, below 0 {rmse(residuals[below_zero]):.4f}, "
               f"above 0 {rmse(residuals[~below_zero]):.4f}, mean below -3 {residuals[coldest].mean():+.3f}")
 
 # Figure: mean residual in each temperature bin, best model of each type
-MODEL_STYLES = [("linear", "Linear regression", "-", "o", "tab:blue"),
-                ("mlp", "Neural network", "--", "s", "tab:orange"),
-                ("forest", "Random forest", ":", "^", "tab:green")]
+MODEL_STYLES = [("2s", "Two slopes", ":", "^", "tab:gray"),
+                ("linear", "Linear regression with history", "-", "o", "tab:blue"),
+                ("mlp", "Neural network", "--", "s", "tab:orange")]
 bin_edges = np.array([-7, -5, -3, -2, -1, 0, 1, 2, 3, 5, 10, 15, 20, 25, 30, 35, 41])
 fig, axes = plt.subplots(3, 1, figsize=(COLUMN_WIDTH, 4.3), sharex=True)
 for i in range(3):
@@ -407,7 +343,7 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 6. One-standard-error rule (step 10)
+# 6. One-standard-error rule (section 6.1)
 # ---------------------------------------------------------------
 print("\n--- One-standard-error rule")
 
@@ -420,7 +356,7 @@ def count_mlp_parameters(n_inputs, hidden_layers):
     return total
 
 
-# All the candidates: type order (1 linear, 2 network, 3 forest) and size inside the type
+# All the candidates: type order (1 linear, 2 network) and size inside the type
 candidates = []
 for option_label, windows in OPTIONS:
     candidate = {"label": f"Linear, {option_label}", "type": "Linear regression", "order": 1,
@@ -436,24 +372,14 @@ for _, table_row in mlp_table.iterrows():
     for mode in MODES:
         candidate[f"rmse_f{mode}"] = table_row[f"RMSE f{mode} (Hz)"]
     candidates.append(candidate)
-for _, table_row in forest_table.iterrows():
-    leaf = int(table_row["Mínimo por hoja"])
-    candidate = {"label": f"Forest, leaf {leaf}, {int(table_row['Variables por división'])} variables",
-                 "type": "Random forest", "order": 3, "size": -leaf, "leaf": leaf,
-                 "max_features": int(table_row["Variables por división"])}
-    for mode in MODES:
-        candidate[f"rmse_f{mode}"] = table_row[f"RMSE f{mode} (Hz)"]
-    candidates.append(candidate)
 candidates = pd.DataFrame(candidates)
 
 
 def predict_candidate(candidate, mode):
     if candidate["type"] == "Linear regression":
         return cross_validate_linear(linear_features("T", candidate["windows"]), mode)
-    elif candidate["type"] == "Neural network":
-        return cross_validate_mlp(FLEXIBLE_FEATURES, mode, candidate["layers"], candidate["alpha"])
     else:
-        return cross_validate_forest(FLEXIBLE_FEATURES, mode, int(candidate["leaf"]), int(candidate["max_features"]))
+        return cross_validate_mlp(FLEXIBLE_FEATURES, mode, candidate["layers"], candidate["alpha"])
 
 
 chosen_models = {}
@@ -473,11 +399,11 @@ for mode in MODES:
     thresholds[mode] = threshold
     n_types = under_threshold["type"].value_counts().to_dict()
     print(f"f{mode}: best '{best['label']}' {best[column]:.4f}, s_min {s_min:.4f}, threshold {threshold:.4f}, "
-          f"under threshold {len(under_threshold)} {n_types}; chosen '{chosen['label']}' {chosen[column]:.4f}")
+          f"under threshold {len(under_threshold)} {n_types}; chosen '{chosen['label']}' {chosen[column]:.4f} "
+          f"({chosen['size']} parameters); best linear {candidates[candidates['order'] == 1][column].min():.4f}")
 
 # Figure: validation RMSE of every candidate, threshold and chosen model
-TYPE_STYLES = [("Linear regression", "o", "tab:blue"), ("Neural network", "s", "tab:orange"),
-               ("Random forest", "^", "tab:green")]
+TYPE_STYLES = [("Linear regression", "o", "tab:blue"), ("Neural network", "s", "tab:orange")]
 fig, axes = plt.subplots(3, 1, figsize=(COLUMN_WIDTH, 4.6), sharex=True)
 for i in range(3):
     mode = MODES[i]
@@ -508,30 +434,23 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 7. Final models and residuals of every block (step 11)
+# 7. Final models and residuals of every block (section 6.2)
 # ---------------------------------------------------------------
 print("\n--- Residuals of the chosen models")
 test = data[data["valid"] & (data["block"] != "Training")].copy()
 
-# f1: neural network with two layers of 30 and alpha = 0.01
+# Chosen network of each mode fitted with all the training (inputs scaled with the training)
 scaler = StandardScaler()
 x_training = scaler.fit_transform(training[FLEXIBLE_FEATURES])
-f1_mean = training["f1"].mean()
-f1_std = training["f1"].std()
-network = MLPRegressor(hidden_layer_sizes=(30, 30), alpha=0.01, early_stopping=True, max_iter=2000,
-                       random_state=SEED)
-network.fit(x_training, (training["f1"] - f1_mean) / f1_std)
-test["predicted_f1"] = network.predict(scaler.transform(test[FLEXIBLE_FEATURES])) * f1_std + f1_mean
-
-# f2: linear regression with the one-week window
-F2_FEATURES = linear_features("T", [168])
-linear_model = LinearRegression().fit(training[F2_FEATURES], training["f2"])
-test["predicted_f2"] = linear_model.predict(test[F2_FEATURES])
-
-# f3: random forest with leaves of at least 20 and 7 variables per split
-forest = RandomForestRegressor(n_estimators=200, min_samples_leaf=20, max_features=7, random_state=SEED, n_jobs=-1)
-forest.fit(training[FLEXIBLE_FEATURES], training["f3"])
-test["predicted_f3"] = forest.predict(test[FLEXIBLE_FEATURES])
+x_test = scaler.transform(test[FLEXIBLE_FEATURES])
+for mode in MODES:
+    chosen = chosen_models[mode]
+    f_mean = training[f"f{mode}"].mean()
+    f_std = training[f"f{mode}"].std()
+    network = MLPRegressor(hidden_layer_sizes=chosen["layers"], alpha=chosen["alpha"], early_stopping=True,
+                           max_iter=2000, random_state=SEED)
+    network.fit(x_training, (training[f"f{mode}"] - f_mean) / f_std)
+    test[f"predicted_f{mode}"] = network.predict(x_test) * f_std + f_mean
 
 for mode in MODES:
     test[f"residual_f{mode}"] = test[f"f{mode}"] - test[f"predicted_f{mode}"]
@@ -544,7 +463,8 @@ BLOCKS = ["Training", "Healthy test, winter", "Healthy test, summer", "Damaged t
 for block in BLOCKS:
     block_rows = residuals_all[residuals_all["block"] == block]
     print(f"{block}: {len(block_rows)} measurements; " + "; ".join(
-        f"f{m} mean {block_rows[f'residual_f{m}'].mean():+.4f} sd {block_rows[f'residual_f{m}'].std():.4f}"
+        f"f{m} mean {block_rows[f'residual_f{m}'].mean():+.4f} sd {block_rows[f'residual_f{m}'].std():.4f} "
+        f"rmse {rmse(block_rows[f'residual_f{m}']):.4f} min {block_rows[f'residual_f{m}'].min():+.3f}"
         for m in MODES))
 
 # Summer test without the identification errors of 15 and 16.07.1998
@@ -597,7 +517,7 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 8. Mahalanobis distance, smoothing and limit (steps 12 and 13)
+# 8. Mahalanobis distance, smoothing and limit (section 7)
 # ---------------------------------------------------------------
 print("\n--- Detection")
 RESIDUAL_COLUMNS = ["residual_f1", "residual_f2", "residual_f3"]
@@ -698,13 +618,16 @@ plt.close(fig)
 
 
 # ---------------------------------------------------------------
-# 9. Evaluation with the test blocks (step 14)
+# 9. Evaluation with the test blocks (section 8)
 # ---------------------------------------------------------------
 residuals_all["Z"] = residuals_all["Z_0.1"]
 training_rows = residuals_all[residuals_all["block"] == "Training"]
 Z_LIMIT = np.percentile(training_rows["Z"], 95)
 residuals_all["alarm"] = residuals_all["Z"] > Z_LIMIT
 print(f"\nLimit Z_lim = {Z_LIMIT:.2f}")
+training_alarms = training_rows[training_rows["Z"] > Z_LIMIT]
+print("Training alarms by month: "
+      + str(training_alarms["start"].dt.strftime("%Y-%m").value_counts().sort_index().to_dict()))
 
 for block in ["Healthy test, winter", "Healthy test, summer"]:
     block_rows = residuals_all[residuals_all["block"] == block]
@@ -782,3 +705,53 @@ ax.legend(fontsize=6, loc="lower right")
 fig.tight_layout(pad=0.3)
 fig.savefig(os.path.join(FIGURES_FOLDER, "roc_curve.pdf"))
 plt.close(fig)
+
+
+# ---------------------------------------------------------------
+# 10. Comparison with the linear regression (section 9.1)
+# ---------------------------------------------------------------
+# The same algorithm with the best linear regression of each mode instead of the networks
+print("\n--- Comparison with the linear regression")
+linear_training = training[["start", "block"]].copy()
+linear_test = test[["start", "block"]].copy()
+for mode in MODES:
+    features = linear_features("T", best_linear[mode][1])
+    linear_training[f"residual_f{mode}"] = training[f"res_linear_f{mode}"]
+    linear_model = LinearRegression().fit(training[features], training[f"f{mode}"])
+    linear_test[f"residual_f{mode}"] = test[f"f{mode}"] - linear_model.predict(test[features])
+linear_all = pd.concat([linear_training, linear_test]).sort_values("start").reset_index(drop=True)
+
+
+# Algorithm on a table of residuals of all the blocks: Mahalanobis, EWMA and limit of the training
+def run_algorithm(residual_table):
+    training_part = residual_table[residual_table["block"] == "Training"]
+    mean = training_part[RESIDUAL_COLUMNS].mean().to_numpy()
+    inverse = np.linalg.inv(np.cov(training_part[RESIDUAL_COLUMNS].to_numpy(), rowvar=False))
+    d2 = []
+    for _, row in residual_table.iterrows():
+        difference = row[RESIDUAL_COLUMNS].to_numpy(dtype=float) - mean
+        d2.append(difference @ inverse @ difference)
+    result = residual_table.copy()
+    result["D2"] = d2
+    limit = np.percentile(ewma(result.loc[result["block"] == "Training", "D2"], 0.1), 95)
+    result["Z"] = ewma(result["D2"], 0.1)
+    result["alarm"] = result["Z"] > limit
+    return result, limit
+
+
+for name, table in [("Linear", linear_all), ("Network", residuals_all[["start", "block"] + RESIDUAL_COLUMNS])]:
+    result, limit = run_algorithm(table)
+    training_part = result[result["block"] == "Training"]
+    text = f"{name}: RMSE " + "/".join(f"{rmse(training_part[f'residual_f{m}']):.4f}" for m in MODES)
+    text += f", limit {limit:.2f}"
+    for block in ["Healthy test, winter", "Healthy test, summer"]:
+        block_rows = result[result["block"] == block]
+        episodes = count_episodes(block_rows["alarm"], block_rows["start"])
+        text += f", {block}: {block_rows['alarm'].sum()} ({episodes} ep.)"
+    damage_part = result[result["block"] == "Damaged test"]
+    first = damage_part[damage_part["alarm"]]["start"].min()
+    text += f", delay {(first - DAMAGE_START).total_seconds() / 3600:.2f} h, {damage_part['alarm'].mean() * 100:.1f} %"
+    test_part = result[result["block"] != "Training"]
+    auc = roc_auc_score((test_part["block"] == "Damaged test").astype(int), test_part["Z"])
+    text += f", AUC {auc:.3f}"
+    print(text)
