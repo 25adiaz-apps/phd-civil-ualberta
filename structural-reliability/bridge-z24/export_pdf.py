@@ -26,18 +26,21 @@ OUTPUT = None
 # --- Página ---
 PAGE_SIZE = "A4"        # "Letter", "A4", "Legal", "A3" o medidas: "210mm 297mm"
 LANDSCAPE = False           # True = horizontal
-MARGIN = "1.5cm"            # "2cm" | "arriba+abajo lados": "2.5cm 2cm" | "arriba der abajo izq": "2cm 1.5cm 2cm 1.5cm"
+MARGIN = "1.5cm"            # un solo valor = el mismo margen en los 4 lados, ej. "2cm"
+                            # "arriba+abajo lados": "2.5cm 2cm" | "arriba der abajo izq": "2cm 1.5cm 2cm 1.5cm"
 PAGE_NUMBERS = True        # "1 / 20" al pie de cada página
 
 # --- Tipografía ---
 FONT_SIZE = "10pt"          # texto markdown
-H1_SIZE = "20pt"            # título H1 (H2, H3, H4 se escalan a partir de este)
-CODE_FONT_SIZE = "10pt"      # código de entrada
-OUTPUT_FONT_SIZE = "10pt"    # salidas de texto (print, errores...)
-TABLE_FONT_SIZE = "8.5pt"    # tablas / DataFrames
-FONT_FAMILY = "sans-serif, 'Calibri', 'Segoe UI', Arial, sans-serif"
+H1_SIZE = "16pt"            # título H1 (H2, H3, H4 se escalan a partir de este)
+CODE_FONT_SIZE = "8pt"      # código de entrada
+OUTPUT_FONT_SIZE = "8pt"    # salidas de texto (print, errores...)
+TABLE_FONT_SIZE = "8pt"    # tablas / DataFrames
+FONT_FAMILY = "'Calibri', Arial, sans-serif, 'Calibri', 'Segoe UI', Arial, sans-serif"
 CODE_FONT_FAMILY = "Consolas, 'Courier New', monospace"
-LINE_HEIGHT = "1.25"        # interlineado del texto
+LINE_HEIGHT = "1.08"        # interlineado del texto
+PARAGRAPH_SPACING = "1em"   # espacio entre párrafos distintos (y antes/después de las listas)
+CAPTION_FONT_SIZE = "10pt"  # pies de figura y títulos de tabla ("Figura N." / "Tabla N.")
 
 # --- Contenido ---
 # Etiquetas de celda que deciden qué se exporta. Se ponen en Jupyter desde la barra
@@ -57,7 +60,13 @@ PROMPT_STYLE = "none"     # Cómo mostrar "In [1]:" / "Out [1]:"
                             #   "margin" = etiqueta dentro del margen izquierdo; el contenido usa todo el ancho
                             #   "above"  = etiqueta pequeña encima de cada bloque de código
                             #   "none"   = sin etiquetas
-IMAGE_WIDTH = "90%"        # ancho máximo de gráficas/imágenes, ej. "80%"
+IMAGE_WIDTH = "90%"        # ancho MÁXIMO de gráficas/imágenes, ej. "80%": nunca se agrandan
+                            # hasta este ancho, solo se reducen si lo pasan
+IMAGE_SCALE = 1.0           # tamaño de cada gráfica = sus píxeles × IMAGE_SCALE (1 px = 1/96 in),
+                            # sin pasar de IMAGE_WIDTH. Con 1.0 una gráfica de matplotlib de 14 in
+                            # (unos 1400 px) mide 37 cm y queda limitada por IMAGE_WIDTH; una de 6 in
+                            # (unos 600 px) mide 16 cm. Para que las gráficas pequeñas se vean
+                            # pequeñas, bajar el valor, ej. 0.5. None = no fijar el tamaño.
 IMAGE_MAX_HEIGHT = "78vh"   # alto maximo de una grafica, para que no ocupe mas de
                             # una pagina y arrastre la leyenda a la siguiente
 SPLIT_FIGURE_ROWS = True    # True = una gráfica de varios subplots se corta por las bandas
@@ -216,6 +225,20 @@ def build_css():
         font-family: {FONT_FAMILY} !important;
         font-size: {FONT_SIZE} !important;
         line-height: {LINE_HEIGHT} !important;
+        /* JupyterLab deja 20 px a la derecha del texto para acortar las líneas en pantalla;
+           en el PDF eso hace que el margen derecho se vea más ancho que el izquierdo. */
+        padding-right: 0 !important;
+    }}
+    /* Espacio entre párrafos distintos */
+    .jp-RenderedHTMLCommon p {{
+        margin-top: 0 !important; margin-bottom: {PARAGRAPH_SPACING} !important;
+    }}
+    .jp-RenderedHTMLCommon ul, .jp-RenderedHTMLCommon ol {{
+        margin-top: 0 !important; margin-bottom: {PARAGRAPH_SPACING} !important;
+    }}
+    /* Pies de figura y títulos de tabla (los marca CAPTION_GROUPING_JS) */
+    .epdf-caption .jp-RenderedMarkdown, .epdf-caption .jp-RenderedHTMLCommon {{
+        font-size: {CAPTION_FONT_SIZE} !important;
     }}
     /* Fórmulas: MathJax las agranda (~117 %) para igualar la altura de la x de su fuente;
        se dejan al mismo tamaño que el texto que las rodea. */
@@ -330,7 +353,7 @@ def build_css():
         break-inside: avoid !important; page-break-inside: avoid !important;
     }}
     .epdf-tail > .jp-OutputArea-child {{
-        font-size: {FONT_SIZE} !important; line-height: {LINE_HEIGHT} !important;
+        font-size: {CAPTION_FONT_SIZE} !important; line-height: {LINE_HEIGHT} !important;
         text-align: left !important;
     }}
     .jp-RenderedImage, .jp-OutputArea-output img {{
@@ -355,14 +378,22 @@ CAPTION_GROUPING_JS = r"""
    Si la gráfica venía troceada por filas, el bloque sí puede partirse: lo que no se
    separa es cada fila, y la última viaja pegada a la leyenda. */
 (function () {
-  var ES_LEYENDA = /^\s*(Figure|Table)\s+\d+\./;
+  var ES_LEYENDA = /^\s*(Figure|Figura|Table|Tabla)\s+\d+\./;
+  var AGRUPAR = __GROUP__;          /* KEEP_CAPTION_WITH_FIGURE */
 
   function leyenda(el) {
     var md = el.querySelector('.jp-RenderedMarkdown, .jp-RenderedHTMLCommon');
     if (!md) return null;
     var m = (md.textContent || '').match(ES_LEYENDA);
-    return m ? m[1] : null;
+    if (!m) return null;
+    return (m[1] === 'Figure' || m[1] === 'Figura') ? 'Figure' : 'Table';
   }
+
+  /* Cada leyenda lleva la clase epdf-caption, para darle su tamaño de letra */
+  document.querySelectorAll('.jp-OutputArea-child').forEach(function (el) {
+    if (leyenda(el)) el.classList.add('epdf-caption');
+  });
+  if (!AGRUPAR) return;
   function tieneImagen(el) { return !!el.querySelector('img, svg'); }
 
   /* .jp-RenderedImage lleva break-inside: avoid para que una imagen suelta no se
@@ -595,6 +626,26 @@ def split_figure_rows(html):
     return html
 
 
+def size_images(html):
+    """Fija el ancho de cada PNG en sus píxeles × IMAGE_SCALE.
+
+    Sin esto, el navegador muestra cada imagen a 1 px de imagen = 1 px de CSS (1/96 in): una
+    gráfica de matplotlib de 14 in tiene unos 1400 px y siempre llega al ancho máximo, así que
+    casi todas salen del mismo ancho. IMAGE_WIDTH sigue siendo el máximo.
+    """
+    patron = re.compile(r'<img([^>]*?)src="data:image/png;base64,([A-Za-z0-9+/=]+)"')
+
+    def fijar(m):
+        # El ancho de un PNG está en los bytes 16 a 20 de la cabecera (bloque IHDR)
+        cabecera = base64.b64decode(m.group(2)[:44])
+        ancho = int.from_bytes(cabecera[16:20], "big")
+        if ancho <= 0:
+            return m.group(0)
+        return f'<img style="width: {ancho * IMAGE_SCALE:.0f}px"{m.group(1)}src="data:image/png;base64,{m.group(2)}"'
+
+    return patron.sub(fijar, html)
+
+
 # Celda que separa un notebook del siguiente al unirlos: fuerza página nueva
 PAGE_BREAK_CELL = '<div style="break-before: page; page-break-before: always;"></div>'
 
@@ -672,12 +723,16 @@ def notebook_to_html(nb_paths):
     style = f"<style>{build_css()}</style>"
     if SPLIT_FIGURE_ROWS:
         html = split_figure_rows(html)
+    if IMAGE_SCALE:
+        html = size_images(html)
     html = html.replace("</head>", style + "\n</head>", 1)
     if TRUNCATE_WIDE_TABLES:
         js = TRUNCATE_TABLES_JS.replace("__CONTENT_WIDTH__", content_width_css())
         html = html.replace("</body>", js + "\n</body>", 1)
-    if KEEP_CAPTION_WITH_FIGURE:
-        html = html.replace("</body>", CAPTION_GROUPING_JS + "\n</body>", 1)
+    # Siempre se marca cada leyenda (para CAPTION_FONT_SIZE); agruparla con su gráfica depende
+    # de KEEP_CAPTION_WITH_FIGURE
+    js = CAPTION_GROUPING_JS.replace("__GROUP__", "true" if KEEP_CAPTION_WITH_FIGURE else "false")
+    html = html.replace("</body>", js + "\n</body>", 1)
     return html
 
 
