@@ -61,7 +61,7 @@ La clave común entre el paper y el notebook es el número de bloque A.n. En el 
 | A.5 Regresión lineal | 2.D.2 | Tablas 5–7, Figs. 6–8 | 3 |
 | A.6 Red neuronal | 2.D.2 | Tablas 4 y 7, Fig. 8 | 1 |
 | A.7 Regla de un error estándar | 2.D.3 | Tabla 8, Fig. 9 | 1 |
-| A.8 Mahalanobis, EWMA y límite | 2.E y 3.D | Tabla 9, Figs. 10 y 12 | 3 |
+| A.8 Mahalanobis, EWMA y límite | 2.E y 3.D | Tabla 9, Figs. 10 y 11 | 3 |
 | A.9 Evaluación con la prueba y ROC | 3.E | Tablas 9–10, Figs. 11–13 | 2 |
 | A.10 Comparación con la regresión lineal | 3.F | Tabla 11 | 1 |
 

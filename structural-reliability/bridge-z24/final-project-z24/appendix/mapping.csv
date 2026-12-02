@@ -12,11 +12,11 @@ A.6,2.D.2,Table 4; Table 7; Fig. 8,## A.6 – Red neuronal,44 46,appendix
 A.6,2.D.2,,## A.6 – Red neuronal,45 47,plot-only
 A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,49,appendix
 A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,50 51,plot-only
-A.8,2.E,Table 9; Fig. 12,"## A.8 – Distancia de Mahalanobis, EWMA y límite",53 58 59 61 62,appendix
+A.8,2.E,Table 9; Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",53 58 59 61 62,appendix
 A.8,2.E,,"## A.8 – Distancia de Mahalanobis, EWMA y límite",60,plot-only
 A.8,3.D,Fig. 10,"## A.8 – Distancia de Mahalanobis, EWMA y límite",64 66,appendix
 A.8,3.D,Fig. 10,"## A.8 – Distancia de Mahalanobis, EWMA y límite",65 67,plot-only
-A.9,3.E,Table 9; Table 10; Fig. 11; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 69 70 74,appendix
+A.9,3.E,Table 9; Table 10; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 69 70 74,appendix
 A.9,3.E,Table 10; Fig. 11; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,56 71 72 73 75,plot-only
 A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,77,appendix
 A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,78,plot-only
