@@ -11,11 +11,13 @@ final-project-z24/
   README.md, CLAUDE.md, requirements.txt
   data/            datos de entrada (dos CSV) y DATA_SOURCES.md
   notebook/
-    z24_damage_detection.ipynb   notebook entregable: ÚNICA fuente de los resultados
+    z24_damage_detection.ipynb   notebook entregable: ÚNICA fuente de los resultados; solo estructura y código,
+                                 las explicaciones están en el paper
+    narrative_backup.md          texto de las celdas markdown que tenía el notebook antes de simplificarlo
     paper_results.ipynb          ejecuta el entregable, guarda results/ y dibuja las figuras del paper
     cache/                       validación cruzada de la red neuronal (se recalcula si falta)
   results/         tablas, resultados de cada medición y key_numbers.json (los genera paper_results.ipynb)
-  paper/           informe en LaTeX (formato Optica) y scripts de las figuras
+  paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md
   appendix/        mapping.csv, appendix_code.tex (generado) y consistency_report.md (generado)
   tools/           build_appendix.py, check_consistency.py, build_zip.py
   deliverables/    z24_report.pdf y z24_source_code.zip (generados, no editar a mano)
@@ -46,22 +48,24 @@ Todos los comandos se ejecutan desde la carpeta `final-project-z24/`.
 
 ## Correspondencia entre el paper y el anexo
 
-Cada celda de código del notebook entregable empieza con `# [A.n] Paper Section X.Y – descripción` y `# Produces: ...` (tablas y figuras con la numeración del paper), y lleva la etiqueta `appendix` (cálculos, van al anexo) o `plot-only` (solo dibuja o muestra; va solo en el zip). El detalle por celda está en [appendix/mapping.csv](appendix/mapping.csv).
+La clave común entre el paper y el notebook es el número de bloque A.n. En el notebook, cada bloque empieza con un encabezado `## A.n – título` que indica la sección del paper donde está la explicación y las tablas y figuras que produce. Si un bloque aparece en varios lugares, el encabezado se repite. Cada celda de código empieza con `# [A.n] Paper Section X.Y – descripción` y `# Produces: ...`, y lleva la etiqueta `appendix` (cálculos, van al anexo) o `plot-only` (solo dibuja o muestra; va solo en el zip). Las tablas y figuras del notebook llevan el número del paper ("Table 7 (paper)") o "(not in the paper)". El detalle por celda está en [appendix/mapping.csv](appendix/mapping.csv).
 
-| Bloque | Sección del paper | Tablas y figuras del paper | Secciones del notebook |
+| Bloque | Sección del paper | Tablas y figuras del paper | Lugares en el notebook |
 |---|---|---|---|
-| A.1 Carga de datos | 2.A | Fig. 3 | 1, 2 |
-| A.2 Limpieza | 2.B | Fig. 4 | 3 |
-| A.3 Conjuntos de prueba y folds | 2.C | Tabla 3, Fig. 5 | 4 |
-| A.4 Variables de entrada | 2.D.1 | Tabla 4 | 5.2, 5.3 |
-| A.5 Regresión lineal | 2.D.2 | Tablas 5–7, Figs. 6–8 | 5.1–5.3 |
-| A.6 Red neuronal | 2.D.2 | Tablas 4 y 7, Fig. 8 | 5.4 |
-| A.7 Regla de un error estándar | 2.D.3 | Tabla 8, Fig. 9 | 6.1 |
-| A.8 Mahalanobis, EWMA y límite | 2.E | Tabla 9, Figs. 10–11 | 6.2, 7 |
-| A.9 Evaluación con la prueba y ROC | 3.D | Tablas 9–10, Figs. 10, 12, 13 | 6.2, 8 |
-| A.10 Comparación con la regresión lineal | 3.E | Tabla 11 | 9.1 |
+| A.1 Carga de datos | 2.A | Tabla 1, Fig. 3 | 1 |
+| A.2 Limpieza de los datos | 2.B | Fig. 4 | 1 |
+| A.3 Conjuntos de prueba y folds | 2.C | Tabla 3, Fig. 5 | 1 |
+| A.4 Variables de entrada | 2.D.1 | Tabla 4 | 2 |
+| A.5 Regresión lineal | 2.D.2 | Tablas 5–7, Figs. 6–8 | 3 |
+| A.6 Red neuronal | 2.D.2 | Tablas 4 y 7, Fig. 8 | 1 |
+| A.7 Regla de un error estándar | 2.D.3 | Tabla 8, Fig. 9 | 1 |
+| A.8 Mahalanobis, EWMA y límite | 2.E | Tabla 9, Figs. 10–11 | 2 |
+| A.9 Evaluación con la prueba y ROC | 3.D | Tablas 9–10, Figs. 10, 12, 13 | 2 |
+| A.10 Comparación con la regresión lineal | 3.E | Tabla 11 | 1 |
 
-Las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`); la Tabla 1 (temperaturas por estación) se calcula en `notebook/paper_results.ipynb`; la Tabla 2 (acelerómetros) proviene de la documentación de los datos crudos.
+Sin código en el notebook (bloque "none" en `mapping.csv`): las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`), y la Tabla 2 (acelerómetros) proviene de la documentación de los datos.
+
+Lo que el notebook explicaba y todavía no está en el paper está listado en [paper/PENDIENTES_EXPLICACIONES.md](paper/PENDIENTES_EXPLICACIONES.md); el texto original del notebook, en [notebook/narrative_backup.md](notebook/narrative_backup.md).
 
 ## Datos
 

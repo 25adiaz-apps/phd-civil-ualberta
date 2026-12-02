@@ -34,12 +34,15 @@ Numbers not found, written with the decimals of the paper, in the part of the pa
 | `residual_correlation_min` | 0.26 | `sec:results-detection` |
 | `beyond_3sd_percent_f2` | 1.5 | `sec:results-detection` |
 
-## 2. Tables and figures of the paper without a block in mapping.csv
+## 2. Tables and figures of the paper without a row in mapping.csv
 
-- Fig. 1 (`fig:method`)
-- Fig. 2 (`fig:z24-bridge`)
-- Table 1 (`tab:temperature-range`)
-- Table 2 (`tab:accelerometers`)
+All the tables and figures have a row in mapping.csv.
+
+Tables and figures without code in the notebook (block "none" in mapping.csv):
+
+- Fig. 1: drawing, paper/make_figures.py
+- Fig. 2: drawing, paper/make_figures.py
+- Table 2: source: data documentation, no code
 
 ## 3. Cells of mapping.csv without the header or tag of their block
 

@@ -11,7 +11,12 @@ Reglas para trabajar en esta carpeta. Se suman a las del `CLAUDE.md` de la raíz
 
 ## Archivos
 
-- `notebook/z24_damage_detection.ipynb` es el entregable y la **única fuente de los resultados**. Cada celda de código empieza con `# [A.n] Paper Section X.Y – descripción` y `# Produces: ...` (numeración del paper) y lleva la etiqueta `appendix` o `plot-only`. Si se agrega, quita o mueve una celda, se actualizan su encabezado, `appendix/mapping.csv` y el anexo.
+- `notebook/z24_damage_detection.ipynb` es el entregable y la **única fuente de los resultados**. Solo tiene estructura y código: **toda la explicación está en el paper** y la clave común es el bloque A.n.
+  - Markdown: solo la primera celda (título, objetivo y nota) y un encabezado por bloque, `## A.n – título` + "Explicación: paper, sección X.Y. Produce: ... (numeración del paper)". Si un bloque aparece en varios lugares, se repite su encabezado. No se agregan párrafos de interpretación ni ecuaciones.
+  - Cada celda de código empieza con `# [A.n] Paper Section X.Y – descripción` y `# Produces: ...` (numeración del paper) y lleva la etiqueta `appendix` o `plot-only`.
+  - `show_table` y `show_figure` usan la numeración del paper ("Table 7 (paper)", "Fig. 3 (paper)") o "(not in the paper)"; los comentarios y títulos citan ecuaciones, tablas y figuras del paper y bloques A.n.
+  - Si se agrega, quita o mueve una celda, se actualizan su encabezado, `appendix/mapping.csv` y el anexo.
+- `notebook/narrative_backup.md`: respaldo del texto que tenía el notebook. `paper/PENDIENTES_EXPLICACIONES.md`: lo que falta explicar en el paper (lo redacta el usuario).
 - `notebook/paper_results.ipynb` ejecuta el entregable con `%run`, guarda `results/` (incluido `key_numbers.json`) y dibuja las figuras del paper. No calcula modelos.
 - `paper/make_results_figures.py` solo lee `results/` y dibuja; no recalcula nada.
 - `appendix/appendix_code.tex` y `appendix/consistency_report.md` se generan con `tools/`; `deliverables/` también. No se editan a mano.

@@ -1,4 +1,4 @@
-Modo,Regresión (Tabla 6),Variables,RMSE total (Hz),RMSE bajo 0 °C (Hz),Residuo medio bajo −3 °C (Hz)
+Modo,Regresión (Tabla 7),Variables,RMSE total (Hz),RMSE bajo 0 °C (Hz),Residuo medio bajo −3 °C (Hz)
 1,+ ventana de 72 h,Sin el índice,0.03667057098339754,0.07397151781803989,-0.10165607454631811
 1,+ ventana de 72 h,Con raíz del índice,0.038844258893800096,0.07309876552688083,-0.1049015285436174
 2,+ todas las ventanas,Sin el índice,0.06216128470639775,0.08271647284754403,-0.034397716534565956

@@ -1,7 +1,8 @@
 # Checks that the paper agrees with the notebook. Run from the project folder:  python tools/check_consistency.py
 #   1. Each number of results/key_numbers.json (calculated by the notebooks) must appear in the .tex of the paper,
 #      written with its decimals, in the part of the paper given by "paper_ref" (a table, a section or the abstract).
-#   2. Each table and figure of the paper must have a block in appendix/mapping.csv.
+#   2. Each table and figure of the paper must have a row in appendix/mapping.csv (a block, or block "none" for
+#      drawings and data documentation).
 #   3. The cells listed in appendix/mapping.csv must have the header of their block in the notebook.
 # The paper is not changed: the differences are written in appendix/consistency_report.md.
 
@@ -109,6 +110,12 @@ for item, label in paper_items:
     if item not in items_with_block:
         items_without_block.append((item, label))
 
+# Tables and figures without code in the notebook (rows of mapping.csv with block "none")
+items_without_code = []
+for row in mapping_rows:
+    if row["block"] == "none":
+        items_without_code.append((row["paper_items"], row["notebook_section"]))
+
 # ---------------------------------------------------------------
 # 3. Cells of mapping.csv against the headers of the notebook
 # ---------------------------------------------------------------
@@ -116,6 +123,8 @@ with open(NOTEBOOK_FILE, encoding="utf-8") as file:
     notebook = json.load(file)
 wrong_cells = []
 for row in mapping_rows:
+    if row["notebook_cells"] == "":
+        continue                                  # drawings and data documentation: no cells
     for number in row["notebook_cells"].split(" "):
         cell = notebook["cells"][int(number)]
         source = "".join(cell["source"])
@@ -144,14 +153,20 @@ if len(not_found) > 0:
     for name, written, paper_ref in not_found:
         lines.append(f"| `{name}` | {written} | `{paper_ref}` |")
     lines.append("")
-lines.append("## 2. Tables and figures of the paper without a block in mapping.csv")
+lines.append("## 2. Tables and figures of the paper without a row in mapping.csv")
 lines.append("")
 if len(items_without_block) == 0:
-    lines.append("All the tables and figures have a block.")
+    lines.append("All the tables and figures have a row in mapping.csv.")
 else:
     for item, label in items_without_block:
         lines.append(f"- {item} (`{label}`)")
 lines.append("")
+if len(items_without_code) > 0:
+    lines.append("Tables and figures without code in the notebook (block \"none\" in mapping.csv):")
+    lines.append("")
+    for item, source in items_without_code:
+        lines.append(f"- {item}: {source}")
+    lines.append("")
 lines.append("## 3. Cells of mapping.csv without the header or tag of their block")
 lines.append("")
 if len(wrong_cells) == 0:
@@ -164,6 +179,6 @@ lines.append("")
 with open(REPORT_FILE, "w", encoding="utf-8") as file:
     file.write("\n".join(lines))
 print(f"Numbers found: {len(found)} of {len(key_numbers)}; not found: {len(not_found)}")
-print(f"Tables and figures without a block: {len(items_without_block)}")
+print(f"Tables and figures without a row in mapping.csv: {len(items_without_block)}")
 print(f"Cells that do not agree with the notebook: {len(wrong_cells)}")
 print(f"Report written in {REPORT_FILE}")

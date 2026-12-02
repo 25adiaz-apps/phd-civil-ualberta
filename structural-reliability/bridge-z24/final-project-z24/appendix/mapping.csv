@@ -1,20 +1,23 @@
 block,paper_section,paper_items,notebook_section,notebook_cells,tag
-A.1,2.A,,1. Importación de datos; 2. Análisis exploratorio,1 3,appendix
-A.1,2.A,Fig. 3,1. Importación de datos; 2. Análisis exploratorio,5,plot-only
-A.2,2.B,Fig. 4,3. Limpieza de los datos,8 12,appendix
-A.2,2.B,Fig. 4,3. Limpieza de los datos,9 10,plot-only
-A.3,2.C,Table 3,"4. Conjuntos de entrenamiento, validación y prueba",14 17 20 21,appendix
-A.3,2.C,Table 3; Fig. 5,"4. Conjuntos de entrenamiento, validación y prueba",15 18 22 23,plot-only
-A.4,2.D.1,Table 4,5.2 Historia de la temperatura; 5.3 Índice de congelamiento,34 35 43,appendix
-A.5,2.D.2,Table 5; Table 6; Table 7; Fig. 6; Fig. 7; Fig. 8,5.1 Dos pendientes; 5.2 Historia de la temperatura; 5.3 Índice de congelamiento,26 28 36 38 40 44,appendix
-A.5,2.D.2,Table 5; Table 6; Fig. 6; Fig. 7,5.1 Dos pendientes; 5.2 Historia de la temperatura; 5.3 Índice de congelamiento,27 29 30 31 37 39 41 45 46,plot-only
-A.6,2.D.2,Table 4; Table 7; Fig. 8,5.4 Red neuronal,49 51,appendix
-A.6,2.D.2,,5.4 Red neuronal,50 52,plot-only
-A.7,2.D.3,Table 8; Fig. 9,6.1 Regla de un error estándar,55,appendix
-A.7,2.D.3,Table 8; Fig. 9,6.1 Regla de un error estándar,56 57,plot-only
-A.8,2.E,Table 9; Fig. 10; Fig. 11,6.2 Evaluación de los modelos (modelos finales); 7. Algoritmo de detección de daño,60 65 66 69 71 73 76,appendix
-A.8,2.E,Fig. 11,6.2 Evaluación de los modelos (modelos finales); 7. Algoritmo de detección de daño,67 74 77,plot-only
-A.9,3.D,Table 9; Table 10; Fig. 12; Fig. 13,6.2 Evaluación de los modelos (residuos por bloque); 8. Evaluación de la detección de daño,61 80 81 86,appendix
-A.9,3.D,Table 10; Fig. 10; Fig. 12; Fig. 13,6.2 Evaluación de los modelos (residuos por bloque); 8. Evaluación de la detección de daño,62 82 83 84 87,plot-only
-A.10,3.E,Table 11,9.1 Comparación con la regresión lineal,90,appendix
-A.10,3.E,Table 11,9.1 Comparación con la regresión lineal,91,plot-only
+A.1,2.A,Table 1,## A.1 – Carga de datos,2 3 4,appendix
+A.1,2.A,Fig. 3,## A.1 – Carga de datos,5,plot-only
+A.2,2.B,Fig. 4,## A.2 – Limpieza de los datos,7 10,appendix
+A.2,2.B,Fig. 4,## A.2 – Limpieza de los datos,8 9,plot-only
+A.3,2.C,Table 3,## A.3 – Conjuntos de prueba y folds,12 14 16 17,appendix
+A.3,2.C,Table 3; Fig. 5,## A.3 – Conjuntos de prueba y folds,13 15 18 19,plot-only
+A.4,2.D.1,Table 4,## A.4 – Variables de entrada,28 29 38,appendix
+A.5,2.D.2,Table 5; Table 6; Table 7; Fig. 6; Fig. 7; Fig. 8,## A.5 – Regresión lineal,21 23 31 33 35 40,appendix
+A.5,2.D.2,Table 5; Table 6; Fig. 6; Fig. 7,## A.5 – Regresión lineal,22 24 25 26 32 34 36 41 42,plot-only
+A.6,2.D.2,Table 4; Table 7; Fig. 8,## A.6 – Red neuronal,44 46,appendix
+A.6,2.D.2,,## A.6 – Red neuronal,45 47,plot-only
+A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,49,appendix
+A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,50 51,plot-only
+A.8,2.E,Table 9; Fig. 10; Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",53 58 59 61 62 63 65,appendix
+A.8,2.E,Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",60 64 66,plot-only
+A.9,3.D,Table 9; Table 10; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 68 69 73,appendix
+A.9,3.D,Table 10; Fig. 10; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,56 70 71 72 74,plot-only
+A.10,3.E,Table 11,## A.10 – Comparación con la regresión lineal,76,appendix
+A.10,3.E,Table 11,## A.10 – Comparación con la regresión lineal,77,plot-only
+none,2,Fig. 1,"drawing, paper/make_figures.py",,
+none,2.A,Fig. 2,"drawing, paper/make_figures.py",,
+none,2.B,Table 2,"source: data documentation, no code",,
