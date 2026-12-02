@@ -67,7 +67,7 @@ To this end, this study uses the data of the Z24 bridge measured in its healthy 
 \section{Metodología}
 \label{sec:methodology}
 
-La idea principal de este estudio es que, si un modelo de machine learning es capaz de aprender a predecir las frecuencias naturales del puente sano bajo condiciones ambientales específicas, las mediciones del monitoreo continuo pueden compararse con esa predicción para generar alertas y detectar el daño lo antes posible. Para esto, también se tiene en cuenta la dispersión dada por la estimación de las frecuencias naturales y por la variabilidad del tráfico. La Fig.~\ref{fig:method} resume el método utilizado.
+El método compara las frecuencias naturales de cada medición con las que predice un modelo de machine learning entrenado con el puente sano, y activa una alarma cuando la diferencia es mayor que la normal. Para esto, el límite de alarma se define con la dispersión que el modelo no logra explicar en el puente sano, que incluye, entre otras causas, los errores en la estimación de las frecuencias naturales y la variabilidad del tráfico. La Fig.~\ref{fig:method} resume el método utilizado.
 
 \begin{figure}[H]
 \centering
@@ -79,7 +79,7 @@ La idea principal de este estudio es que, si un modelo de machine learning es ca
 \subsection{Datos}
 \label{sec:data}
 
-Para este estudio se utilizaron los datos medidos en el puente Z24, en Suiza. Estas mediciones fueron realizadas por el grupo de Mecánica Estructural de la KU Leuven (Bélgica) y los datos se publicaron en \cite{Peeters2001}.
+Para este estudio se utilizaron los datos medidos en el puente Z24, en Suiza, ya que cubren un amplio rango de condiciones climáticas, incluidas temperaturas bajo $0\,^\circ$C. Estas mediciones fueron realizadas por el grupo de Mecánica Estructural de la KU Leuven (Bélgica) y los datos se publicaron en \cite{Peeters2001}.
 
 El Z24 es un puente de concreto postensado de tres vanos, como se observa en la Fig.~\ref{fig:z24-bridge}, donde también se ilustran las posiciones en las que se colocaron los sensores.
 
@@ -92,11 +92,33 @@ El Z24 es un puente de concreto postensado de tres vanos, como se observa en la 
 
 Las mediciones tomadas por el grupo de investigación incluyen las aceleraciones del puente, la temperatura del aire, la humedad relativa, la lluvia, la velocidad y dirección del viento, la temperatura del suelo junto a las pilas y los estribos, y la temperatura en distintos puntos de la estructura (pavimento, losas superior e inferior, almas y veredas). Estas mediciones se hicieron cada hora durante casi un año, del 10 de noviembre de 1997 al 10 de septiembre de 1998 (5653 mediciones). En cada medición, las aceleraciones se registraron durante unos 11 minutos (65\,536 muestras a 100~Hz). Durante los primeros nueve meses el puente estuvo sano. Después, a partir del 11 de agosto de 1998, se le aplicaron daños progresivos y se siguieron tomando las mismas mediciones sobre el puente dañado.
 
-Para este estudio solo se tomaron en cuenta las aceleraciones, la temperatura del pavimento y la temperatura de la losa superior para analizar el efecto de los cambios de temperatura en las propiedades dinámicas del puente. 
+Para este estudio solo se tomaron en cuenta las aceleraciones, la temperatura del pavimento y la temperatura de la losa superior para analizar el efecto de los cambios de temperatura en las propiedades dinámicas del puente. La temperatura de la losa superior solo se usó para compararla con la del pavimento como variable de entrada; los modelos finales usan solo la temperatura del pavimento.
 
 A partir de las aceleraciones medidas se obtuvieron las frecuencias naturales de los tres primeros modos del puente, aplicando el método de descomposición en el dominio de la frecuencia (FDD, \emph{Frequency Domain Decomposition}) \cite{Brincker2001}. Para asegurar que cada frecuencia correspondiera siempre al mismo modo, solo se aceptaron las frecuencias cuya forma modal tenía un MAC (\emph{Modal Assurance Criterion}) de al menos 0.7 con una forma de referencia obtenida del puente sano; si no se cumplía, el modo quedó sin identificar en esa medición. Los tres modos identificados, cerca de 4.0, 5.2 y 10.0~Hz, coinciden con los modos 1, 2 y 3 reportados para el Z24 \cite{Maeck2003}.
 
-Como se observa en la Fig.~\ref{fig:frequency-temperature}, los cambios de temperatura pueden afectar significativamente las frecuencias naturales del puente. Por esta razón, en ciudades como Edmonton, Alberta, que cuentan con un rango de temperaturas muy amplio a lo largo del año, no se puede establecer un único umbral de frecuencias naturales para determinar si un puente está sano o dañado. Por ello, es necesario analizar la relación que existe entre las frecuencias naturales y la temperatura de la estructura. Además, en la Fig.~\ref{fig:frequency-temperature} se puede observar que existe una relación aparentemente bilineal entre las frecuencias naturales y la temperatura del pavimento con un quiebre justo en $0\,^\circ$C. Esto refuerza lo encontrado por Peeters y De Roeck \cite{Peeters2001}, quienes atribuyeron este comportamiento al aumento de la rigidez de la capa de asfalto cuando se congela.
+Para identificar las frecuencias naturales se utilizaron los siete acelerómetros de la Tabla~\ref{tab:accelerometers}. De los 16 acelerómetros instalados, ocho no registraron información durante las mediciones, por lo que fueron descartados. También se descartó el acelerómetro 10, ya que en más de la mitad de las mediciones su señal se mantuvo fija en un valor constante (sin vibración).
+
+\begin{table}[H]
+\centering
+\caption{\bf Acelerómetros utilizados en este estudio}
+\small
+\begin{tabular}{lll}
+\hline
+Canal & Ubicación & Dirección \\
+\hline
+03 & Pila, parte superior & Longitudinal \\
+05 & Tablero, borde norte, lado Utzenstorf & Vertical \\
+06 & Tablero, lado Utzenstorf & Longitudinal \\
+07 & Tablero, borde norte, lado Koppigen & Vertical \\
+12 & Tablero, borde norte, lado Koppigen & Vertical \\
+14 & Tablero, extremo Koppigen & Transversal \\
+16 & Tablero, lado Utzenstorf & Transversal \\
+\hline
+\end{tabular}
+  \label{tab:accelerometers}
+\end{table}
+
+Como se observa en la Fig.~\ref{fig:frequency-temperature}, los cambios de temperatura afectan significativamente las frecuencias naturales del puente. Además, se observa una relación aparentemente bilineal entre las frecuencias naturales y la temperatura del pavimento con un quiebre justo en $0\,^\circ$C, como lo encontraron Peeters y De Roeck \cite{Peeters2001}.
 
 \begin{figure}[ht]
 \centering
@@ -105,7 +127,7 @@ Como se observa en la Fig.~\ref{fig:frequency-temperature}, los cambios de tempe
 \label{fig:frequency-temperature}
 \end{figure}
 
-Para este estudio se tomaron los datos del puente Z24 ya que cubren un amplio rango de condiciones climáticas. La Tabla~\ref{tab:temperature-range} muestra el rango de temperaturas medidas con el puente sano, por estación. Como se observa, durante el invierno la temperatura del pavimento estuvo bajo $0\,^\circ$C en un 38\% de las mediciones (Appendix~\ref{app:A1}).
+La Tabla~\ref{tab:temperature-range} muestra el rango de temperaturas medidas con el puente sano, por estación. Como se observa, durante el invierno la temperatura del pavimento estuvo bajo $0\,^\circ$C en un 38\% de las mediciones (Appendix~\ref{app:A1}).
 
 \begin{table}[H]
 \centering
@@ -135,28 +157,6 @@ $n$: número total de mediciones horarias (incluidas las mediciones incompletas 
 \subsection{Limpieza de datos}
 \label{sec:cleaning}
 
-La Tabla~\ref{tab:accelerometers} resume los acelerómetros utilizados en este estudio. De los 16 acelerómetros instalados, ocho no registraron información durante las mediciones, por lo que fueron descartados. También se descartó el acelerómetro 10, ya que en más de la mitad de las mediciones su señal se mantuvo fija en un valor constante (sin vibración).
-
-\begin{table}[H]
-\centering
-\caption{\bf Acelerómetros utilizados en este estudio}
-\small
-\begin{tabular}{lll}
-\hline
-Canal & Ubicación & Dirección \\
-\hline
-03 & Pila, parte superior & Longitudinal \\
-05 & Tablero, borde norte, lado Utzenstorf & Vertical \\
-06 & Tablero, lado Utzenstorf & Longitudinal \\
-07 & Tablero, borde norte, lado Koppigen & Vertical \\
-12 & Tablero, borde norte, lado Koppigen & Vertical \\
-14 & Tablero, extremo Koppigen & Transversal \\
-16 & Tablero, lado Utzenstorf & Transversal \\
-\hline
-\end{tabular}
-  \label{tab:accelerometers}
-\end{table}
-
 Durante el estudio hubo un periodo en el que se preparó el puente para aplicarle los daños progresivos. En ese periodo, con temperaturas del pavimento entre 20 y $35\,^\circ$C, la mediana de la frecuencia natural del modo 2 disminuyó un 4.7\% respecto a la del puente sano y se mantuvo así durante toda la preparación (Fig.~\ref{fig:damage-preparation}b y e), mientras que las medianas de los modos 1 y 3 se mantuvieron prácticamente sin cambio ($-0.4$ y $-0.6\%$), aunque su dispersión aumentó, sobre todo el 6 y 7 de agosto (Fig.~\ref{fig:damage-preparation}d y f). Un aumento de la masa del puente habría bajado las tres frecuencias naturales; que una baje y las otras no indica que hubo un cambio en la distribución de las rigideces del puente. Por ello, se decidió descartar las 158 mediciones del 5 al 11 de agosto de 1998 del entrenamiento, la validación y la prueba, ya que no representan la variación normal del puente sano bajo condiciones ambientales y de tráfico normales, ni el daño que se busca detectar.
 
 \begin{figure*}[t]
@@ -166,7 +166,9 @@ Durante el estudio hubo un periodo en el que se preparó el puente para aplicarl
 \label{fig:damage-preparation}
 \end{figure*}
 
-También se descartaron las mediciones incompletas, es decir, las que no tenían alguna de las tres frecuencias naturales o alguna de las dos temperaturas (472 de las 5653 mediciones) (Appendix~\ref{app:A2}).
+También se descartaron las mediciones incompletas, es decir, las que no tenían alguna de las tres frecuencias naturales o alguna de las dos temperaturas (472 de las 5653 mediciones: 244 del puente sano, 48 de la preparación y 180 del puente dañado) (Appendix~\ref{app:A2}).
+
+No se eliminaron valores atípicos, como las frecuencias muy alejadas del resto debido a que en un monitoreo real estas mediciones atípicas también pueden ocurrir y quitarlas manualmente puede no ser lo más práctico posible. Por lo tanto, tanto el modelo como el límite de alarma debían calibrarse con la misma calidad de datos que tendría el monitoreo.
 
 \subsection{División de los datos y validación}
 \label{sec:data-split}
@@ -227,19 +229,20 @@ Después, se agregaron otras variables para representar el efecto del enfriamien
 \subsubsection{Variables de entrada}
 \label{sec:input-variables}
 
-Considerando que no toda la estructura tiene la misma temperatura en todos sus puntos y solamente se utilizaron las mediciones de temperatura en la superficie del pavimento y en la losa superior, se agregaron variables que representan el enfriamiento y el calentamiento progresivo de la estructura. La primera fue el promedio de la temperatura del pavimento de las últimas 6, 12, 24, 48, 72 y 168 horas, ya que Peeters y De Roeck \cite{Peeters2001} encontraron que un modelo que incluye las temperaturas de las horas anteriores predice mejor las frecuencias naturales del Z24 que un modelo que solo usa la temperatura actual. Este promedio se calculó como
+Considerando que no toda la estructura tiene la misma temperatura en todos sus puntos y solamente se utilizaron las mediciones de temperatura en la superficie del pavimento y en la losa superior, se agregaron variables que representan el enfriamiento y el calentamiento progresivo de la estructura. La primera fue el promedio de la temperatura del pavimento de las últimas 6, 12, 24, 48, 72 y 168 horas, para representar la historia de la temperatura \cite{Peeters2001}. Este promedio se calculó como
+
 \begin{equation}
 \bar{T}_{w,i} = \frac{1}{n_{w,i}} \sum_{j\,:\; t_i - w < t_j \le t_i} T_j,
 \label{eq:moving-average}
 \end{equation}
-donde $\bar{T}_{w,i}$ es el promedio de las últimas $w$ horas en la medición $i$, $T_j$ y $t_j$ son la temperatura y la hora de la medición $j$, y $n_{w,i}$ es el número de mediciones en las últimas $w$ horas. En la regresión lineal, cada promedio se agregó junto con su parte bajo cero, $\min(\bar{T}_w,0)$, de la misma forma que $\min(T,0)$ en el modelo con dos pendientes, para que su efecto también pudiera cambiar bajo $0\,^\circ$C.
+donde $\bar{T}_{w,i}$ es el promedio de las últimas $w$ horas en la medición $i$, $T_j$ y $t_j$ son la temperatura y la hora de la medición $j$, y $n_{w,i}$ es el número de mediciones en las últimas $w$ horas. Si faltaban mediciones dentro de la ventana, el promedio se calculó solo con las disponibles. En la regresión lineal, cada promedio se agregó junto con su parte bajo cero, $\min(\bar{T}_w,0)$, de la misma forma que $\min(T,0)$ en el modelo con dos pendientes, para que su efecto también pudiera cambiar bajo $0\,^\circ$C.
 
 La segunda fue un índice de congelamiento, que acumula la temperatura multiplicada por el tiempo:
 \begin{equation}
 I_i = \max\left(0,\; I_{i-1} - T_i\,\Delta t_i\right),
 \label{eq:freezing-index}
 \end{equation}
-donde $I_i$ es el índice de congelamiento ($^\circ$C$\cdot$h) en la medición $i$ y $\Delta t_i$ son las horas desde la medición anterior. De esta manera, el índice crece mientras la temperatura está bajo $0\,^\circ$C, disminuye con el deshielo y nunca es negativo. Como la profundidad congelada crece aproximadamente con $\sqrt{I}$ (ecuación de Stefan \cite{Stefan1891}), se probó agregar $\sqrt{I}$ a la mejor regresión lineal de cada modo y se incluyó como variable de entrada de la red neuronal.
+donde $I_i$ es el índice de congelamiento ($^\circ$C$\cdot$h) en la medición $i$ y $\Delta t_i$ son las horas desde la medición anterior. El índice empezó en cero al inicio del monitoreo y, cuando había un hueco entre dos mediciones, $\Delta t_i$ incluyó las horas del hueco. De esta manera, el índice crece mientras la temperatura está bajo $0\,^\circ$C, disminuye con el deshielo y nunca es negativo. Como la profundidad congelada crece aproximadamente con $\sqrt{I}$ (ecuación de Stefan \cite{Stefan1891}), se probó agregar $\sqrt{I}$ a la mejor regresión lineal de cada modo y se incluyó como variable de entrada de la red neuronal.
 
 La Tabla~\ref{tab:feature-sets} resume los conjuntos de variables con los que se probaron los modelos (Appendix~\ref{app:A4}).
 
@@ -282,7 +285,7 @@ Sin embargo, la regresión lineal solo puede representar la forma que ya tienen 
 z = g\left(b + \sum_{j} w_j x_j\right), \qquad g(u) = \max(0, u),
 \label{eq:neuron}
 \end{equation}
-donde $x_j$ son las entradas de la neurona, $w_j$ son sus pesos, $b$ es su sesgo y $g$ es la función de activación ReLU (\emph{Rectified Linear Unit}), que deja pasar los valores positivos y convierte los negativos en 0. Así, cada neurona aporta un quiebre, y al combinar muchas neuronas la red forma una curva con quiebres donde los datos lo piden, sin que se le indique dónde está el quiebre ni qué promedios usar. Los pesos se ajustaron con una penalización $\alpha$ de los pesos grandes, para evitar que la red aprendiera el ruido de las mediciones, y con parada temprana: se separó un 10\% de los folds de ajuste y el ajuste se detuvo cuando el error en esa parte dejó de disminuir.
+donde $x_j$ son las entradas de la neurona, $w_j$ son sus pesos, $b$ es su sesgo y $g$ es la función de activación ReLU (\emph{Rectified Linear Unit}), que deja pasar los valores positivos y convierte los negativos en 0. Así, cada neurona aporta un quiebre, y al combinar muchas neuronas la red forma una curva con quiebres donde los datos lo piden, sin que se le indique dónde está el quiebre ni qué promedios usar. Los pesos se ajustaron con una penalización $\alpha$ de los pesos grandes, para evitar que la red aprendiera el ruido de las mediciones, y con parada temprana: se separó un 10\% de los folds de ajuste y el ajuste se detuvo cuando el error en esa parte dejó de disminuir. La red se entrenó con el optimizador Adam (máximo 2000 iteraciones, semilla 42) y su salida es una neurona lineal. El 10\% de la parada temprana se separó al azar, no por semanas.
 
 Los hiperparámetros de la red neuronal se ajustaron con la validación cruzada de la Sección~\ref{sec:data-split}. Se probaron una capa oculta de 10 o de 30 neuronas, dos capas de 30, 50 o 100 neuronas y tres capas de 30 o 50 neuronas, con $\alpha$ igual a 0.0001, 0.01, 0.1 y 1 (28 combinaciones). Las variables de entrada y la frecuencia natural se estandarizaron con la media y la desviación estándar de los folds de ajuste (Appendix~\ref{app:A5} and~\ref{app:A6}).
 
@@ -294,19 +297,21 @@ Para comparar los modelos se utilizó la raíz del error cuadrático medio (RMSE
 \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} r_i^2},
 \label{eq:rmse}
 \end{equation}
-donde $r_i$ es el residuo (Ec.~\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold de esa medición, y $n$ es el número de mediciones. De esta manera, cada medición se evalúa con un modelo que no vio su semana. El RMSE se calculó por separado para cada frecuencia natural, por lo que se eligió un modelo para cada una. Además, el RMSE se calculó por separado para las mediciones bajo y sobre $0\,^\circ$C, ya que las mediciones bajo $0\,^\circ$C son solo el 16\% del entrenamiento y el RMSE total podría esconder los errores de invierno.
+donde $r_i$ es el residuo (Ec.~\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold de esa medición, y $n$ es el número de mediciones. De esta manera, cada medición se evalúa con un modelo que no vio su semana. El RMSE se calculó por separado para cada frecuencia natural, por lo que se eligió un modelo para cada una. Además, el RMSE se calculó por separado para las mediciones bajo y sobre $0\,^\circ$C, ya que las mediciones bajo $0\,^\circ$C son solo el 16\% del entrenamiento y el RMSE total podría esconder los errores de invierno. Sin embargo, para elegir el modelo se usó el RMSE total; los RMSE bajo y sobre $0,^\circ$C solo se usaron para analizar dónde se equivocaba cada modelo.
 
 Como el RMSE cambia de un fold a otro, un modelo con un RMSE un poco menor no es necesariamente mejor; además, al comparar muchos candidatos, el menor RMSE tiende a ser optimista. Por ello, se aplicó la regla de un error estándar \cite{Breiman1984, Hastie2009}: entre los modelos cuyo RMSE no supera al menor RMSE por más de un error estándar, se eligió el más simple. Es decir, se eligió el modelo más simple que cumple
 \begin{equation}
 \text{RMSE}_j \le \text{RMSE}_{\min} + \frac{s_{\min}}{\sqrt{k}},
 \label{eq:one-se}
 \end{equation}
-donde $\text{RMSE}_j$ es el RMSE del modelo $j$, $\text{RMSE}_{\min}$ es el menor RMSE de todos los modelos, $s_{\min}$ es la desviación estándar del RMSE de ese modelo entre los folds y $k = 5$ es el número de folds. El término $s_{\min}/\sqrt{k}$ es el error estándar del RMSE del mejor modelo, por lo que los candidatos bajo el umbral no se pueden distinguir del mejor con los datos disponibles. Entre ellos se prefirió el más simple, porque tiene menos parámetros que se ajusten al ruido y su error con datos nuevos es más predecible. Los candidatos de cada frecuencia natural fueron las 8 regresiones lineales con los conjuntos Bilineal y Bilineal con historia (con cada ventana o con las seis) y las 28 combinaciones de hiperparámetros de la red neuronal, es decir, 36 candidatos. Se consideró más simple la regresión lineal que la red neuronal y, dentro de cada tipo, el modelo con menos parámetros; en caso de empate, se eligió el de menor RMSE (Appendix~\ref{app:A7}).
+donde $\text{RMSE}_j$ es el RMSE total del modelo $j$, $\text{RMSE}_{\min}$ es el menor RMSE de todos los modelos, $s_{\min}$ es la desviación estándar de los RMSE de ese modelo calculados por separado en cada fold y $k = 5$ es el número de folds. El término $s_{\min}/\sqrt{k}$ es el error estándar del RMSE del mejor modelo, por lo que los candidatos bajo el umbral no se pueden distinguir del mejor con los datos disponibles. Entre ellos se prefirió el más simple, porque tiene menos parámetros que se ajusten al ruido y su error con datos nuevos es más predecible. Los candidatos de cada frecuencia natural fueron las 8 regresiones lineales con los conjuntos Bilineal y Bilineal con historia (con cada ventana o con las seis), ya que el conjunto con congelamiento no mejoró la regresión lineal (Sección~\ref{sec:results-models}), y las 28 combinaciones de hiperparámetros de la red neuronal, es decir, 36 candidatos.
 
 \subsection{Sistema de detección}
 \label{sec:detection-system}
 
 Una vez elegido el modelo de cada frecuencia natural, los residuos (Ec.~\eqref{eq:residual}) se utilizaron para detectar el daño, siguiendo los pasos de la Fig.~\ref{fig:method}. Si el puente está sano, los residuos solo representan la dispersión normal que el modelo no logra explicar; si el puente se daña, las frecuencias medidas se alejan de las predichas y los residuos aumentan.
+
+Para el entrenamiento se utilizaron los residuos de la validación cruzada (Sección~\ref{sec:selection-criterion}); con ellos se calcularon las estadísticas del puente sano y se eligieron el suavizado y el límite de alarma. Para la prueba, el modelo se entrenó con todas las mediciones de entrenamiento y validación.
 
 Como el daño puede afectar a las tres frecuencias naturales de manera distinta, los tres residuos de cada medición se combinaron en un solo índice de daño con la distancia de Mahalanobis al cuadrado:
 \begin{equation}
@@ -320,20 +325,18 @@ Sin embargo, el índice de daño de una sola medición puede ser alto por un err
 Z_i = \lambda\, D_i^2 + (1 - \lambda)\, Z_{i-1},
 \label{eq:ewma}
 \end{equation}
-donde $Z_i$ es el índice suavizado en la medición $i$ y $\lambda$, entre 0 y 1, es el peso de la medición actual. De esta manera, una medición aislada con un índice alto tiene poco efecto, mientras que un aumento que se mantiene en el tiempo, como el que produce el daño, hace crecer $Z_i$. El índice se calculó en orden de tiempo, empezando con el índice de la primera medición, $Z_1 = D_1^2$.
+donde $Z_i$ es el índice suavizado en la medición $i$ y $\lambda$, entre 0 y 1, es el peso de la medición actual. De esta manera, una medición aislada con un índice alto tiene poco efecto, mientras que un aumento que se mantiene en el tiempo, como el que produce el daño, hace crecer $Z_i$. El índice se calculó en orden de tiempo, empezando con $Z_1 = D_1^2$. Para elegir $\lambda$ y el límite se usaron solo las mediciones del entrenamiento. Para la evaluación, el índice se calculó sin interrupciones con todas las mediciones, en orden de tiempo, como en un monitoreo real: la prueba de invierno continúa del entrenamiento y la prueba con daño continúa de la prueba de verano, sin las mediciones excluidas de la preparación.
 
-Finalmente, se activa una alarma de daño cuando $Z_i$ supera un límite, $Z_\text{lím}$, que se definió como el percentil $p$ de los valores de $Z$ del entrenamiento. Así, con el puente sano, $Z$ supera el límite en el $(100-p)\%$ de las mediciones. No se usó un límite teórico, como el de la distribución chi-cuadrado, porque supone que los residuos son normales, y los residuos del entrenamiento tienen colas más pesadas que las de una distribución normal.
+Finalmente, se activa una alarma de daño cuando $Z_i$ supera un límite, $Z_\text{lím}$, que se definió como el percentil $p$ de los valores de $Z$ del entrenamiento. Así, en el entrenamiento, $Z$ supera el límite en el $(100-p)\%$ de las mediciones. No se usó un límite teórico, como el de la distribución chi-cuadrado, porque supone que los residuos son normales, y los residuos del entrenamiento tienen colas más pesadas que las de una distribución normal.
 
 Los valores de $\lambda$ y de $p$ se eligieron solo con el entrenamiento. Para cada combinación de $\lambda$ (1, 0.3, 0.1 y 0.05) y de $p$ (90, 95, 97.5 y 99) se contaron los episodios de falsa alarma del entrenamiento, donde las alarmas separadas por menos de 24 h cuentan como un solo episodio, porque cada episodio implicaría una inspección. Además, se calcularon las horas necesarias para detectar un cambio sostenido de referencia, en el que $D^2$ pasa de su mediana en el entrenamiento a su percentil 99 y se mantiene ahí. Entre las combinaciones con alrededor de un episodio de falsa alarma al mes, se eligió la que detecta más rápido el cambio de referencia.
-
-Para el entrenamiento se utilizaron los residuos de la validación cruzada, de manera que cada residuo se calculó con un modelo que no vio la semana de esa medición. Para la prueba, el modelo se entrenó con todas las mediciones de entrenamiento y validación.
 
 El sistema se evaluó una sola vez con los conjuntos de prueba (Tabla~\ref{tab:data-split}), a través del número de mediciones y de episodios de falsa alarma con el puente sano, del tiempo entre el inicio del daño (primer descenso de la pila, el 11.08.1998 a las 13:15) y la primera alarma, y de la curva ROC (\emph{Receiver Operating Characteristic}). La curva ROC muestra, para cada límite posible, la fracción de mediciones con daño en alarma frente a la fracción de mediciones sanas de prueba en alarma. El área bajo esta curva (AUC, \emph{Area Under the Curve}) es la probabilidad de que una medición con daño tenga un índice mayor que una medición sana:
 \begin{equation}
 \text{AUC} = P\left(Z_\text{daño} > Z_\text{sano}\right),
 \label{eq:auc}
 \end{equation}
-donde $Z_\text{daño}$ y $Z_\text{sano}$ son los índices suavizados de una medición con daño y de una medición sana de prueba, tomadas al azar. El AUC vale 1 si el índice separa perfectamente al puente sano del dañado y 0.5 si no los separa.
+donde $Z_\text{daño}$ y $Z_\text{sano}$ son los índices suavizados de una medición con daño y de una medición sana de prueba, tomadas al azar. El AUC vale 1 si el índice separa perfectamente al puente sano del dañado y 0.5 si no los separa. Para medir el aporte del suavizado, el AUC también se calculó con el índice sin suavizar, $D^2$.
 
 Finalmente, para cuantificar el aporte de la red neuronal a la detección, el mismo sistema se aplicó con la mejor regresión lineal de cada modo en lugar de los modelos elegidos (Appendix~\ref{app:A8}).
 
