@@ -235,7 +235,7 @@ Considerando que no toda la estructura tiene la misma temperatura en todos sus p
 \bar{T}_{w,i} = \frac{1}{n_{w,i}} \sum_{j\,:\; t_i - w < t_j \le t_i} T_j,
 \label{eq:moving-average}
 \end{equation}
-donde $\bar{T}_{w,i}$ es el promedio de las últimas $w$ horas en la medición $i$, $T_j$ y $t_j$ son la temperatura y la hora de la medición $j$, y $n_{w,i}$ es el número de mediciones en las últimas $w$ horas. Si faltaban mediciones dentro de la ventana, el promedio se calculó solo con las disponibles. En la regresión lineal, cada promedio se agregó junto con su parte bajo cero, $\min(\bar{T}_w,0)$, de la misma forma que $\min(T,0)$ en el modelo con dos pendientes, para que su efecto también pudiera cambiar bajo $0\,^\circ$C.
+donde $\bar{T}{w,i}$ es el promedio de las últimas $w$ horas en la medición $i$, $T_j$ y $t_j$ son la temperatura y la hora de la medición $j$, y $n{w,i}$ es el número de mediciones en las últimas $w$ horas. Como hubo horas en las que no se tomaron mediciones, en esas ventanas el promedio se calculó con las mediciones disponibles. 
 
 La segunda fue un índice de congelamiento, que acumula la temperatura multiplicada por el tiempo:
 \begin{equation}
@@ -265,7 +265,7 @@ Historia térmica & $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{
 
 \smallskip
 \footnotesize
-$T$: temperatura del pavimento; $\bar{T}_w$: promedio de las últimas $w$ horas (Ec.~\eqref{eq:moving-average}); $\min(x,0)$: igual a $x$ bajo $0\,^\circ$C e igual a 0 sobre $0\,^\circ$C; $I$: índice de congelamiento (Ec.~\eqref{eq:freezing-index}). $^\textit{a}$Con una sola ventana $w$ (6, 12, 24, 48, 72 o 168 h) o con las seis. $^\textit{b}$Solo la mejor opción de cada modo.
+$T$: temperatura del pavimento; $\bar{T}_w$: promedio de las últimas $w$ horas (\eqref{eq:moving-average}); $\min(x,0)$: igual a $x$ bajo $0\,^\circ$C e igual a 0 sobre $0\,^\circ$C; $I$: índice de congelamiento (\eqref{eq:freezing-index}). $^\textit{a}$Con una sola ventana $w$ (6, 12, 24, 48, 72 o 168 h) o con las seis. $^\textit{b}$Solo la mejor opción de cada modo.
 \end{table}
 
 \subsubsection{Modelos candidatos}
@@ -297,7 +297,7 @@ Para comparar los modelos se utilizó la raíz del error cuadrático medio (RMSE
 \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} r_i^2},
 \label{eq:rmse}
 \end{equation}
-donde $r_i$ es el residuo (Ec.~\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold de esa medición, y $n$ es el número de mediciones. De esta manera, cada medición se evalúa con un modelo que no vio su semana. El RMSE se calculó por separado para cada frecuencia natural, por lo que se eligió un modelo para cada una. Además, el RMSE se calculó por separado para las mediciones bajo y sobre $0\,^\circ$C, ya que las mediciones bajo $0\,^\circ$C son solo el 16\% del entrenamiento y el RMSE total podría esconder los errores de invierno. Sin embargo, para elegir el modelo se usó el RMSE total; los RMSE bajo y sobre $0\,^\circ$C solo se usaron para analizar dónde se equivocaba cada modelo.
+donde $r_i$ es el residuo (\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold de esa medición, y $n$ es el número de mediciones. De esta manera, cada medición se evalúa con un modelo que no vio su semana. El RMSE se calculó por separado para cada frecuencia natural, por lo que se eligió un modelo para cada una. Además, el RMSE se calculó por separado para las mediciones bajo y sobre $0\,^\circ$C, ya que las mediciones bajo $0\,^\circ$C son solo el 16\% del entrenamiento y el RMSE total podría esconder los errores de invierno. Sin embargo, para elegir el modelo se usó el RMSE total; los RMSE bajo y sobre $0\,^\circ$C solo se usaron para analizar dónde se equivocaba cada modelo.
 
 Como el RMSE cambia de un fold a otro, un modelo con un RMSE un poco menor no es necesariamente mejor; además, al comparar muchos candidatos, el menor RMSE tiende a ser optimista. Por ello, se aplicó la regla de un error estándar \cite{Breiman1984, Hastie2009}: entre los modelos cuyo RMSE no supera al menor RMSE por más de un error estándar, se eligió el más simple. Es decir, se eligió el modelo más simple que cumple
 \begin{equation}
@@ -309,7 +309,7 @@ donde $\text{RMSE}_j$ es el RMSE total del modelo $j$, $\text{RMSE}_{\min}$ es e
 \subsection{Sistema de detección}
 \label{sec:detection-system}
 
-Una vez elegido el modelo de cada frecuencia natural, los residuos (Ec.~\eqref{eq:residual}) se utilizaron para detectar el daño, siguiendo los pasos de la Fig.~\ref{fig:method}. Si el puente está sano, los residuos solo representan la dispersión normal que el modelo no logra explicar; si el puente se daña, las frecuencias medidas se alejan de las predichas y los residuos aumentan.
+Una vez elegido el modelo de cada frecuencia natural, los residuos (\eqref{eq:residual}) se utilizaron para detectar el daño, siguiendo los pasos de la Fig.~\ref{fig:method}. Si el puente está sano, los residuos solo representan la dispersión normal que el modelo no logra explicar; si el puente se daña, las frecuencias medidas se alejan de las predichas y los residuos aumentan.
 
 Para el entrenamiento se utilizaron los residuos de la validación cruzada (Sección~\ref{sec:selection-criterion}); con ellos se calcularon las estadísticas del puente sano y se eligieron el suavizado y el límite de alarma. Para la prueba, el modelo se entrenó con todas las mediciones de entrenamiento y validación.
 
@@ -395,7 +395,7 @@ $f_3$ & 10.184 & $-0.0100$ & $-0.2255$ \\
 
 \smallskip
 \footnotesize
-$\theta_1$ y $\theta_2$: parámetros de $T$ y de $\min(T,0)$ en la Ec.~\eqref{eq:linear}.
+$\theta_1$ y $\theta_2$: parámetros de $T$ y de $\min(T,0)$ en la \eqref{eq:linear}.
 \end{table}
 
 La Fig.~\ref{fig:residuals-two-slope} muestra los residuos del modelo con dos pendientes frente a la temperatura del pavimento. Aunque el modelo sigue el quiebre en $0\,^\circ$C, los residuos no se reparten al azar alrededor de 0, sino que muestran tres patrones. Primero, entre $-2$ y $3\,^\circ$C quedaron residuos positivos grandes, de hasta 0.26~Hz en $f_1$, 0.59~Hz en $f_2$ y 0.52~Hz en $f_3$. Es decir, con una misma temperatura cercana a $0\,^\circ$C, el puente estuvo unas veces mucho más rígido que otras. Segundo, bajo $-3\,^\circ$C los residuos fueron negativos (en promedio $-0.12$~Hz en $f_1$ y $-0.26$~Hz en $f_3$), ya que la recta sigue subiendo con el frío, pero las frecuencias medidas dejan de aumentar. Tercero, en $f_1$ y $f_3$ los residuos aumentaron con temperaturas sobre $25\,^\circ$C, lo que indica que la relación también se curva en ese extremo. Estos patrones indican que el modelo no considera todas las variables que influyen en las frecuencias naturales del puente.
@@ -469,12 +469,12 @@ En cuanto a los hiperparámetros, $\alpha = 1$ dio en promedio el mayor RMSE en 
 \subsection{Selección del modelo}
 \label{sec:results-selection}
 
-Como varias redes neuronales quedaron a milésimas de Hz entre sí, el modelo de cada frecuencia natural se eligió con la regla de un error estándar (Ec.~\eqref{eq:one-se}). La Fig.~\ref{fig:one-se} muestra el RMSE de los 36 candidatos de cada modo, ordenados del más simple al más complejo, y la Tabla~\ref{tab:chosen-models} resume el resultado de la regla.
+Como varias redes neuronales quedaron a milésimas de Hz entre sí, el modelo de cada frecuencia natural se eligió con la regla de un error estándar (\eqref{eq:one-se}). La Fig.~\ref{fig:one-se} muestra el RMSE de los 36 candidatos de cada modo, ordenados del más simple al más complejo, y la Tabla~\ref{tab:chosen-models} resume el resultado de la regla.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/one_standard_error_rule}
-\caption{RMSE de la validación cruzada de los 36 candidatos (8 regresiones lineales y 28 redes neuronales), ordenados del más simple al más complejo según la Sección~\ref{sec:selection-criterion}, umbral de la regla de un error estándar (Ec.~\eqref{eq:one-se}) y modelo elegido: (a) $f_1$, (b) $f_2$ y (c) $f_3$. El eje vertical se limita a la zona del umbral, por lo que algunos candidatos con RMSE alto quedan fuera.}
+\caption{RMSE de la validación cruzada de los 36 candidatos (8 regresiones lineales y 28 redes neuronales), ordenados del más simple al más complejo según la Sección~\ref{sec:selection-criterion}, umbral de la regla de un error estándar (\eqref{eq:one-se}) y modelo elegido: (a) $f_1$, (b) $f_2$ y (c) $f_3$. El eje vertical se limita a la zona del umbral, por lo que algunos candidatos con RMSE alto quedan fuera.}
 \label{fig:one-se}
 \end{figure}
 
@@ -507,7 +507,7 @@ Conjunto Historia térmica. $^\textit{a}$Dos capas de 30 neuronas, $\alpha = 0.0
 
 En el entrenamiento, la desviación estándar del residuo de $f_3$ fue unas 3.2 veces la de $f_1$ (0.105 frente a 0.033~Hz), y la correlación entre los residuos de los tres modos fue positiva, de 0.26 a 0.39, ya que en diciembre y febrero hubo episodios de varios días con residuos del mismo signo en los tres modos. Además, los residuos no siguieron una distribución normal: entre el 1.4 y el 2.1\% de los residuos de cada modo quedaron a más de tres desviaciones estándar de la media, mientras que en una distribución normal serían el 0.27\%. Estos resultados confirman la necesidad de combinar los residuos con la distancia de Mahalanobis y de definir el límite con un percentil del entrenamiento (Sección~\ref{sec:detection-system}).
 
-En el entrenamiento, $D^2$ tuvo una media de 3.00, pero una mediana de solo 1.25 y un máximo de 101, es decir, casi todas las mediciones tuvieron un índice pequeño y unas pocas, uno muy grande. La Fig.~\ref{fig:trade-off} compara las combinaciones de $\lambda$ y del percentil $p$ evaluadas con el entrenamiento. En el cambio de referencia, $D^2$ pasa de su mediana en el entrenamiento, $D^2_\text{sano} = 1.25$, a su percentil 99, $D^2_\text{ref} = 31.2$. Al aplicar la Ec.~\eqref{eq:ewma} $k$ veces con $D^2_\text{ref}$ constante, el índice suavizado es
+En el entrenamiento, $D^2$ tuvo una media de 3.00, pero una mediana de solo 1.25 y un máximo de 101, es decir, casi todas las mediciones tuvieron un índice pequeño y unas pocas, uno muy grande. La Fig.~\ref{fig:trade-off} compara las combinaciones de $\lambda$ y del percentil $p$ evaluadas con el entrenamiento. En el cambio de referencia, $D^2$ pasa de su mediana en el entrenamiento, $D^2_\text{sano} = 1.25$, a su percentil 99, $D^2_\text{ref} = 31.2$. Al aplicar la \eqref{eq:ewma} $k$ veces con $D^2_\text{ref}$ constante, el índice suavizado es
 \begin{equation}
 Z_k = D^2_\text{ref} - \left(D^2_\text{ref} - D^2_\text{sano}\right)(1-\lambda)^k,
 \label{eq:reference-change}
@@ -517,11 +517,11 @@ por lo que las horas necesarias para detectar el cambio son el menor $k$ con $Z_
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/smoothing_limit_trade_off}
-\caption{Episodios de falsa alarma en el entrenamiento frente a las horas necesarias para detectar el cambio sostenido de referencia (Ec.~\eqref{eq:reference-change}), para cada $\lambda$ (Ec.~\eqref{eq:ewma}) y percentil $p$ del límite (número junto a cada marcador). Sin suavizar ($\lambda = 1$), el cambio de referencia no alcanza el límite con $p = 99$, por lo que ese punto no aparece.}
+\caption{Episodios de falsa alarma en el entrenamiento frente a las horas necesarias para detectar el cambio sostenido de referencia (\eqref{eq:reference-change}), para cada $\lambda$ (\eqref{eq:ewma}) y percentil $p$ del límite (número junto a cada marcador). Sin suavizar ($\lambda = 1$), el cambio de referencia no alcanza el límite con $p = 99$, por lo que ese punto no aparece.}
 \label{fig:trade-off}
 \end{figure}
 
-Sin suavizar ($\lambda = 1$), el índice dio entre 25 y 53 episodios de falsa alarma en los 246 días del entrenamiento, es decir, entre 3 y 7 al mes. El suavizado redujo mucho los episodios y casi no retrasó la detección del cambio de referencia: con $\lambda = 0.1$ y $p = 95$ hubo 10 episodios (alrededor de uno al mes) y el cambio se detectó en 3 horas. Con más suavizado ($\lambda = 0.05$) o con un percentil más alto hubo menos episodios, pero la detección tardó más. Por ello, se eligió $\lambda = 0.1$ y $p = 95$, con lo que el límite quedó en $Z_\text{lím} = 8.26$. Todos los episodios de falsa alarma del entrenamiento ocurrieron entre noviembre y febrero: al inicio del monitoreo, a causa del arranque del índice suavizado, que parte del $D^2$ de la primera medición (Ec.~\eqref{eq:ewma}), y en diciembre, enero y febrero (Fig.~\ref{fig:detection-index}a). Desde marzo, $Z$ no superó el límite.
+Sin suavizar ($\lambda = 1$), el índice dio entre 25 y 53 episodios de falsa alarma en los 246 días del entrenamiento, es decir, entre 3 y 7 al mes. El suavizado redujo mucho los episodios y casi no retrasó la detección del cambio de referencia: con $\lambda = 0.1$ y $p = 95$ hubo 10 episodios (alrededor de uno al mes) y el cambio se detectó en 3 horas. Con más suavizado ($\lambda = 0.05$) o con un percentil más alto hubo menos episodios, pero la detección tardó más. Por ello, se eligió $\lambda = 0.1$ y $p = 95$, con lo que el límite quedó en $Z_\text{lím} = 8.26$. Todos los episodios de falsa alarma del entrenamiento ocurrieron entre noviembre y febrero: al inicio del monitoreo, a causa del arranque del índice suavizado, que parte del $D^2$ de la primera medición (\eqref{eq:ewma}), y en diciembre, enero y febrero (Fig.~\ref{fig:detection-index}a). Desde marzo, $Z$ no superó el límite.
 
 \subsection{Evaluación con los conjuntos de prueba}
 \label{sec:results-detection}
@@ -562,14 +562,14 @@ Con el puente sano en invierno, la desviación estándar de los residuos fue men
 
 Con el puente dañado, $f_2$ fue el modo más sensible: su residuo bajó por escalones con cada descenso de la pila, hasta unos $-0.5$~Hz. En promedio, el residuo de $f_2$ fue de $-0.410$~Hz, unas 6.8 veces su desviación estándar en el entrenamiento, mientras que los de $f_1$ y $f_3$ bajaron entre 1.6 y 1.8 veces la suya.
 
-Con el puente sano, la mediana de $D^2$ fue de 1.42 en invierno y de 2.24 en verano, esta última por el desplazamiento de $f_2$, mientras que con el puente dañado fue de 49, unas 39 veces la del entrenamiento. Sin embargo, las horas con errores de identificación del 15 y 16 de julio llegaron a $D^2 = 138$, mientras que en los primeros días después del primer descenso de la pila $D^2$ estuvo entre 10 y 30. Por lo tanto, un límite aplicado a cada hora por separado tendría que superar 138 para no dar una falsa alarma en julio y, con ese límite, los primeros días del daño no se detectarían. Esto confirma la utilidad del suavizado de la Ec.~\eqref{eq:ewma}: las horas con errores de identificación son pocas y aisladas, mientras que el daño se mantiene en el tiempo.
+Con el puente sano, la mediana de $D^2$ fue de 1.42 en invierno y de 2.24 en verano, esta última por el desplazamiento de $f_2$, mientras que con el puente dañado fue de 49, unas 39 veces la del entrenamiento. Sin embargo, las horas con errores de identificación del 15 y 16 de julio llegaron a $D^2 = 138$, mientras que en los primeros días después del primer descenso de la pila $D^2$ estuvo entre 10 y 30. Por lo tanto, un límite aplicado a cada hora por separado tendría que superar 138 para no dar una falsa alarma en julio y, con ese límite, los primeros días del daño no se detectarían. Esto confirma la utilidad del suavizado de la \eqref{eq:ewma}: las horas con errores de identificación son pocas y aisladas, mientras que el daño se mantiene en el tiempo.
 
 La Tabla~\ref{tab:evaluation} resume la evaluación del sistema con los conjuntos de prueba. Con el puente sano en invierno, 10 mediciones (3.1\%) quedaron en alarma, en un solo episodio el 16 y 17 de diciembre, con un $Z$ máximo de 10.7. Con el puente sano en verano, 39 mediciones (12.0\%) quedaron en alarma, también en un solo episodio, del 15 al 17 de julio. Este episodio se debió a los errores de identificación del 15 de julio: $Z$ llegó a 45 y tardó unos dos días en volver bajo el límite (Fig.~\ref{fig:detection-index}b). Es decir, el suavizado convirtió unas pocas horas con errores en un episodio más largo, pero siguió siendo uno solo.
 
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/detection_index}
-\caption{Índice suavizado $Z$ (Ec.~\eqref{eq:ewma}, $\lambda = 0.1$, escala logarítmica) y límite de alarma (percentil 95 del entrenamiento): (a) todo el monitoreo y (b) del 01.07.1998 al 10.09.1998. Las cruces marcan las mediciones en alarma. Las áreas sombreadas marcan los conjuntos de prueba y la preparación para los daños, como en la Fig.~\ref{fig:test-residuals}.}
+\caption{Índice suavizado $Z$ (\eqref{eq:ewma}, $\lambda = 0.1$, escala logarítmica) y límite de alarma (percentil 95 del entrenamiento): (a) todo el monitoreo y (b) del 01.07.1998 al 10.09.1998. Las cruces marcan las mediciones en alarma. Las áreas sombreadas marcan los conjuntos de prueba y la preparación para los daños, como en la Fig.~\ref{fig:test-residuals}.}
 \label{fig:detection-index}
 \end{figure}
 
@@ -604,7 +604,7 @@ La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice s
 \begin{figure}[!htb]
 \centering
 \includegraphics[width=\linewidth]{figures/roc_curve}
-\caption{Curva ROC de los conjuntos de prueba con el índice suavizado $Z$ (Ec.~\eqref{eq:ewma}) y con el índice sin suavizar $D^2$ (Ec.~\eqref{eq:mahalanobis}), su AUC (Ec.~\eqref{eq:auc}) y el punto del límite elegido. El recuadro amplía la esquina superior izquierda.}
+\caption{Curva ROC de los conjuntos de prueba con el índice suavizado $Z$ (\eqref{eq:ewma}) y con el índice sin suavizar $D^2$ (\eqref{eq:mahalanobis}), su AUC (\eqref{eq:auc}) y el punto del límite elegido. El recuadro amplía la esquina superior izquierda.}
 \label{fig:roc}
 \end{figure}
 
