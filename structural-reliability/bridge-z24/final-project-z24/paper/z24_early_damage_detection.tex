@@ -52,6 +52,7 @@ Temperature changes can cause variations in the natural frequencies of a healthy
 \maketitle
 
 \section{Introduction}
+\label{sec:introduction}
 
 Bridges deteriorate or become damaged over time, and late action can be costly or dangerous; therefore, structural health monitoring (SHM) seeks to detect these anomalies early, when repair is still less costly than rebuilding the structure \cite{AbdelWahab1999}. Considering that damage in bridges reduces the stiffness of the structure, and that dynamic properties such as natural frequencies and mode shapes are directly related to this stiffness \cite{AbdelWahab1999}, the identification of these properties is the first step of SHM in bridges \cite{Cronin2024}.
 
@@ -89,11 +90,11 @@ El Z24 es un puente de concreto postensado de tres vanos, como se observa en la 
 \label{fig:z24-bridge}
 \end{figure}
 
-Las mediciones tomadas por el grupo de investigación incluyen las aceleraciones del puente, la temperatura del aire, la humedad relativa, la lluvia, la velocidad y dirección del viento, la temperatura del suelo junto a las pilas y los estribos, y la temperatura en distintos puntos de la estructura (pavimento, losas superior e inferior, almas y veredas). Estas mediciones se hicieron durante casi un año, del 10 de noviembre de 1997 al 10 de septiembre de 1998. Durante los primeros nueve meses el puente estuvo sano. Después, a partir del 11 de agosto de 1998, se le aplicaron daños progresivos y se siguieron tomando las mismas mediciones sobre el puente dañado.
+Las mediciones tomadas por el grupo de investigación incluyen las aceleraciones del puente, la temperatura del aire, la humedad relativa, la lluvia, la velocidad y dirección del viento, la temperatura del suelo junto a las pilas y los estribos, y la temperatura en distintos puntos de la estructura (pavimento, losas superior e inferior, almas y veredas). Estas mediciones se hicieron cada hora durante casi un año, del 10 de noviembre de 1997 al 10 de septiembre de 1998 (5653 mediciones). En cada medición, las aceleraciones se registraron durante unos 11 minutos (65\,536 muestras a 100~Hz). Durante los primeros nueve meses el puente estuvo sano. Después, a partir del 11 de agosto de 1998, se le aplicaron daños progresivos y se siguieron tomando las mismas mediciones sobre el puente dañado.
 
 Para este estudio solo se tomaron en cuenta las aceleraciones, la temperatura del pavimento y la temperatura de la losa superior para analizar el efecto de los cambios de temperatura en las propiedades dinámicas del puente. 
 
-A partir de las aceleraciones medidas se obtuvieron las frecuencias naturales de los tres primeros modos del puente, aplicando el método de descomposición en el dominio de la frecuencia (FDD, \emph{Frequency Domain Decomposition}) \cite{Brincker2001}.
+A partir de las aceleraciones medidas se obtuvieron las frecuencias naturales de los tres primeros modos del puente, aplicando el método de descomposición en el dominio de la frecuencia (FDD, \emph{Frequency Domain Decomposition}) \cite{Brincker2001}. Para asegurar que cada frecuencia correspondiera siempre al mismo modo, solo se aceptaron las frecuencias cuya forma modal tenía un MAC (\emph{Modal Assurance Criterion}) de al menos 0.7 con una forma de referencia obtenida del puente sano; si no se cumplía, el modo quedó sin identificar en esa medición. Los tres modos identificados, cerca de 4.0, 5.2 y 10.0~Hz, coinciden con los modos 1, 2 y 3 reportados para el Z24 \cite{Maeck2003}.
 
 Como se observa en la Fig.~\ref{fig:frequency-temperature}, los cambios de temperatura pueden afectar significativamente las frecuencias naturales del puente. Por esta razón, en ciudades como Edmonton, Alberta, que cuentan con un rango de temperaturas muy amplio a lo largo del año, no se puede establecer un único umbral de frecuencias naturales para determinar si un puente está sano o dañado. Por ello, es necesario analizar la relación que existe entre las frecuencias naturales y la temperatura de la estructura. Además, en la Fig.~\ref{fig:frequency-temperature} se puede observar que existe una relación aparentemente bilineal entre las frecuencias naturales y la temperatura del pavimento con un quiebre justo en $0\,^\circ$C. Esto refuerza lo encontrado por Peeters y De Roeck \cite{Peeters2001}, quienes atribuyeron este comportamiento al aumento de la rigidez de la capa de asfalto cuando se congela.
 
@@ -128,10 +129,11 @@ Total & 4821 & $-6.7$ & 9.6 & 40.4 & $-5.4$ & 8.2 & 32.0 & 16.6 \\
 
 \smallskip
 \footnotesize
-$n$: número de mediciones horarias. La última columna es el porcentaje de mediciones con la temperatura del pavimento bajo $0\,^\circ$C. Otoño: desde el 10.11.1997; verano: hasta el 04.08.1998.
+$n$: número total de mediciones horarias (incluidas las mediciones incompletas descartadas en la Sección~\ref{sec:cleaning}). La última columna es el porcentaje de mediciones con la temperatura del pavimento bajo $0\,^\circ$C.
 \end{table}
 
 \subsection{Limpieza de datos}
+\label{sec:cleaning}
 
 La Tabla~\ref{tab:accelerometers} resume los acelerómetros utilizados en este estudio. De los 16 acelerómetros instalados, ocho no registraron información durante las mediciones, por lo que fueron descartados. También se descartó el acelerómetro 10, ya que en más de la mitad de las mediciones su señal se mantuvo fija en un valor constante (sin vibración).
 
@@ -211,6 +213,7 @@ Mediciones con las tres frecuencias naturales y las temperaturas del pavimento y
 \end{table}
 
 \subsection{Modelo del comportamiento sano}
+\label{sec:healthy-model}
 
 Debido a la relación bilineal observada en la Fig.~\ref{fig:frequency-temperature}, se inició probando con un modelo lineal con dos pendientes, una sobre $0\,^\circ$C y otra bajo $0\,^\circ$C, que relacionaba las frecuencias naturales del puente sano con la temperatura del pavimento en cada medición. Este modelo también se ajustó con la temperatura de la losa superior, para comparar cuál de las dos temperaturas predecía mejor las frecuencias naturales. Los residuos de ese modelo se analizaron para decidir si el modelo era capaz de predecir correctamente las frecuencias naturales del puente sano o si había que considerar otras variables o cambiar de modelo. En cada medición, el residuo es la diferencia entre la frecuencia natural medida y la frecuencia natural predicha por el modelo:
 \begin{equation}
