@@ -1,0 +1,10 @@
+Medida,Regresión lineal (Tabla 6),Red neuronal (Tabla 9)
+"RMSE de validación, f1 (Hz)",0.0367,0.0328
+"RMSE de validación, f2 (Hz)",0.0622,0.0609
+"RMSE de validación, f3 (Hz)",0.1142,0.1046
+"Límite, Z_lím",8.15,8.26
+"Falsas alarmas, invierno",12 (1 episodio),10 (1 episodio)
+"Falsas alarmas, verano",40 (1 episodio),39 (1 episodio)
+Retraso de la primera alarma (h),16.8,16.8
+Mediciones con daño en alarma (%),99.2,99.2
+AUC con Z (Ec. 11),0.993,0.994
