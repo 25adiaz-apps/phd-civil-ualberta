@@ -19,7 +19,8 @@ Reglas para trabajar en esta carpeta. Se suman a las del `CLAUDE.md` de la raíz
 - `notebook/narrative_backup.md`: respaldo del texto que tenía el notebook. `paper/PENDIENTES_EXPLICACIONES.md`: lo que falta explicar en el paper (lo redacta el usuario).
 - `notebook/paper_results.ipynb` ejecuta el entregable con `%run`, guarda `results/` (incluido `key_numbers.json`) y dibuja las figuras del paper. No calcula modelos.
 - `paper/make_results_figures.py` solo lee `results/` y dibuja; no recalcula nada.
-- `appendix/appendix_code.tex` y `appendix/consistency_report.md` se generan con `tools/`; `deliverables/` también. No se editan a mano.
+- Anexo del paper: el notebook entregable exportado a PDF con `../export_pdf.py` (sus parámetros, salvo tamaño Letter y el CSS de espacios que pone `tools/build_appendix.py`; el script no se modifica), insertado con `pdfpages` desde `appendix/appendix_code.tex`. `appendix/appendix_code_only.tex` es la versión anterior, solo código (se usa cambiando el `\input` del paper).
+- `appendix/notebook.pdf`, `appendix/appendix_code*.tex` y `appendix/consistency_report.md` se generan con `tools/`; `deliverables/` también. No se editan a mano.
 - Orden de ejecución: ver `README.md`.
 
 ## Formato
