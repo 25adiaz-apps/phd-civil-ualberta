@@ -502,10 +502,40 @@ $f_3$ & 0.1036 & 0.0065 & 0.1064 & Red neuronal$^\textit{c}$ & 0.1046 \\
 Conjunto Historia térmica. $^\textit{a}$Dos capas de 30 neuronas, $\alpha = 0.01$ (1231 parámetros). $^\textit{b}$Dos capas de 50 neuronas, $\alpha = 0.0001$ (3051 parámetros). $^\textit{c}$Tres capas de 30 neuronas, $\alpha = 0.01$ (2161 parámetros).
 \end{table}
 
-\subsection{Detección del daño}
+\subsection{Índice de daño y límite de alarma}
+\label{sec:results-index}
+
+En el entrenamiento, la desviación estándar del residuo de $f_3$ fue unas 3.2 veces la de $f_1$ (0.105 frente a 0.033~Hz), y la correlación entre los residuos de los tres modos fue positiva, de 0.26 a 0.39, ya que en diciembre y febrero hubo episodios de varios días con residuos del mismo signo en los tres modos. Además, los residuos no siguieron una distribución normal: entre el 1.4 y el 2.1\% de los residuos de cada modo quedaron a más de tres desviaciones estándar de la media, mientras que en una distribución normal serían el 0.27\%. Estos resultados confirman la necesidad de combinar los residuos con la distancia de Mahalanobis y de definir el límite con un percentil del entrenamiento (Sección~\ref{sec:detection-system}).
+
+En el entrenamiento, $D^2$ tuvo una media de 3.00, pero una mediana de solo 1.25 y un máximo de 101, es decir, casi todas las mediciones tuvieron un índice pequeño y unas pocas, uno muy grande.
+
+La Fig.~\ref{fig:trade-off} compara las combinaciones de $\lambda$ y del percentil $p$ evaluadas con el entrenamiento. En el cambio de referencia, $D^2$ pasa de su mediana en el entrenamiento, $D^2_\text{sano} = 1.25$, a su percentil 99, $D^2_\text{ref} = 31.2$. Al aplicar la Ec.~\eqref{eq:ewma} $k$ veces con $D^2_\text{ref}$ constante, el índice suavizado es
+\begin{equation}
+Z_k = D^2_\text{ref} - \left(D^2_\text{ref} - D^2_\text{sano}\right)(1-\lambda)^k,
+\label{eq:reference-change}
+\end{equation}
+por lo que las horas necesarias para detectar el cambio son el menor $k$ con $Z_k > Z_\text{lím}$. Por ejemplo, con $\lambda = 0.1$ y $Z_\text{lím} = 8.26$, $Z_k$ supera el límite en la tercera hora.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/smoothing_limit_trade_off}
+\caption{Episodios de falsa alarma en el entrenamiento frente a las horas necesarias para detectar el cambio sostenido de referencia (Ec.~\eqref{eq:reference-change}), para cada $\lambda$ (Ec.~\eqref{eq:ewma}) y percentil $p$ del límite (número junto a cada marcador). Sin suavizar ($\lambda = 1$), el cambio de referencia no alcanza el límite con $p = 99$, por lo que ese punto no aparece.}
+\label{fig:trade-off}
+\end{figure}
+
+Sin suavizar ($\lambda = 1$), el índice dio entre 25 y 53 episodios de falsa alarma en los 246 días del entrenamiento, es decir, entre 3 y 7 al mes. El suavizado redujo mucho los episodios y casi no retrasó la detección del cambio de referencia: con $\lambda = 0.1$ y $p = 95$ hubo 10 episodios (alrededor de uno al mes) y el cambio se detectó en 3 horas. Con más suavizado ($\lambda = 0.05$) o con un percentil más alto hubo menos episodios, pero la detección tardó más. Por ello, se eligió $\lambda = 0.1$ y $p = 95$, con lo que el límite quedó en $Z_\text{lím} = 8.26$. Todos los episodios de falsa alarma del entrenamiento ocurrieron entre noviembre y febrero: al inicio del monitoreo, a causa del arranque del índice suavizado, que parte del $D^2$ de la primera medición (Ec.~\eqref{eq:ewma}), y en diciembre, enero y febrero (Fig.~\ref{fig:detection-index}a). Desde marzo, $Z$ no superó el límite.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/detection_index}
+\caption{Índice suavizado $Z$ (Ec.~\eqref{eq:ewma}, $\lambda = 0.1$, escala logarítmica) y límite de alarma (percentil 95 del entrenamiento): (a) todo el monitoreo y (b) del 01.07.1998 al 10.09.1998. Las cruces marcan las mediciones en alarma. Las áreas sombreadas marcan los conjuntos de prueba y la preparación para los daños, como en la Fig.~\ref{fig:test-residuals}.}
+\label{fig:detection-index}
+\end{figure}
+
+\subsection{Evaluación con los conjuntos de prueba}
 \label{sec:results-detection}
 
-Los modelos de la Tabla~\ref{tab:chosen-models} se ajustaron con todas las mediciones del entrenamiento y se utilizaron para calcular los residuos de los conjuntos de prueba. La Tabla~\ref{tab:block-residuals} resume los residuos de cada conjunto y la Fig.~\ref{fig:test-residuals} los muestra en el tiempo desde el 1 de julio de 1998.
+La Tabla~\ref{tab:block-residuals} resume los residuos de cada conjunto y la Fig.~\ref{fig:test-residuals} los muestra en el tiempo desde el 1 de julio de 1998.
 
 \begin{table}[!htb]
 \centering
@@ -537,38 +567,13 @@ D.E.: desviación estándar. Entrenamiento: residuos de la validación cruzada. 
 \label{fig:test-residuals}
 \end{figure}
 
-Con el puente sano en invierno, la desviación estándar de los residuos fue menor que en el entrenamiento en $f_1$ y $f_2$ (0.018 y 0.046~Hz, frente a 0.033 y 0.061~Hz) y algo mayor en $f_3$ (0.114 frente a 0.105~Hz), con medias de entre 0.015 y 0.026~Hz. Es decir, los modelos mantuvieron su precisión bajo $0\,^\circ$C en semanas que no vieron, sin indicios de sobreajuste. Con el puente sano en verano, los residuos de $f_2$ quedaron desplazados hacia abajo, con una media de $-0.068$~Hz, aproximadamente una desviación estándar del entrenamiento, aunque su dispersión fue menor que en el entrenamiento (Fig.~\ref{fig:test-residuals}b). La causa de este desplazamiento no se pudo identificar con estos datos. Además, el 15 y el 16 de julio hubo varias horas seguidas con residuos muy negativos en $f_1$ (hasta $-0.32$~Hz) y en $f_3$ (hasta $-0.48$~Hz), que corresponden a errores en la identificación de las frecuencias naturales. Estas horas aumentaron la desviación estándar de $f_1$ en verano a 0.040~Hz, frente a 0.033~Hz en el entrenamiento; sin ellas, habría sido de 0.015~Hz. En $f_3$ la desviación estándar fue menor que en el entrenamiento.
+Con el puente sano en invierno, la desviación estándar de los residuos fue menor que en el entrenamiento en $f_1$ y $f_2$ (0.018 y 0.046~Hz, frente a 0.033 y 0.061~Hz) y algo mayor en $f_3$ (0.114 frente a 0.105~Hz), con medias de entre 0.015 y 0.026~Hz. Con el puente sano en verano, los residuos de $f_2$ quedaron desplazados hacia abajo, con una media de $-0.068$~Hz, aproximadamente una desviación estándar del entrenamiento, aunque su dispersión fue menor que en el entrenamiento (Fig.~\ref{fig:test-residuals}b). La causa de este desplazamiento no se pudo identificar con estos datos. Además, el 15 y el 16 de julio hubo varias horas seguidas con residuos muy negativos en $f_1$ (hasta $-0.32$~Hz) y en $f_3$ (hasta $-0.48$~Hz), que corresponden a errores en la identificación de las frecuencias naturales. Estas horas aumentaron la desviación estándar de $f_1$ en verano a 0.040~Hz, frente a 0.033~Hz en el entrenamiento; sin ellas, habría sido de 0.015~Hz. En $f_3$ la desviación estándar fue menor que en el entrenamiento.
 
 Con el puente dañado, $f_2$ fue el modo más sensible: su residuo bajó por escalones con cada descenso de la pila, hasta unos $-0.5$~Hz. En promedio, el residuo de $f_2$ fue de $-0.410$~Hz, unas 6.8 veces su desviación estándar en el entrenamiento, mientras que los de $f_1$ y $f_3$ bajaron entre 1.6 y 1.8 veces la suya.
 
-En el entrenamiento, la desviación estándar del residuo de $f_3$ fue unas 3.2 veces la de $f_1$ (Tabla~\ref{tab:block-residuals}), y la correlación entre los residuos de los tres modos fue positiva, de 0.26 a 0.39, ya que en diciembre y febrero hubo episodios de varios días con residuos del mismo signo en los tres modos. Por ello, la distancia de Mahalanobis (Ec.~\eqref{eq:mahalanobis}) era necesaria para combinar los tres residuos: si se sumaran directamente, $f_3$ dominaría el índice de daño, y si se trataran como independientes, los episodios en que los tres residuos se alejan a la vez pesarían de más. Además, los residuos no siguieron una distribución normal: entre el 1.4 y el 2.1\% de los residuos de cada modo quedaron a más de tres desviaciones estándar de la media, mientras que en una distribución normal serían el 0.27\%. Por ello, el límite se definió con un percentil del entrenamiento y no con la distribución chi-cuadrado.
+Con el puente sano, la mediana de $D^2$ fue de 1.42 en invierno y de 2.24 en verano, esta última por el desplazamiento de $f_2$, mientras que con el puente dañado fue de 49, unas 39 veces la del entrenamiento. Sin embargo, las horas con errores de identificación del 15 y 16 de julio llegaron a $D^2 = 138$, mientras que en los primeros días después del primer descenso de la pila $D^2$ estuvo entre 10 y 30. Por lo tanto, un límite aplicado a cada hora por separado tendría que superar 138 para no dar una falsa alarma en julio y, con ese límite, los primeros días del daño no se detectarían. Esto justifica el suavizado de la Ec.~\eqref{eq:ewma}: las horas con errores de identificación son pocas y aisladas, mientras que el daño se mantiene en el tiempo.
 
-En el entrenamiento, $D^2$ tuvo una media de 3.00, pero una mediana de solo 1.25 y un máximo de 101, es decir, casi todas las mediciones tuvieron un índice pequeño y unas pocas, uno muy grande. Con el puente sano, la mediana de $D^2$ fue de 1.42 en invierno y de 2.24 en verano, esta última por el desplazamiento de $f_2$, mientras que con el puente dañado fue de 49, unas 39 veces la del entrenamiento. Sin embargo, las horas con errores de identificación del 15 y 16 de julio llegaron a $D^2 = 138$, mientras que en los primeros días después del primer descenso de la pila $D^2$ estuvo entre 10 y 30. Por lo tanto, un límite aplicado a cada hora por separado tendría que superar 138 para no dar una falsa alarma en julio y, con ese límite, los primeros días del daño no se detectarían. Esto justifica el suavizado de la Ec.~\eqref{eq:ewma}: las horas con errores de identificación son pocas y aisladas, mientras que el daño se mantiene en el tiempo.
-
-La Fig.~\ref{fig:trade-off} compara las combinaciones de $\lambda$ y del percentil $p$ evaluadas con el entrenamiento. En el cambio de referencia, $D^2$ pasa de su mediana en el entrenamiento, $D^2_\text{sano} = 1.25$, a su percentil 99, $D^2_\text{ref} = 31.2$. Al aplicar la Ec.~\eqref{eq:ewma} $k$ veces con $D^2_\text{ref}$ constante, el índice suavizado es
-\begin{equation}
-Z_k = D^2_\text{ref} - \left(D^2_\text{ref} - D^2_\text{sano}\right)(1-\lambda)^k,
-\label{eq:reference-change}
-\end{equation}
-por lo que las horas necesarias para detectar el cambio son el menor $k$ con $Z_k > Z_\text{lím}$. Por ejemplo, con $\lambda = 0.1$ y $Z_\text{lím} = 8.26$, $Z_k$ supera el límite en la tercera hora.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{figures/smoothing_limit_trade_off}
-\caption{Episodios de falsa alarma en el entrenamiento frente a las horas necesarias para detectar el cambio sostenido de referencia (Ec.~\eqref{eq:reference-change}), para cada $\lambda$ (Ec.~\eqref{eq:ewma}) y percentil $p$ del límite (número junto a cada marcador). Sin suavizar ($\lambda = 1$), el cambio de referencia no alcanza el límite con $p = 99$, por lo que ese punto no aparece.}
-\label{fig:trade-off}
-\end{figure}
-
-Sin suavizar ($\lambda = 1$), el índice dio entre 25 y 53 episodios de falsa alarma en los 246 días del entrenamiento, es decir, entre 3 y 7 al mes. El suavizado redujo mucho los episodios y casi no retrasó la detección del cambio de referencia: con $\lambda = 0.1$ y $p = 95$ hubo 10 episodios (alrededor de uno al mes) y el cambio se detectó en 3 horas. Con más suavizado ($\lambda = 0.05$) o con un percentil más alto hubo menos episodios, pero la detección tardó más. Por ello, se eligió $\lambda = 0.1$ y $p = 95$, con lo que el límite quedó en $Z_\text{lím} = 8.26$. Todos los episodios de falsa alarma del entrenamiento ocurrieron entre noviembre y febrero: al inicio del monitoreo, a causa del arranque del índice suavizado, que parte del $D^2$ de la primera medición (Ec.~\eqref{eq:ewma}), y en diciembre, enero y febrero (Fig.~\ref{fig:detection-index}a). Desde marzo, $Z$ no superó el límite.
-
-\begin{figure}[!htb]
-\centering
-\includegraphics[width=\linewidth]{figures/detection_index}
-\caption{Índice suavizado $Z$ (Ec.~\eqref{eq:ewma}, $\lambda = 0.1$, escala logarítmica) y límite de alarma (percentil 95 del entrenamiento): (a) todo el monitoreo y (b) del 01.07.1998 al 10.09.1998. Las cruces marcan las mediciones en alarma. Las áreas sombreadas marcan los conjuntos de prueba y la preparación para los daños, como en la Fig.~\ref{fig:test-residuals}.}
-\label{fig:detection-index}
-\end{figure}
-
-Finalmente, el sistema se evaluó una sola vez con los conjuntos de prueba. La Tabla~\ref{tab:evaluation} resume los resultados. Con el puente sano en invierno, 10 mediciones (3.1\%) quedaron en alarma, en un solo episodio el 16 y 17 de diciembre, con un $Z$ máximo de 10.7. Con el puente sano en verano, 39 mediciones (12.0\%) quedaron en alarma, también en un solo episodio, del 15 al 17 de julio. Este episodio se debió a los errores de identificación del 15 de julio: $Z$ llegó a 45 y tardó unos dos días en volver bajo el límite (Fig.~\ref{fig:detection-index}b). Es decir, el suavizado convirtió unas pocas horas con errores en un episodio más largo, pero siguió siendo uno solo.
+La Tabla~\ref{tab:evaluation} resume la evaluación del sistema con los conjuntos de prueba. Con el puente sano en invierno, 10 mediciones (3.1\%) quedaron en alarma, en un solo episodio el 16 y 17 de diciembre, con un $Z$ máximo de 10.7. Con el puente sano en verano, 39 mediciones (12.0\%) quedaron en alarma, también en un solo episodio, del 15 al 17 de julio. Este episodio se debió a los errores de identificación del 15 de julio: $Z$ llegó a 45 y tardó unos dos días en volver bajo el límite (Fig.~\ref{fig:detection-index}b). Es decir, el suavizado convirtió unas pocas horas con errores en un episodio más largo, pero siguió siendo uno solo.
 
 \begin{table}[!htb]
 \centering
@@ -596,7 +601,7 @@ $n$: número de mediciones. Un episodio agrupa las alarmas separadas por menos d
 
 Con el puente dañado, la primera alarma se activó el 12 de agosto a las 06:00, 16.8 horas después del primer descenso de la pila. Sin embargo, en ese tiempo solo hubo 4 mediciones válidas, ya que entre las 14:00 del 11 de agosto y las 02:00 del 12 de agosto no hubo ninguna; es decir, la alarma se activó en la quinta medición con daño. Desde la primera alarma, el 100\% de las mediciones con daño quedaron en alarma, y $Z$ siguió aumentando con cada descenso de la pila (Fig.~\ref{fig:detection-index}b).
 
-La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice sin suavizar. Ambos separaron casi perfectamente al puente sano del dañado, con un AUC de 0.994 con $Z$ y de 0.989 con $D^2$. Con el límite elegido, el sistema detectó el 99.2\% de las mediciones con daño, con el 7.6\% de las mediciones sanas de prueba en alarma (49 de 644), casi todas del episodio del 15 al 17 de julio.
+La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice sin suavizar. Ambos separaron casi perfectamente al puente sano del dañado (Tabla~\ref{tab:evaluation}). En el punto del límite elegido, el 7.6\% de las mediciones sanas de prueba quedaron en alarma (49 de 644), casi todas del episodio del 15 al 17 de julio.
 
 \begin{figure}[!htb]
 \centering
@@ -608,7 +613,7 @@ La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice s
 \subsection{Comparación con la regresión lineal}
 \label{sec:results-linear}
 
-La Tabla~\ref{tab:linear-comparison} compara el sistema de detección con las redes neuronales elegidas y con la mejor regresión lineal de cada modo. La red neuronal elegida tuvo un menor RMSE de validación que la regresión lineal en los tres modos ($-11\%$ en $f_1$, $-2\%$ en $f_2$ y $-8\%$ en $f_3$). Esta mejora es menor que la de la Tabla~\ref{tab:model-types}, porque allí se comparó la red con el menor RMSE y no la elegida con la regla de un error estándar. Sin embargo, la detección fue prácticamente igual con ambos modelos: la primera alarma se activó a las 16.8 horas, el 99.2\% de las mediciones con daño quedaron en alarma, hubo un solo episodio de falsa alarma en cada conjunto de prueba del puente sano y el AUC fue de 0.993 con la regresión lineal y de 0.994 con la red neuronal. Esto se debe a que el primer descenso de la pila bajó el residuo de $f_2$ unos 0.41~Hz, alrededor de 7 desviaciones estándar de cualquiera de los dos modelos; frente a un cambio de ese tamaño, la diferencia de precisión entre los modelos no influyó en la detección.
+La Tabla~\ref{tab:linear-comparison} compara el sistema de detección con las redes neuronales elegidas y con la mejor regresión lineal de cada modo. La red neuronal elegida tuvo un menor RMSE de validación que la regresión lineal en los tres modos ($-11\%$ en $f_1$, $-2\%$ en $f_2$ y $-8\%$ en $f_3$). Esta mejora es menor que la de la Tabla~\ref{tab:model-types}, porque allí se comparó la red con el menor RMSE y no la elegida con la regla de un error estándar. Sin embargo, la detección fue prácticamente igual con ambos modelos: la primera alarma se activó a las 16.8 horas, el 99.2\% de las mediciones con daño quedaron en alarma, hubo un solo episodio de falsa alarma en cada conjunto de prueba del puente sano y el AUC fue de 0.993 con la regresión lineal y de 0.994 con la red neuronal.
 
 \begin{table}[!htb]
 \centering

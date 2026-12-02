@@ -188,3 +188,9 @@ Hay además una cifra que la verificación da por encontrada sin estarlo. `pavem
 | Fig. 2 (puente y sensores) | Dibujo sin datos, `paper/make_figures.py` (paso 5); posiciones leídas de los planos de la documentación del EMS | Igual que la Fig. 1; si se quiere trazar, citar la documentación (Z24-EMS-readme y C11-Appendices) como fuente de las posiciones. |
 | Tabla 1 (temperaturas por estación) | Se calculaba en `notebook/paper_results.ipynb` | Pasar el cálculo al bloque A.1 del notebook (hecho en esta pasada). |
 | Tabla 2 (acelerómetros) | Ubicación y dirección de cada canal: documentación de los datos. Descarte de canales: inspección de los datos crudos | Anotada en `mapping.csv` como "source: data documentation, no code". Para vincular los descartes con código, `data/ems_inventory.csv` ya permite calcularlos: solo 8 de los 16 canales tienen datos (03, 05, 06, 07, 10, 12, 14 y 16) y el canal 10 tiene desviación estándar nula en el 60.2 % de las mediciones. Ese cálculo podría ir en el bloque A.2. |
+
+## Ideas para la Discusión (movidas desde Resultados)
+
+- Es decir, los modelos mantuvieron su precisión bajo $0\,^\circ$C en semanas que no vieron, sin indicios de sobreajuste.
+- Esto se debe a que el primer descenso de la pila bajó el residuo de $f_2$ unos 0.41~Hz, alrededor de 7 desviaciones estándar de cualquiera de los dos modelos; frente a un cambio de ese tamaño, la diferencia de precisión entre los modelos no influyó en la detección.
+- Por ello, la distancia de Mahalanobis (Ec.~\eqref{eq:mahalanobis}) era necesaria para combinar los tres residuos: si se sumaran directamente, $f_3$ dominaría el índice de daño, y si se trataran como independientes, los episodios en que los tres residuos se alejan a la vez pesarían de más.

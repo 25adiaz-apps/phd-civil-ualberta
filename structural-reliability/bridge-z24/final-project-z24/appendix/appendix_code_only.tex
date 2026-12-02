@@ -77,7 +77,7 @@ print(f"Slab: from {healthy['T_slab'].min():.1f} to {healthy['T_slab'].max():.1f
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 4}]
 # [A.1] Paper Section 2.A – Temperatures of the healthy bridge by season
-# Produces: Table 1
+# Produces: Table 2
 # 1. Season of a date (meteorological seasons)
 def season_of(date):
     if date.month in [12, 1, 2]:
@@ -108,7 +108,7 @@ for season in ["Otoño", "Invierno", "Primavera", "Verano", "Total"]:
         "T<sub>losa</sub> máx. (°C)": part["T_slab"].max(),
         "Bajo 0 °C (%)": (part["T_pav"] < 0).sum() / part["T_pav"].notna().sum() * 100,
     })
-show_table(pd.DataFrame(rows), "Table 1 (paper)", "Temperaturas del pavimento y de la losa con el puente sano, por "
+show_table(pd.DataFrame(rows), "Table 2 (paper)", "Temperaturas del pavimento y de la losa con el puente sano, por "
            "estación (10-11-1997 al 04-08-1998), y porcentaje de mediciones con el pavimento bajo 0 °C.", decimals=1)
 \end{lstlisting}
 
@@ -572,10 +572,10 @@ for mode in MODES:
     })
 \end{lstlisting}
 
-\appendixblock{A.8}{Mahalanobis distance, EWMA and alarm limit (Paper Section 2.E)}\label{app:A8}
+\appendixblock{A.8}{Mahalanobis distance, EWMA and alarm limit (Paper Section 2.E and 3.D)}\label{app:A8}
 \begin{lstlisting}[title={\footnotesize Notebook cell 53}]
 # [A.8] Paper Section 2.E – Residuals of the chosen models: training out of the fold, test fitted with all the training
-# Produces: Table 9, Fig. 10
+# Produces: Table 9, Fig. 12
 # 1. Out-of-fold residuals (Eq. 1) of the chosen model of each mode (Table 8) in the training
 for mode in MODES:
     training[f"residual_f{mode}"] = training[f"f{mode}"] - predict_candidate(chosen_models[mode], mode)
@@ -667,9 +667,9 @@ LAMBDAS = [1, 0.3, 0.1, 0.05]
 for smoothing in LAMBDAS:
     training[f"Z_{smoothing}"] = ewma(training["D2"], smoothing)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 63}]
-# [A.8] Paper Section 2.E – False-alarm episodes and reference change for each lambda and percentile
-# Produces: Fig. 11
+\begin{lstlisting}[title={\footnotesize Notebook cell 64}]
+# [A.8] Paper Section 3.D – False-alarm episodes and reference change for each lambda and percentile
+# Produces: Fig. 10
 # 1. Number of alarm episodes: alarms less than 24 h apart are one episode
 def count_episodes(alarm, starts):
     episodes = 0
@@ -704,8 +704,8 @@ for smoothing in LAMBDAS:
                      "Episodios de falsa alarma (246 días)": episodes,
                      "Horas para detectar el cambio de referencia": hours})
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 65}]
-# [A.8] Paper Section 2.E – Chosen smoothing and alarm limit
+\begin{lstlisting}[title={\footnotesize Notebook cell 66}]
+# [A.8] Paper Section 3.D – Chosen smoothing and alarm limit
 # Produces: —
 # Chosen smoothing and limit
 LAMBDA = 0.1
@@ -715,9 +715,9 @@ Z_LIMIT = np.percentile(training["Z"], PERCENTILE)
 print(f"Limit: Z_lim = {Z_LIMIT:.2f} (percentile {PERCENTILE} of {len(training)} training values)")
 \end{lstlisting}
 
-\appendixblock{A.9}{Evaluation with the test sets and ROC curve (Paper Section 3.D)}\label{app:A9}
+\appendixblock{A.9}{Evaluation with the test sets and ROC curve (Paper Section 3.E)}\label{app:A9}
 \begin{lstlisting}[title={\footnotesize Notebook cell 55}]
-# [A.9] Paper Section 3.D – Mean, standard deviation and RMSE of the residuals of each block
+# [A.9] Paper Section 3.E – Mean, standard deviation and RMSE of the residuals of each block
 # Produces: Table 9
 # Mean, standard deviation and RMSE (Eq. 6) of the residual of each mode in each block
 rows = []
@@ -733,9 +733,9 @@ show_table(pd.DataFrame(rows), "Table 9 (paper)", "Media, desviación estándar 
            "cada bloque. Entrenamiento: residuos fuera del fold; bloques de prueba: modelos ajustados con todo el "
            "entrenamiento.", decimals=4)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 68}]
-# [A.9] Paper Section 3.D – Detection on all the measurements
-# Produces: Table 10, Fig. 12
+\begin{lstlisting}[title={\footnotesize Notebook cell 69}]
+# [A.9] Paper Section 3.E – Detection on all the measurements
+# Produces: Table 10, Fig. 11
 # 1. Algorithm (block A.8) on all the measurements in time order
 residuals_all["D2"] = mahalanobis_squared(residuals_all)
 residuals_all["Z"] = ewma(residuals_all["D2"], LAMBDA)
@@ -764,8 +764,8 @@ after_first = damage_rows[damage_rows["start"] >= first_alarm]
 share_all = damage_rows["alarm"].mean() * 100
 share_after = after_first["alarm"].mean() * 100
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 69}]
-# [A.9] Paper Section 3.D – D2 of each block
+\begin{lstlisting}[title={\footnotesize Notebook cell 70}]
+# [A.9] Paper Section 3.E – D2 of each block
 # Produces: —
 # Summary of D2 in each block
 rows = []
@@ -782,8 +782,8 @@ for block in BLOCK_USE:
     })
 show_table(pd.DataFrame(rows), "Table (not in the paper): D2 by block", "Distancia de Mahalanobis al cuadrado (Ec. 8) en cada bloque.", decimals=2)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 73}]
-# [A.9] Paper Section 3.D – ROC curve and AUC
+\begin{lstlisting}[title={\footnotesize Notebook cell 74}]
+# [A.9] Paper Section 3.E – ROC curve and AUC
 # Produces: Table 10, Fig. 13
 # 1. Test measurements: 0 = healthy (winter and summer), 1 = damaged
 test_rows = residuals_all[residuals_all["block"] != "Entrenamiento"]
@@ -802,9 +802,9 @@ chosen_false_alarm_rate = (healthy_test["Z"] > Z_LIMIT).mean()
 chosen_detection_rate = (damaged_test["Z"] > Z_LIMIT).mean()
 \end{lstlisting}
 
-\appendixblock{A.10}{Comparison with the linear regression (Paper Section 3.E)}\label{app:A10}
-\begin{lstlisting}[title={\footnotesize Notebook cell 76}]
-# [A.10] Paper Section 3.E – Detection with the best linear regression of each mode
+\appendixblock{A.10}{Comparison with the linear regression (Paper Section 3.F)}\label{app:A10}
+\begin{lstlisting}[title={\footnotesize Notebook cell 77}]
+# [A.10] Paper Section 3.F – Detection with the best linear regression of each mode
 # Produces: Table 11
 # 1. Residuals of the best linear regression of each mode (Table 7): out of the fold in the training
 #    (block A.5) and fitted with all the training for the test blocks

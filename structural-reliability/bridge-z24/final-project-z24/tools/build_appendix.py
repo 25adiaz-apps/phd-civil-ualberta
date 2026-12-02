@@ -32,9 +32,9 @@ BLOCKS = [
     ("A.5", "Linear regression", "2.D.2"),
     ("A.6", "Neural network", "2.D.2"),
     ("A.7", "One-standard-error rule", "2.D.3"),
-    ("A.8", "Mahalanobis distance, EWMA and alarm limit", "2.E"),
-    ("A.9", "Evaluation with the test sets and ROC curve", "3.D"),
-    ("A.10", "Comparison with the linear regression", "3.E"),
+    ("A.8", "Mahalanobis distance, EWMA and alarm limit", "2.E and 3.D"),
+    ("A.9", "Evaluation with the test sets and ROC curve", "3.E"),
+    ("A.10", "Comparison with the linear regression", "3.F"),
 ]
 
 # Characters that are not plain ASCII and how LaTeX writes them inside the code listings (code-only version)

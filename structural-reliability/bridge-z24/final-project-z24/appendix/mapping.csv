@@ -1,5 +1,5 @@
 block,paper_section,paper_items,notebook_section,notebook_cells,tag
-A.1,2.A,Table 1,## A.1 – Carga de datos,2 3 4,appendix
+A.1,2.A,Table 2,## A.1 – Carga de datos,2 3 4,appendix
 A.1,2.A,Fig. 3,## A.1 – Carga de datos,5,plot-only
 A.2,2.B,Fig. 4,## A.2 – Limpieza de los datos,7 10,appendix
 A.2,2.B,Fig. 4,## A.2 – Limpieza de los datos,8 9,plot-only
@@ -12,12 +12,14 @@ A.6,2.D.2,Table 4; Table 7; Fig. 8,## A.6 – Red neuronal,44 46,appendix
 A.6,2.D.2,,## A.6 – Red neuronal,45 47,plot-only
 A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,49,appendix
 A.7,2.D.3,Table 8; Fig. 9,## A.7 – Regla de un error estándar,50 51,plot-only
-A.8,2.E,Table 9; Fig. 10; Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",53 58 59 61 62 63 65,appendix
-A.8,2.E,Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",60 64 66,plot-only
-A.9,3.D,Table 9; Table 10; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 68 69 73,appendix
-A.9,3.D,Table 10; Fig. 10; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,56 70 71 72 74,plot-only
-A.10,3.E,Table 11,## A.10 – Comparación con la regresión lineal,76,appendix
-A.10,3.E,Table 11,## A.10 – Comparación con la regresión lineal,77,plot-only
+A.8,2.E,Table 9; Fig. 12,"## A.8 – Distancia de Mahalanobis, EWMA y límite",53 58 59 61 62,appendix
+A.8,2.E,,"## A.8 – Distancia de Mahalanobis, EWMA y límite",60,plot-only
+A.8,3.D,Fig. 10,"## A.8 – Distancia de Mahalanobis, EWMA y límite",64 66,appendix
+A.8,3.D,Fig. 10,"## A.8 – Distancia de Mahalanobis, EWMA y límite",65 67,plot-only
+A.9,3.E,Table 9; Table 10; Fig. 11; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 69 70 74,appendix
+A.9,3.E,Table 10; Fig. 11; Fig. 12; Fig. 13,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,56 71 72 73 75,plot-only
+A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,77,appendix
+A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,78,plot-only
 none,2,Fig. 1,"drawing, paper/make_figures.py",,
 none,2.A,Fig. 2,"drawing, paper/make_figures.py",,
-none,2.B,Table 2,"source: data documentation, no code",,
+none,2.A,Table 1,"source: data documentation, no code",,

@@ -54,18 +54,18 @@ La clave común entre el paper y el notebook es el número de bloque A.n. En el 
 
 | Bloque | Sección del paper | Tablas y figuras del paper | Lugares en el notebook |
 |---|---|---|---|
-| A.1 Carga de datos | 2.A | Tabla 1, Fig. 3 | 1 |
+| A.1 Carga de datos | 2.A | Tabla 2, Fig. 3 | 1 |
 | A.2 Limpieza de los datos | 2.B | Fig. 4 | 1 |
 | A.3 Conjuntos de prueba y folds | 2.C | Tabla 3, Fig. 5 | 1 |
 | A.4 Variables de entrada | 2.D.1 | Tabla 4 | 2 |
 | A.5 Regresión lineal | 2.D.2 | Tablas 5–7, Figs. 6–8 | 3 |
 | A.6 Red neuronal | 2.D.2 | Tablas 4 y 7, Fig. 8 | 1 |
 | A.7 Regla de un error estándar | 2.D.3 | Tabla 8, Fig. 9 | 1 |
-| A.8 Mahalanobis, EWMA y límite | 2.E | Tabla 9, Figs. 10–11 | 2 |
-| A.9 Evaluación con la prueba y ROC | 3.D | Tablas 9–10, Figs. 10, 12, 13 | 2 |
-| A.10 Comparación con la regresión lineal | 3.E | Tabla 11 | 1 |
+| A.8 Mahalanobis, EWMA y límite | 2.E y 3.D | Tabla 9, Figs. 10 y 12 | 3 |
+| A.9 Evaluación con la prueba y ROC | 3.E | Tablas 9–10, Figs. 11–13 | 2 |
+| A.10 Comparación con la regresión lineal | 3.F | Tabla 11 | 1 |
 
-Sin código en el notebook (bloque "none" en `mapping.csv`): las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`), y la Tabla 2 (acelerómetros) proviene de la documentación de los datos.
+Sin código en el notebook (bloque "none" en `mapping.csv`): las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`), y la Tabla 1 (acelerómetros) proviene de la documentación de los datos.
 
 Lo que el notebook explicaba y todavía no está en el paper está listado en [paper/PENDIENTES_EXPLICACIONES.md](paper/PENDIENTES_EXPLICACIONES.md); el texto original del notebook, en [notebook/narrative_backup.md](notebook/narrative_backup.md).
 

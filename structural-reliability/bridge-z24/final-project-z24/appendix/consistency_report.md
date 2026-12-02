@@ -4,7 +4,7 @@ Paper: `paper/z24_early_damage_detection.tex`. Numbers: `results/key_numbers.jso
 
 ## 1. Numbers of the notebook in the paper
 
-272 of 288 numbers appear in the paper as calculated.
+270 of 288 numbers appear in the paper as calculated.
 
 Numbers not found, written with the decimals of the paper, in the part of the paper where they are quoted (check the text: the paper may give a different value, round it differently or describe it in words):
 
@@ -25,7 +25,9 @@ Numbers not found, written with the decimals of the paper, in the part of the pa
 | `linear_T_slab_no_history_rmse_f3` | 0.1199 | `sec:results-models` |
 | `linear_freezing_mean_below_minus3_f2` | -0.016 | `sec:results-models` |
 | `grid_deep_layers_mean_rmse_spread_f2` | 0.001 | `sec:results-models` |
-| `beyond_3sd_percent_f2` | 1.5 | `sec:results-detection` |
+| `beyond_3sd_percent_f2` | 1.5 | `sec:results-index` |
+| `damaged_first_two_days_D2_max` | 25 | `sec:results-detection` |
+| `damaged_mean_residual_f2_drop` | 0.41 | `sec:results-linear` |
 
 ## 2. Tables and figures of the paper without a row in mapping.csv
 
@@ -35,7 +37,7 @@ Tables and figures without code in the notebook (block "none" in mapping.csv):
 
 - Fig. 1: drawing, paper/make_figures.py
 - Fig. 2: drawing, paper/make_figures.py
-- Table 2: source: data documentation, no code
+- Table 1: source: data documentation, no code
 
 ## 3. Cells of mapping.csv without the header or tag of their block
 
