@@ -59,6 +59,7 @@ Tables and figures without code in the notebook (block "none" in mapping.csv):
 - Fig. 1: drawing, paper/make_figures.py
 - Fig. 2: drawing, paper/make_figures.py
 - Table 1: source: data documentation, no code
+- Table 11: notebook/paper_results.ipynb, section 2
 
 ## 3. Cells of mapping.csv without the header or tag of their block
 

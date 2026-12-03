@@ -14,7 +14,9 @@ final-project-z24/
     z24_damage_detection.ipynb   notebook entregable: ÚNICA fuente de los resultados; solo estructura y código,
                                  las explicaciones están en el paper
     narrative_backup.md          texto de las celdas markdown que tenía el notebook antes de simplificarlo
-    paper_results.ipynb          ejecuta el entregable, guarda results/ y dibuja las figuras del paper
+    paper_results.ipynb          ejecuta el entregable, agrega análisis que solo ilustran el paper (residuos
+                                 por zona, error de ajuste, redes sin √I y comparación con la regresión
+                                 lineal), guarda results/ y dibuja las figuras del paper
     cache/                       validación cruzada de la red neuronal (se recalcula si falta)
   results/         tablas, resultados de cada medición y key_numbers.json (los genera paper_results.ipynb)
   paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md
@@ -63,11 +65,8 @@ La clave común entre el paper y el notebook es el número de bloque A.n. En el 
 | A.7 Regla de un error estándar | 2.D.3 | Tabla 8, Fig. 10 | 1 |
 | A.8 Mahalanobis, EWMA y límite | 2.E y 3.D | Tabla 9, Figs. 11 y 12 | 3 |
 | A.9 Evaluación con la prueba y ROC | 3.E | Tablas 9–10, Figs. 12–14 | 2 |
-| A.10 Comparación con la regresión lineal | 3.F | Tabla 11 | 1 |
-| A.11 Residuos de los modelos por zona de temperatura | 3.B | Tabla 7, Fig. 8 | 1 |
-| A.12 Redes elegidas: error de ajuste y sin √I | 3.C | Tabla 8 | 1 |
 
-Sin código en el notebook (bloque "none" en `mapping.csv`): las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`), y la Tabla 1 (acelerómetros) proviene de la documentación de los datos.
+Sin código en el notebook (bloque "none" en `mapping.csv`): las Figs. 1 (esquema del método) y 2 (esquema del puente) son dibujos sin datos (`paper/make_figures.py`), y la Tabla 1 (acelerómetros) proviene de la documentación de los datos. La Tabla 11 (comparación con la regresión lineal) se calcula en `notebook/paper_results.ipynb`, sección 2.
 
 Lo que el notebook explicaba y todavía no está en el paper está listado en [paper/PENDIENTES_EXPLICACIONES.md](paper/PENDIENTES_EXPLICACIONES.md); el texto original del notebook, en [notebook/narrative_backup.md](notebook/narrative_backup.md).
 

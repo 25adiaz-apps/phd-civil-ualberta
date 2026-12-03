@@ -18,12 +18,7 @@ A.8,3.D,Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",64 66,appe
 A.8,3.D,Fig. 11,"## A.8 – Distancia de Mahalanobis, EWMA y límite",65 67,plot-only
 A.9,3.E,Table 9; Table 10; Fig. 13; Fig. 14,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,55 69 70 74,appendix
 A.9,3.E,Table 10; Fig. 12; Fig. 13; Fig. 14,## A.9 – Evaluación con los conjuntos de prueba y curva ROC,56 71 72 73 75,plot-only
-A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,77,appendix
-A.10,3.F,Table 11,## A.10 – Comparación con la regresión lineal,78,plot-only
-A.11,3.B,Table 7; Fig. 8,## A.11 – Residuos de los modelos por zona de temperatura,80 82,appendix
-A.11,3.B,Table 7; Fig. 8,## A.11 – Residuos de los modelos por zona de temperatura,81 83,plot-only
-A.12,3.C,Table 8,## A.12 – Redes elegidas: error de ajuste y entrenamiento sin √I,85 87,appendix
-A.12,3.C,Table 8,## A.12 – Redes elegidas: error de ajuste y entrenamiento sin √I,86 88,plot-only
 none,2,Fig. 1,"drawing, paper/make_figures.py",,
 none,2.A,Fig. 2,"drawing, paper/make_figures.py",,
 none,2.A,Table 1,"source: data documentation, no code",,
+none,3.F,Table 11,"notebook/paper_results.ipynb, section 2",,
