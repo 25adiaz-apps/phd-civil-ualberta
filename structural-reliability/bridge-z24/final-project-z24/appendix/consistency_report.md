@@ -4,7 +4,7 @@ Paper: `paper/z24_early_damage_detection.tex`. Numbers: `results/key_numbers.jso
 
 ## 1. Numbers of the notebook in the paper
 
-414 of 453 numbers appear in the paper as calculated.
+415 of 453 numbers appear in the paper as calculated.
 
 Numbers not found, written with the decimals of the paper, in the part of the paper where they are quoted (check the text: the paper may give a different value, round it differently or describe it in words):
 
@@ -47,7 +47,6 @@ Numbers not found, written with the decimals of the paper, in the part of the pa
 | `chosen_fit_over_cv_ratio_f3` | 0.90 | `sec:results-selection` |
 | `nn_no_sqrtI_rmse_below_zero_f3` | 0.1466 | `sec:results-selection` |
 | `beyond_3sd_percent_f2` | 1.5 | `sec:results-index` |
-| `damaged_first_two_days_D2_max` | 25 | `sec:results-detection` |
 | `damaged_mean_residual_f2_drop` | 0.41 | `sec:results-linear` |
 
 ## 2. Tables and figures of the paper without a row in mapping.csv
