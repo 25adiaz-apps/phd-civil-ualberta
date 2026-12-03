@@ -5,7 +5,7 @@
   keepspaces=true, showstringspaces=false, frame=lines, framesep=3pt, xleftmargin=12pt,
   aboveskip=6pt, belowskip=6pt, upquote=true,
   postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
-  literate={–}{{--}}1 {—}{{---}}1 {°}{{\textdegree}}1 {ñ}{{\~n}}1 {ó}{{\'o}}1 {í}{{\'i}}1 {á}{{\'a}}1 {β}{{$\beta$}}1 {−}{{$-$}}1 {λ}{{$\lambda$}}1 {²}{{$^2$}}1 }
+  literate={–}{{--}}1 {—}{{---}}1 {°}{{\textdegree}}1 {ñ}{{\~n}}1 {ó}{{\'o}}1 {í}{{\'i}}1 {á}{{\'a}}1 {β}{{$\beta$}}1 {−}{{$-$}}1 {λ}{{$\lambda$}}1 {²}{{$^2$}}1 {√}{{$\surd$}}1 }
 \makeatletter
 \newcommand{\appendixblock}[2]{\subsection*{#1\quad #2}\phantomsection\def\@currentlabel{#1}}
 \makeatother
@@ -433,7 +433,7 @@ for mode in MODES:
 \appendixblock{A.6}{Neural network (Paper Section 2.D.2)}\label{app:A6}
 \begin{lstlisting}[title={\footnotesize Notebook cell 44}]
 # [A.6] Paper Section 2.D.2 – Neural network, week-blocked cross-validation of the grid
-# Produces: Table 4
+# Produces: Table 4, Fig. 9
 # 1. Week-blocked cross-validation (block A.3) of a neural network
 def cross_validate_mlp(features, mode, hidden_layers, alpha):
     column = f"f{mode}"
@@ -504,7 +504,7 @@ for mode in MODES:
 \appendixblock{A.7}{One-standard-error rule (Paper Section 2.D.3)}\label{app:A7}
 \begin{lstlisting}[title={\footnotesize Notebook cell 49}]
 # [A.7] Paper Section 2.D.3 – One-standard-error rule
-# Produces: Table 8, Fig. 9
+# Produces: Table 8, Fig. 10
 # 1. Number of parameters of a network: weights and biases of every layer
 def count_mlp_parameters(n_inputs, hidden_layers):
     sizes = [n_inputs] + list(hidden_layers) + [1]    # inputs, hidden layers, output
@@ -575,7 +575,7 @@ for mode in MODES:
 \appendixblock{A.8}{Mahalanobis distance, EWMA and alarm limit (Paper Section 2.E and 3.D)}\label{app:A8}
 \begin{lstlisting}[title={\footnotesize Notebook cell 53}]
 # [A.8] Paper Section 2.E – Residuals of the chosen models: training out of the fold, test fitted with all the training
-# Produces: Table 9, Fig. 11
+# Produces: Table 9, Fig. 12
 # 1. Out-of-fold residuals (Eq. 1) of the chosen model of each mode (Table 8) in the training
 for mode in MODES:
     training[f"residual_f{mode}"] = training[f"f{mode}"] - predict_candidate(chosen_models[mode], mode)
@@ -669,7 +669,7 @@ for smoothing in LAMBDAS:
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 64}]
 # [A.8] Paper Section 3.D – False-alarm episodes and reference change for each lambda and percentile
-# Produces: Fig. 10
+# Produces: Fig. 11
 # 1. Number of alarm episodes: alarms less than 24 h apart are one episode
 def count_episodes(alarm, starts):
     episodes = 0
@@ -735,7 +735,7 @@ show_table(pd.DataFrame(rows), "Table 9 (paper)", "Media, desviación estándar 
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 69}]
 # [A.9] Paper Section 3.E – Detection on all the measurements
-# Produces: Table 10, Fig. 12
+# Produces: Table 10, Fig. 13
 # 1. Algorithm (block A.8) on all the measurements in time order
 residuals_all["D2"] = mahalanobis_squared(residuals_all)
 residuals_all["Z"] = ewma(residuals_all["D2"], LAMBDA)
@@ -784,7 +784,7 @@ show_table(pd.DataFrame(rows), "Table (not in the paper): D2 by block", "Distanc
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 74}]
 # [A.9] Paper Section 3.E – ROC curve and AUC
-# Produces: Table 10, Fig. 13
+# Produces: Table 10, Fig. 14
 # 1. Test measurements: 0 = healthy (winter and summer), 1 = damaged
 test_rows = residuals_all[residuals_all["block"] != "Entrenamiento"]
 is_damaged = (test_rows["block"] == "Prueba, con daño").astype(int)
@@ -862,5 +862,140 @@ network_summary = summarize(residuals_all[columns])
 comparison = pd.DataFrame({"Medida": list(linear_summary.keys()),
                            "Regresión lineal (Tabla 7)": list(linear_summary.values()),
                            "Red neuronal (Tabla 8)": list(network_summary.values())})
+\end{lstlisting}
+
+\appendixblock{A.11}{Residuals of the models by temperature zone (Paper Section 3.B)}\label{app:A11}
+\begin{lstlisting}[title={\footnotesize Notebook cell 80}]
+# [A.11] Paper Section 3.B – Residuals of every model by temperature zone
+# Produces: Table 7
+# 1. Out-of-fold residuals (Eq. 1) of the models, in the order they were tried (blocks A.5 to A.8)
+#    (label in the table, name of the residual columns in the training table)
+TRIED_MODELS = [("Dos pendientes", "res_pavement_2s"),
+                ("Lineal con historia", "res_linear_history"),
+                ("Lineal con historia y √I", "res_freezing"),
+                ("Mejor red neuronal", "res_mlp"),
+                ("Red neuronal elegida", "residual")]
+# 2. Temperature zones of the training measurements
+temperature = training["T_pav"]
+near_zero = (temperature >= -2) & (temperature <= 3)
+mild = (temperature > 3) & (temperature <= 25)
+above_25 = temperature > 25
+print(f"Measurements below -3 °C: {coldest.sum()}, from -2 to 3 °C: {near_zero.sum()}, "
+      f"from 3 to 25 °C: {mild.sum()}, above 25 °C: {above_25.sum()}")
+# 3. RMSE (Eq. 6), large residuals and mean residual in each zone
+rows = []
+for mode in MODES:
+    for model_label, column in TRIED_MODELS:
+        residuals = training[f"{column}_f{mode}"]
+        rows.append({
+            "Modo": mode,
+            "Modelo": model_label,
+            "RMSE total (Hz)": rmse(residuals),
+            "RMSE bajo 0 °C (Hz)": rmse(residuals[below_zero]),
+            "RMSE de −2 a 3 °C (Hz)": rmse(residuals[near_zero]),
+            "Residuos > 0.2 Hz de −2 a 3 °C": (residuals[near_zero] > 0.2).sum(),
+            "Residuo medio bajo −3 °C (Hz)": residuals[coldest].mean(),
+            "Residuo medio sobre 25 °C (Hz)": residuals[above_25].mean(),
+            "RMSE de 3 a 25 °C (Hz)": rmse(residuals[mild]),
+        })
+zone_table = pd.DataFrame(rows)
+\end{lstlisting}
+\begin{lstlisting}[title={\footnotesize Notebook cell 82}]
+# [A.11] Paper Section 3.B – Mean residual and RMSE in each 1 °C bin
+# Produces: Fig. 8
+# Bins of 1 °C of the pavement temperature; the bins with fewer than 10 measurements are left out
+EDGES = np.arange(np.floor(temperature.min()), np.floor(temperature.max()) + 2, 1)
+rows = []
+for mode in MODES:
+    for model_label, column in TRIED_MODELS:
+        residuals = training[f"{column}_f{mode}"]
+        for k in range(len(EDGES) - 1):
+            in_bin = (temperature >= EDGES[k]) & (temperature < EDGES[k + 1])
+            if in_bin.sum() >= 10:
+                rows.append({
+                    "Modo": mode,
+                    "Modelo": model_label,
+                    "Desde (°C)": EDGES[k],
+                    "Hasta (°C)": EDGES[k + 1],
+                    "Mediciones": in_bin.sum(),
+                    "Residuo medio (Hz)": residuals[in_bin].mean(),
+                    "RMSE (Hz)": rmse(residuals[in_bin]),
+                })
+binned_table = pd.DataFrame(rows)
+print(f"Bins of 1 °C with 10 or more measurements: {len(binned_table) // (len(MODES) * len(TRIED_MODELS))}")
+\end{lstlisting}
+
+\appendixblock{A.12}{Chosen networks: fit error and training without the square root of the freezing index (Paper Section 3.C)}\label{app:A12}
+\begin{lstlisting}[title={\footnotesize Notebook cell 85}]
+# [A.12] Paper Section 3.C – Fit and validation RMSE of the chosen networks
+# Produces: Table 8
+# 1. Week-blocked cross-validation (block A.3) of a network, as in cross_validate_mlp (block A.6), that also
+#    keeps the RMSE (Eq. 6) of the measurements of the fit folds in each fold
+def cross_validate_mlp_with_fit(features, mode, hidden_layers, alpha):
+    column = f"f{mode}"
+    predictions = np.zeros(len(training))
+    fit_errors = []
+    for fold in range(1, N_FOLDS + 1):
+        is_validation = (training["fold"] == fold).to_numpy()
+        fit_part = training[~is_validation]
+        validation_part = training[is_validation]
+        # Inputs and frequency scaled with the mean and standard deviation of the fit folds
+        scaler = StandardScaler()
+        x_fit = scaler.fit_transform(fit_part[features])
+        x_validation = scaler.transform(validation_part[features])
+        f_mean = fit_part[column].mean()
+        f_std = fit_part[column].std()
+        y_fit = (fit_part[column] - f_mean) / f_std
+        model = MLPRegressor(hidden_layer_sizes=hidden_layers, alpha=alpha, early_stopping=True,
+                             max_iter=2000, random_state=SEED)
+        model.fit(x_fit, y_fit)
+        predictions[is_validation] = model.predict(x_validation) * f_std + f_mean
+        # RMSE of the fit folds of this fold
+        fit_predictions = model.predict(x_fit) * f_std + f_mean
+        fit_errors.append(rmse(fit_part[column] - fit_predictions))
+    return predictions, np.mean(fit_errors)
+# 2. Fit RMSE (mean of the 5 folds) and validation RMSE of the chosen network of each mode (Table 8)
+rows = []
+for mode in MODES:
+    hidden_layers, alpha = CHOSEN_NETWORKS[mode]
+    predictions, fit_rmse = cross_validate_mlp_with_fit(FLEXIBLE_FEATURES, mode, hidden_layers, alpha)
+    validation_rmse = rmse(training[f"f{mode}"] - predictions)
+    # Same validation RMSE as in block A.7 (same networks, seed and folds)
+    print(f"f{mode}: validation RMSE {validation_rmse:.6f} Hz, block A.7 {chosen_models[mode][f'RMSE f{mode} (Hz)']:.6f} Hz")
+    rows.append({
+        "Modo": mode,
+        "Red elegida": chosen_models[mode]["Modelo"],
+        "RMSE de ajuste (Hz)": fit_rmse,
+        "RMSE de validación (Hz)": validation_rmse,
+        "Ajuste / validación": fit_rmse / validation_rmse,
+    })
+fit_table = pd.DataFrame(rows)
+\end{lstlisting}
+\begin{lstlisting}[title={\footnotesize Notebook cell 87}]
+# [A.12] Paper Section 3.C – Chosen networks without the square root of the freezing index
+# Produces: —
+# 1. Thermal history set (Table 4) without the square root of the freezing index (Eq. 3)
+FEATURES_WITHOUT_SQRT_I = []
+for feature in FLEXIBLE_FEATURES:
+    if feature != "sqrt_freezing_index":
+        FEATURES_WITHOUT_SQRT_I.append(feature)
+# 2. Chosen networks (Table 8) with the same configuration, seed and folds
+rows = []
+for mode in MODES:
+    hidden_layers, alpha = CHOSEN_NETWORKS[mode]
+    predictions = cross_validate_mlp(FEATURES_WITHOUT_SQRT_I, mode, hidden_layers, alpha)
+    training[f"res_no_sqrt_I_f{mode}"] = training[f"f{mode}"] - predictions
+    without = training[f"res_no_sqrt_I_f{mode}"]
+    with_sqrt_I = training[f"residual_f{mode}"]
+    rows.append({
+        "Modo": mode,
+        "RMSE con √I (Hz)": rmse(with_sqrt_I),
+        "RMSE sin √I (Hz)": rmse(without),
+        "RMSE bajo 0 °C con √I (Hz)": rmse(with_sqrt_I[below_zero]),
+        "RMSE bajo 0 °C sin √I (Hz)": rmse(without[below_zero]),
+        "Residuo medio bajo −3 °C con √I (Hz)": with_sqrt_I[coldest].mean(),
+        "Residuo medio bajo −3 °C sin √I (Hz)": without[coldest].mean(),
+    })
+no_sqrt_I_table = pd.DataFrame(rows)
 \end{lstlisting}
 

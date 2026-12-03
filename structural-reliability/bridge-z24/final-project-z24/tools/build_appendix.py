@@ -35,6 +35,8 @@ BLOCKS = [
     ("A.8", "Mahalanobis distance, EWMA and alarm limit", "2.E and 3.D"),
     ("A.9", "Evaluation with the test sets and ROC curve", "3.E"),
     ("A.10", "Comparison with the linear regression", "3.F"),
+    ("A.11", "Residuals of the models by temperature zone", "3.B"),
+    ("A.12", "Chosen networks: fit error and training without the square root of the freezing index", "3.C"),
 ]
 
 # Characters that are not plain ASCII and how LaTeX writes them inside the code listings (code-only version)
@@ -44,6 +46,7 @@ LISTING_CHARACTERS = {
     "°": r"{\textdegree}", "λ": r"{$\lambda$}", "α": r"{$\alpha$}", "β": r"{$\beta$}", "θ": r"{$\theta$}",
     "μ": r"{$\mu$}", "²": r"{$^2$}", "−": r"{$-$}", "–": r"{--}", "—": r"{---}", "≥": r"{$\geq$}",
     "≤": r"{$\leq$}", "×": r"{$\times$}", "·": r"{$\cdot$}", "→": r"{$\rightarrow$}",
+    "√": r"{$\surd$}",
 }
 
 # ---------------------------------------------------------------

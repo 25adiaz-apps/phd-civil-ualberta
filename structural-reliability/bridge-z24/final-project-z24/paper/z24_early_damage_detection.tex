@@ -274,12 +274,12 @@ $T$: temperatura del pavimento; $\bar{T}_w$: promedio de las últimas $w$ horas 
 
 Los modelos se probaron en orden de complejidad, de manera que cada modelo agrega algo que el anterior no puede hacer. La regresión lineal se probó con los conjuntos Bilineal, Bilineal con historia y Bilineal con historia y congelamiento de la Tabla~\ref{tab:feature-sets}, y la red neuronal, con el conjunto Historia térmica.
 
-El primer modelo fue la regresión lineal, en la que la frecuencia natural predicha es una suma ponderada de las variables de entrada:
+El primer candidato fue una regresión lineal. En ella, cada variable de entrada se multiplica por un parámetro y la frecuencia natural se obtiene sumando esos productos:
 \begin{equation}
 \hat{f} = \theta_0 + \sum_{j=1}^{p} \theta_j x_j,
 \label{eq:linear}
 \end{equation}
-donde $x_j$ son las $p$ variables del conjunto y $\theta_j$ son los parámetros, que se ajustan por mínimos cuadrados. Por ejemplo, con el conjunto Bilineal, el parámetro de $\min(T,0)$ es el cambio de pendiente bajo $0\,^\circ$C.
+donde $x_j$ son las $p$ variables del conjunto y $\theta_j$ sus parámetros, ajustados por mínimos cuadrados. En el conjunto Bilineal, el parámetro $\theta$ de la variable $\min(T,0)$ indica cuánto cambia la pendiente bajo $0\,^\circ$C.
 
 Sin embargo, la regresión lineal solo puede representar la forma que ya tienen sus variables de entrada: el quiebre en $0\,^\circ$C de cada término se tiene que dar a mano y hay que elegir qué promedios usar. Por ello, el segundo modelo fue una red neuronal (perceptrón multicapa), que aprende la forma de la relación a partir de los datos. Cada neurona de la red calcula
 \begin{equation}
@@ -293,19 +293,21 @@ Los hiperparámetros de la red neuronal se ajustaron con la validación cruzada 
 \subsubsection{Criterio de selección}
 \label{sec:selection-criterion}
 
-Para comparar los modelos se utilizó la raíz del error cuadrático medio (RMSE, \emph{Root Mean Square Error}) de la validación cruzada:
+Los modelos se compararon con la raíz del error cuadrático medio (RMSE, \emph{Root Mean Square Error}) de la validación cruzada:
 \begin{equation}
 \text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} r_i^2},
 \label{eq:rmse}
 \end{equation}
-donde $r_i$ es el residuo (\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold de esa medición, y $n$ es el número de mediciones. De esta manera, cada medición se evalúa con un modelo que no vio su semana. El RMSE se calculó por separado para cada frecuencia natural, por lo que se eligió un modelo para cada una. Además, el RMSE se calculó por separado para las mediciones bajo y sobre $0\,^\circ$C, ya que las mediciones bajo $0\,^\circ$C son solo el 16\% del entrenamiento y el RMSE total podría esconder los errores de invierno. Sin embargo, para elegir el modelo se usó el RMSE total; los RMSE bajo y sobre $0\,^\circ$C solo se usaron para analizar dónde se equivocaba cada modelo.
+donde $n$ es el número de mediciones y $r_i$ es el residuo (\eqref{eq:residual}) de la medición $i$, calculado con el modelo entrenado sin el fold al que pertenece esa medición. Como se eligió un modelo para cada frecuencia natural, el RMSE se calculó por separado para cada una. También se separó el RMSE de las mediciones bajo y sobre $0\,^\circ$C. Esta separación solo fue utilizada para ver que tan preciso es el modelo en condiciones de temperatura bajo y sobre $0\,^\circ$C; la selección se hizo con el RMSE total.
 
-Como el RMSE cambia de un fold a otro, un modelo con un RMSE un poco menor no es necesariamente mejor; además, al comparar muchos candidatos, el menor RMSE tiende a ser optimista. Por ello, se aplicó la regla de un error estándar \cite{Breiman1984, Hastie2009}: entre los modelos cuyo RMSE no supera al menor RMSE por más de un error estándar, se eligió el más simple. Es decir, se eligió el modelo más simple que cumple
+Debido a que el RMSE cambia de un fold a otro, una diferencia pequeña entre dos modelos puede deberse solo a cómo se dividieron los datos. Además, cuando se comparan muchos candidatos, el menor RMSE podría ser muy optimista. Por lo tanto, se utilizó la regla de un error estándar \cite{Breiman1984, Hastie2009} para elegir el modelo más simple cuyo RMSE quedara bajo el umbral
 \begin{equation}
 \text{RMSE}_j \le \text{RMSE}_{\min} + \frac{s_{\min}}{\sqrt{k}},
 \label{eq:one-se}
 \end{equation}
-donde $\text{RMSE}_j$ es el RMSE total del modelo $j$, $\text{RMSE}_{\min}$ es el menor RMSE de todos los modelos, $s_{\min}$ es la desviación estándar de los RMSE de ese modelo calculados por separado en cada fold y $k = 5$ es el número de folds. El término $s_{\min}/\sqrt{k}$ es el error estándar del RMSE del mejor modelo, por lo que los candidatos bajo el umbral no se pueden distinguir del mejor con los datos disponibles. Entre ellos se prefirió el más simple, porque tiene menos parámetros que se ajusten al ruido y su error con datos nuevos es más predecible. Los candidatos de cada frecuencia natural fueron las 8 regresiones lineales con los conjuntos Bilineal y Bilineal con historia (con cada ventana o con las seis), ya que el conjunto con congelamiento no mejoró la regresión lineal (Sección~\ref{sec:results-models}), y las 28 combinaciones de hiperparámetros de la red neuronal, es decir, 36 candidatos.
+donde $\text{RMSE}_j$ es el RMSE total del modelo $j$, $\text{RMSE}_{\min}$ es el menor RMSE entre todos los candidatos, $s_{\min}$ es la desviación estándar de los RMSE de ese mejor modelo en cada fold y $k = 5$ es el número de folds. El cociente $s_{\min}/\sqrt{k}$ es el error estándar del RMSE del mejor modelo. Se prefirió el modelo más simple porque tiene menos parámetros que puedan ajustarse al ruido.
+
+Para cada frecuencia natural hubo 36 candidatos: las 28 combinaciones de hiperparámetros de la red neuronal y 8 regresiones lineales, con el conjunto Bilineal y con el Bilineal con historia (con cada ventana o con las seis). El conjunto con congelamiento no fue considerado en esta comparación porque no mejoró la regresión lineal (Sección~\ref{sec:results-models}).
 
 \subsection{Sistema de detección}
 \label{sec:detection-system}
@@ -330,7 +332,7 @@ donde $Z_i$ es el índice suavizado en la medición $i$ y $\lambda$, entre 0 y 1
 
 Finalmente, se activa una alarma de daño cuando $Z_i$ supera un límite, $Z_\text{lím}$, que se definió como el percentil $p$ de los valores de $Z$ del entrenamiento. Así, en el entrenamiento, $Z$ supera el límite en el $(100-p)\%$ de las mediciones. No se usó un límite teórico, como el de la distribución chi-cuadrado, porque supone que los residuos son normales, y los residuos del entrenamiento tienen colas más pesadas que las de una distribución normal.
 
-Los valores de $\lambda$ y de $p$ se eligieron solo con el entrenamiento. Para cada combinación de $\lambda$ (1, 0.3, 0.1 y 0.05) y de $p$ (90, 95, 97.5 y 99) se contaron los episodios de falsa alarma del entrenamiento, donde las alarmas separadas por menos de 24 h cuentan como un solo episodio, porque cada episodio implicaría una inspección. Además, se calcularon las horas necesarias para detectar un cambio sostenido de referencia, en el que $D^2$ pasa de su mediana en el entrenamiento a su percentil 99 y se mantiene ahí. Entre las combinaciones con alrededor de un episodio de falsa alarma al mes, se eligió la que detecta más rápido el cambio de referencia.
+Se probaron cuatro valores de $\lambda$ (1, 0.3, 0.1 y 0.05) y cuatro percentiles $p$ (90, 95, 97.5 y 99). Con cada combinación se contaron los episodios de falsa alarma en el entrenamiento. Las alarmas separadas por menos de 24~h se agruparon en un solo episodio, ya que en la práctica cada episodio llevaría a una inspección del puente. También se calculó cuántas horas tardaría cada combinación en detectar un cambio sostenido de referencia, en el que $D^2$ sube de su mediana del entrenamiento a su percentil 99 y se queda en ese valor. Se eligió la combinación que detectaba más rápido ese cambio entre las que daban alrededor de un episodio de falsa alarma al mes.
 
 El sistema se evaluó una sola vez con los conjuntos de prueba (Tabla~\ref{tab:data-split}), a través del número de mediciones y de episodios de falsa alarma con el puente sano, del tiempo entre el inicio del daño (primer descenso de la pila, el 11.08.1998 a las 13:15) y la primera alarma, y de la curva ROC (\emph{Receiver Operating Characteristic}). La curva ROC muestra, para cada límite posible, la fracción de mediciones con daño en alarma frente a la fracción de mediciones sanas de prueba en alarma. El área bajo esta curva (AUC, \emph{Area Under the Curve}) es la probabilidad de que una medición con daño tenga un índice mayor que una medición sana:
 \begin{equation}
@@ -348,6 +350,13 @@ Finalmente, para cuantificar el aporte de la red neuronal a la detección, el mi
 \label{sec:results-initial}
 
 La Tabla~\ref{tab:two-slope-rmse} muestra el RMSE de la validación cruzada del modelo con dos pendientes. Con la temperatura del pavimento, el RMSE bajo $0\,^\circ$C fue entre 2 y 3 veces el RMSE sobre $0\,^\circ$C en las tres frecuencias naturales. Con la temperatura de la losa superior, el RMSE fue apenas menor (entre 0.001 y 0.004~Hz).
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/residuals_two_slope}
+\caption{Residuos de la validación cruzada del modelo con dos pendientes frente a la temperatura del pavimento, con el residuo medio de cada intervalo de $1\,^\circ$C (línea continua): (a) $f_1$, (b) $f_2$ y (c) $f_3$. La línea discontinua marca $0\,^\circ$C.}
+\label{fig:residuals-two-slope}
+\end{figure*}
 
 \begin{table}[!htb]
 \centering
@@ -399,19 +408,7 @@ $f_3$ & 10.184 & $-0.0100$ & $-0.2255$ \\
 $\theta_1$ y $\theta_2$: parámetros de $T$ y de $\min(T,0)$ en la \eqref{eq:linear}.
 \end{table}
 
-La Fig.~\ref{fig:residuals-two-slope} muestra los residuos del modelo con dos pendientes frente a la temperatura del pavimento. Aunque el modelo sigue el quiebre en $0\,^\circ$C, los residuos no se reparten al azar alrededor de 0, sino que muestran tres patrones. Primero, entre $-2$ y $3\,^\circ$C quedaron residuos positivos grandes, de hasta 0.26~Hz en $f_1$, 0.59~Hz en $f_2$ y 0.52~Hz en $f_3$. Es decir, con una misma temperatura cercana a $0\,^\circ$C, el puente estuvo unas veces mucho más rígido que otras. Segundo, bajo $-3\,^\circ$C los residuos fueron negativos (en promedio $-0.12$~Hz en $f_1$ y $-0.26$~Hz en $f_3$), ya que la recta sigue subiendo con el frío, pero las frecuencias medidas dejan de aumentar. Tercero, en $f_1$ y $f_3$ los residuos aumentaron con temperaturas sobre $25\,^\circ$C, lo que indica que la relación también se curva en ese extremo. Estos patrones indican que el modelo no considera todas las variables que influyen en las frecuencias naturales del puente.
-
-\begin{figure*}[ht]
-\centering
-\includegraphics[width=\textwidth]{figures/residuals_two_slope}
-\caption{Residuos de la validación cruzada del modelo con dos pendientes frente a la temperatura del pavimento, con el residuo medio de cada intervalo de $1\,^\circ$C (línea continua): (a) $f_1$, (b) $f_2$ y (c) $f_3$. La línea discontinua marca $0\,^\circ$C.}
-\label{fig:residuals-two-slope}
-\end{figure*}
-
-\subsection{Comparación de variables y modelos}
-\label{sec:results-models}
-
-La Fig.~\ref{fig:linear-history-rmse} muestra el RMSE de la regresión lineal al agregar al modelo con dos pendientes el promedio de cada ventana y su parte bajo cero (conjunto Bilineal con historia). La historia de la temperatura mejoró a la regresión lineal en los tres modos, pero cada modo necesitó una ventana distinta. La mayor mejora fue en $f_2$, donde el RMSE pasó de 0.0856 a 0.0628~Hz con la ventana de una semana y a 0.0622~Hz con las seis ventanas juntas ($-27\%$). En $f_1$ y $f_3$ la mejora fue menor y la mejor ventana fue la de 72 horas: el RMSE pasó de 0.0406 a 0.0367~Hz ($-10\%$) y de 0.1213 a 0.1142~Hz ($-6\%$), respectivamente.
+La Fig.~\ref{fig:residuals-two-slope} muestra los residuos del modelo con dos pendientes frente a la temperatura del pavimento. El modelo sigue el quiebre en $0\,^\circ$C, pero sus residuos no se reparten al azar alrededor de 0. Entre $-2$ y $3\,^\circ$C quedaron residuos positivos grandes, de hasta 0.26~Hz en $f_1$, 0.59~Hz en $f_2$ y 0.52~Hz en $f_3$; lo cual suguiere que con casi la misma temperatura, el puente estuvo unas veces mucho más rígido que otras. Con más frío, bajo $-3\,^\circ$C, los residuos fueron negativos (en promedio $-0.12$~Hz en $f_1$ y $-0.26$~Hz en $f_3$), porque la recta del modelo sigue subiendo mientras las frecuencias medidas dejan de aumentar. En el otro extremo, sobre $25\,^\circ$C, los residuos de $f_1$ y $f_3$ aumentaron, señal de que la relación también se curva con el calor. Estos patrones muestran que al modelo le faltan variables que influyen en las frecuencias naturales del puente.
 
 \begin{figure}[!htb]
 \centering
@@ -420,52 +417,70 @@ La Fig.~\ref{fig:linear-history-rmse} muestra el RMSE de la regresión lineal al
 \label{fig:linear-history-rmse}
 \end{figure}
 
-Con la historia de la temperatura, la ventaja de la losa superior desapareció: la mejor regresión con la temperatura del pavimento fue igual o mejor que la mejor con la temperatura de la losa en los tres modos (0.0367 frente a 0.0369~Hz en $f_1$, 0.0622 frente a 0.0634~Hz en $f_2$ y 0.1142 frente a 0.1172~Hz en $f_3$). Además, la correlación entre las dos temperaturas fue de 0.982. Por ello, a partir de aquí solo se utilizó la temperatura del pavimento.
-
-Al agregar $\sqrt{I}$ a la mejor regresión de cada modo (conjunto Bilineal con historia y congelamiento), el RMSE aumentó en $f_1$ (de 0.0367 a 0.0388~Hz) y en $f_3$ (de 0.1142 a 0.1166~Hz), y casi no cambió en $f_2$ (de 0.0622 a 0.0619~Hz). Además, los residuos bajo $-3\,^\circ$C siguieron siendo negativos en $f_1$ y $f_3$ ($-0.105$ y $-0.219$~Hz en promedio). Es decir, con la forma lineal que se le dio, el índice de congelamiento no mejoró la predicción; por ello, no se incluyó entre los candidatos lineales de la Sección~\ref{sec:selection-criterion}. Los residuos de la regresión lineal mostraron que el modelo necesitaba aplanarse con el frío intenso y curvarse con el calor, por lo que se probó la red neuronal, que puede aprender esa forma por sí sola.
-
-La Tabla~\ref{tab:model-types} compara la mejor opción de cada tipo de modelo. La red neuronal, con el conjunto Historia térmica, mejoró a la mejor regresión lineal en los tres modos, sobre todo bajo $0\,^\circ$C. El RMSE se redujo de 0.0367 a 0.0298~Hz en $f_1$ ($-19\%$), de 0.0622 a 0.0595~Hz en $f_2$ ($-4\%$) y de 0.1142 a 0.1036~Hz en $f_3$ ($-9\%$), y bajo $0\,^\circ$C, de 0.0740 a 0.0573~Hz, de 0.0827 a 0.0745~Hz y de 0.1794 a 0.1529~Hz, respectivamente.
-
-\begin{table}[!htb]
+\begin{figure*}[!t]
 \centering
-\caption{\bf Mejor opción de cada tipo de modelo: RMSE de la validación cruzada y residuo medio de las mediciones bajo $-3\,^\circ$C}
+\includegraphics[width=\textwidth]{figures/binned_residuals_models}
+\caption{Residuos de la validación cruzada por intervalo de $1\,^\circ$C de la temperatura del pavimento, para los modelos de la Tabla~\ref{tab:model-types} en el orden en que se probaron: residuo medio de (a) $f_1$, (b) $f_2$ y (c) $f_3$, y RMSE de (d) $f_1$, (e) $f_2$ y (f) $f_3$. Las líneas verticales marcan $-3$, $0$ y $25\,^\circ$C.}
+\label{fig:binned-residuals}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{\bf Residuos de la validación cruzada de cada modelo, en el orden en que se probaron}
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llccc}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
 \hline
- & & \multicolumn{2}{c}{RMSE (Hz)} & Residuo medio \\
-Modo & Modelo & Total & $<0\,^\circ$C & $<-3\,^\circ$C (Hz) \\
+ & & \multicolumn{3}{c}{RMSE (Hz)} & Mediciones con residuo & \multicolumn{2}{c}{Residuo medio (Hz)} \\
+Modo & Modelo & Total & $<0\,^\circ$C & De $-2$ a $3\,^\circ$C & $>0.2$~Hz de $-2$ a $3\,^\circ$C & $<-3\,^\circ$C & $>25\,^\circ$C \\
 \hline
-$f_1$ & Dos pendientes & 0.0406 & 0.0811 & $-0.123$ \\
- & Lineal, $\bar{T}_{72}$ & 0.0367 & 0.0740 & $-0.102$ \\
- & Red neuronal$^\textit{a}$ & 0.0298 & 0.0573 & $-0.019$ \\
+$f_1$ & Dos pendientes & 0.0406 & 0.0811 & 0.0511 & 1 & $-0.123$ & 0.019 \\
+ & Lineal con historia, $\bar{T}_{72}$ & 0.0367 & 0.0740 & 0.0486 & 1 & $-0.102$ & 0.017 \\
+ & Lineal con historia y $\sqrt{I}$ & 0.0388 & 0.0731 & 0.0486 & 1 & $-0.105$ & 0.016 \\
+ & Mejor red neuronal$^\textit{a}$ & 0.0298 & 0.0573 & 0.0476 & 0 & $-0.019$ & $-0.001$ \\
+ & Red neuronal elegida & 0.0328 & 0.0637 & 0.0500 & 0 & $-0.061$ & $-0.001$ \\
 \hline
-$f_2$ & Dos pendientes & 0.0856 & 0.1443 & $-0.003$ \\
- & Lineal, seis ventanas & 0.0622 & 0.0827 & $-0.034$ \\
- & Red neuronal$^\textit{b}$ & 0.0595 & 0.0745 & $-0.020$ \\
+$f_2$ & Dos pendientes & 0.0856 & 0.1443 & 0.1177 & 110 & $-0.003$ & 0.017 \\
+ & Lineal con historia, seis ventanas & 0.0622 & 0.0827 & 0.0761 & 7 & $-0.034$ & 0.012 \\
+ & Lineal con historia y $\sqrt{I}$ & 0.0619 & 0.0842 & 0.0771 & 7 & $-0.016$ & 0.011 \\
+ & Mejor red neuronal$^\textit{b}$ & 0.0595 & 0.0745 & 0.0724 & 2 & $-0.020$ & $-0.005$ \\
+ & Red neuronal elegida & 0.0609 & 0.0762 & 0.0769 & 2 & $-0.005$ & $-0.003$ \\
 \hline
-$f_3$ & Dos pendientes & 0.1213 & 0.1981 & $-0.262$ \\
- & Lineal, $\bar{T}_{72}$ & 0.1142 & 0.1794 & $-0.212$ \\
- & Red neuronal$^\textit{c}$ & 0.1036 & 0.1529 & $-0.101$ \\
+$f_3$ & Dos pendientes & 0.1213 & 0.1981 & 0.1431 & 134 & $-0.262$ & 0.045 \\
+ & Lineal con historia, $\bar{T}_{72}$ & 0.1142 & 0.1794 & 0.1351 & 84 & $-0.212$ & 0.041 \\
+ & Lineal con historia y $\sqrt{I}$ & 0.1166 & 0.1770 & 0.1336 & 75 & $-0.219$ & 0.039 \\
+ & Mejor red neuronal$^\textit{c}$ & 0.1036 & 0.1529 & 0.1274 & 41 & $-0.101$ & $-0.004$ \\
+ & Red neuronal elegida & 0.1046 & 0.1531 & 0.1278 & 44 & $-0.115$ & 0.006 \\
 \hline
 \end{tabular}
   \label{tab:model-types}
 
 \smallskip
 \footnotesize
-Lineal: conjunto Bilineal con historia con la ventana indicada. Red neuronal: conjunto Historia térmica. $^\textit{a}$Tres capas de 50 neuronas, $\alpha = 0.0001$. $^\textit{b}$Dos capas de 100 neuronas, $\alpha = 0.0001$. $^\textit{c}$Tres capas de 50 neuronas, $\alpha = 0.01$. Hay 74 mediciones bajo $-3\,^\circ$C en el entrenamiento.
-\end{table}
+Lineal: conjunto Bilineal con historia con la ventana indicada. Red neuronal: conjunto Historia térmica. $^\textit{a}$Tres capas de 50 neuronas, $\alpha = 0.0001$. $^\textit{b}$Dos capas de 100 neuronas, $\alpha = 0.0001$. $^\textit{c}$Tres capas de 50 neuronas, $\alpha = 0.01$. Red neuronal elegida: Tabla~\ref{tab:chosen-models}. Hay 74 mediciones bajo $-3\,^\circ$C, 1091 de $-2$ a $3\,^\circ$C y 396 sobre $25\,^\circ$C en el entrenamiento.
+\end{table*}
 
-La Fig.~\ref{fig:binned-residuals} muestra dónde está la diferencia entre los modelos. La regresión lineal se quedó corta con el frío más intenso, con residuos medios negativos bajo $-3\,^\circ$C, y en $f_1$ y $f_3$ sus residuos aumentaron con el calor. La red neuronal redujo ambos sesgos: bajo $-3\,^\circ$C, el residuo medio pasó de $-0.102$ a $-0.019$~Hz en $f_1$, de $-0.034$ a $-0.020$~Hz en $f_2$ y de $-0.212$ a $-0.101$~Hz en $f_3$, y la curvatura con el calor desapareció. Cerca de $0\,^\circ$C, en cambio, los tres modelos tuvieron residuos medios ligeramente positivos.
+\subsection{Comparación de variables y modelos}
+\label{sec:results-models}
+
+La Fig.~\ref{fig:linear-history-rmse} muestra el RMSE de la regresión lineal al agregar al modelo con dos pendientes el promedio de cada ventana y su parte bajo cero (conjunto Bilineal con historia). La historia de la temperatura mejoró a la regresión lineal en los tres modos, pero cada modo necesitó una ventana distinta. La mayor mejora fue en $f_2$, donde el RMSE pasó de 0.0856 a 0.0628~Hz con la ventana de una semana y a 0.0622~Hz con las seis ventanas juntas ($-27\%$). En $f_1$ y $f_3$ la mejora fue menor y la mejor ventana fue la de 72 horas: el RMSE pasó de 0.0406 a 0.0367~Hz ($-10\%$) y de 0.1213 a 0.1142~Hz ($-6\%$), respectivamente.
+
+Con la historia de la temperatura, la ventaja de la losa superior desapareció: la mejor regresión con la temperatura del pavimento fue igual o mejor que la mejor con la temperatura de la losa en los tres modos (0.0367 frente a 0.0369~Hz en $f_1$, 0.0622 frente a 0.0634~Hz en $f_2$ y 0.1142 frente a 0.1172~Hz en $f_3$). Además, la correlación entre las dos temperaturas fue de 0.982. Por ello, a partir de aquí solo se utilizó la temperatura del pavimento.
+
+La Fig.~\ref{fig:binned-residuals} muestra cómo cambiaron los residuos con cada modelo, en el orden en que se probaron, y la Tabla~\ref{tab:model-types} resume sus valores. Con la historia de la temperatura, la regresión lineal corrigió sobre todo la dispersión cerca de $0\,^\circ$C en $f_2$: entre $-2$ y $3\,^\circ$C, su RMSE bajó de 0.118 a 0.076~Hz y las mediciones con residuos mayores que 0.2~Hz pasaron de 110 a 7. En $f_3$ esa dispersión se redujo menos, de 134 a 84 mediciones sobre 0.2~Hz, y en $f_1$ casi no cambió. Los otros dos patrones se mantuvieron: bajo $-3\,^\circ$C, el residuo medio de $f_1$ y $f_3$ siguió siendo negativo ($-0.102$ y $-0.212$~Hz), y sobre $25\,^\circ$C siguió siendo positivo (0.017 y 0.041~Hz).
+
+Agregar $\sqrt{I}$ a la mejor regresión de cada modo tampoco resolvió el frío intenso. El residuo medio bajo $-3\,^\circ$C quedó prácticamente igual en $f_1$ y $f_3$ ($-0.105$ y $-0.219$~Hz), y el RMSE total aumentó en esos dos modos, de 0.0367 a 0.0388~Hz y de 0.1142 a 0.1166~Hz. Solo en $f_2$ bajó un poco, de 0.0622 a 0.0619~Hz. Como con la forma lineal que se le dio el índice no mejoró la predicción, no se incluyó entre los candidatos lineales. Lo que pedían los residuos era una relación que se aplanara con el frío intenso y se curvara con el calor, una forma difícil de construir a mano con unas pocas variables, así que el siguiente paso fue la red neuronal.
+
+La red neuronal con el conjunto Historia térmica fue la que más cambió los residuos. Bajo $-3\,^\circ$C, el residuo medio de la mejor red de cada modo quedó en $-0.019$~Hz en $f_1$, $-0.020$~Hz en $f_2$ y $-0.101$~Hz en $f_3$, y sobre $25\,^\circ$C quedó prácticamente en cero en los tres modos. Cerca de $0\,^\circ$C, las mediciones de $f_3$ con residuos mayores que 0.2~Hz bajaron de 84 a 41, pero en $f_1$ el RMSE de esa zona apenas cambió: 0.051~Hz con el modelo inicial y 0.048~Hz con la red. Frente a la mejor regresión lineal, el RMSE total bajó un 19\% en $f_1$, un 4\% en $f_2$ y un 9\% en $f_3$.
+
+La Fig.~\ref{fig:mlp-grid} muestra el RMSE de las 28 combinaciones de hiperparámetros. Lo que más influyó fue la profundidad de la red. Las redes de una sola capa oculta quedaron al nivel de la mejor regresión lineal o por encima de ella, con RMSE de 0.0350 a 0.0368~Hz en $f_1$, de 0.0671 a 0.0699~Hz en $f_2$ y de 0.1138 a 0.1214~Hz en $f_3$. Con dos o tres capas, el RMSE bajó en los tres modos, y entre esas redes el RMSE promedio de cada arquitectura varió menos de 0.002~Hz en $f_1$ y $f_2$ y menos de 0.003~Hz en $f_3$. La penalización influyó menos, salvo $\alpha = 1$, que dio en promedio el mayor RMSE en los tres modos.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\linewidth]{figures/binned_residuals_models}
-\caption{Residuo medio de la validación cruzada por intervalo de temperatura del pavimento, para la mejor opción de cada tipo de modelo (Tabla~\ref{tab:model-types}): (a) $f_1$, (b) $f_2$ y (c) $f_3$. Cada marcador se ubica en la temperatura media del intervalo. La línea discontinua vertical marca $0\,^\circ$C y la punteada, $-3\,^\circ$C.}
-\label{fig:binned-residuals}
+\includegraphics[width=\linewidth]{figures/mlp_grid_rmse}
+\caption{RMSE de la validación cruzada de las 28 combinaciones de hiperparámetros de la red neuronal (conjunto Historia térmica), por arquitectura y penalización $\alpha$: (a) $f_1$, (b) $f_2$ y (c) $f_3$. La línea discontinua marca la mejor regresión lineal de cada modo (Tabla~\ref{tab:model-types}).}
+\label{fig:mlp-grid}
 \end{figure}
-
-En cuanto a los hiperparámetros, $\alpha = 1$ dio en promedio el mayor RMSE en los tres modos y las redes de una sola capa oculta fueron las peores. Entre las redes de dos y tres capas, el RMSE promedio varió menos de 0.002~Hz en $f_1$ y $f_2$ y menos de 0.003~Hz en $f_3$.
 
 \subsection{Selección del modelo}
 \label{sec:results-selection}
@@ -485,15 +500,15 @@ En los tres modos, la mejor regresión lineal quedó sobre el umbral, por lo que
 \centering
 \caption{\bf Regla de un error estándar y modelo elegido para cada frecuencia natural}
 \small
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccll}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccllc}
 \hline
- & $\text{RMSE}_{\min}$ & $s_{\min}$ & Umbral & & RMSE \\
-Modo & (Hz) & (Hz) & (Hz) & Modelo elegido & (Hz) \\
+ & $\text{RMSE}_{\min}$ & $s_{\min}$ & Umbral & & RMSE & RMSE de \\
+Modo & (Hz) & (Hz) & (Hz) & Modelo elegido & (Hz) & ajuste (Hz) \\
 \hline
-$f_1$ & 0.0298 & 0.0078 & 0.0333 & Red neuronal$^\textit{a}$ & 0.0328 \\
-$f_2$ & 0.0595 & 0.0035 & 0.0611 & Red neuronal$^\textit{b}$ & 0.0609 \\
-$f_3$ & 0.1036 & 0.0065 & 0.1064 & Red neuronal$^\textit{c}$ & 0.1046 \\
+$f_1$ & 0.0298 & 0.0078 & 0.0333 & Red neuronal$^\textit{a}$ & 0.0328 & 0.0217 \\
+$f_2$ & 0.0595 & 0.0035 & 0.0611 & Red neuronal$^\textit{b}$ & 0.0609 & 0.0534 \\
+$f_3$ & 0.1036 & 0.0065 & 0.1064 & Red neuronal$^\textit{c}$ & 0.1046 & 0.0945 \\
 \hline
 \end{tabular}
   \label{tab:chosen-models}
@@ -502,6 +517,14 @@ $f_3$ & 0.1036 & 0.0065 & 0.1064 & Red neuronal$^\textit{c}$ & 0.1046 \\
 \footnotesize
 Conjunto Historia térmica. $^\textit{a}$Dos capas de 30 neuronas, $\alpha = 0.01$ (1231 parámetros). $^\textit{b}$Dos capas de 50 neuronas, $\alpha = 0.0001$ (3051 parámetros). $^\textit{c}$Tres capas de 30 neuronas, $\alpha = 0.01$ (2161 parámetros).
 \end{table}
+
+Las redes elegidas conservaron casi todo lo que había corregido la mejor red (Fig.~\ref{fig:binned-residuals}). Sobre $25\,^\circ$C, su residuo medio quedó prácticamente en cero y, cerca de $0\,^\circ$C, la dispersión fue parecida. La diferencia más clara estuvo bajo $-3\,^\circ$C: en $f_1$, el residuo medio fue de $-0.061$~Hz, frente a $-0.019$~Hz con la mejor red, y en $f_3$ pasó de $-0.101$ a $-0.115$~Hz. Esa es la precisión que se cedió en el frío intenso al elegir un modelo más simple.
+
+Para revisar si las redes elegidas se sobreajustaron, se comparó su RMSE en los folds de ajuste con el de la validación cruzada (Tabla~\ref{tab:chosen-models}). El RMSE de ajuste fue de 0.0217, 0.0534 y 0.0945~Hz, frente a 0.0328, 0.0609 y 0.1046~Hz en la validación. % PENDIENTE (usuario): interpretar la diferencia.
+
+También se entrenaron las tres redes elegidas sin $\sqrt{I}$. Sin esa variable, el RMSE fue de 0.0291, 0.0712 y 0.1029~Hz, y el residuo medio bajo $-3\,^\circ$C, de $-0.039$, 0.053 y $-0.074$~Hz. % PENDIENTE (usuario): interpretar si \sqrt{I} ayuda a la red.
+
+En total, desde el modelo con dos pendientes hasta la red elegida, el RMSE de la validación cruzada bajó un 19\% en $f_1$ (de 0.0406 a 0.0328~Hz), un 29\% en $f_2$ (de 0.0856 a 0.0609~Hz) y un 14\% en $f_3$ (de 0.1213 a 0.1046~Hz). Bajo $0\,^\circ$C la mejora fue mayor: un 21\%, un 47\% y un 23\%, respectivamente. Aun así, el invierno sigue siendo la parte más difícil. En $f_1$, el RMSE de la red elegida entre $-2$ y $3\,^\circ$C (0.050~Hz) es casi el triple que entre 3 y $25\,^\circ$C (0.018~Hz), y en $f_3$ la zona con más error sigue siendo la de bajo $-3\,^\circ$C.
 
 \subsection{Índice de daño y límite de alarma}
 \label{sec:results-index}

@@ -45,6 +45,8 @@ training = pd.read_csv(os.path.join(RESULTS_FOLDER, "training_measurements.csv")
 residuals_all = pd.read_csv(os.path.join(RESULTS_FOLDER, "all_blocks_detection.csv"), parse_dates=["start"])
 linear_table = pd.read_csv(os.path.join(RESULTS_FOLDER, "linear_history_rmse.csv"))
 binned = pd.read_csv(os.path.join(RESULTS_FOLDER, "binned_residuals.csv"))
+binned_models = pd.read_csv(os.path.join(RESULTS_FOLDER, "binned_residuals_models.csv"))
+mlp_grid = pd.read_csv(os.path.join(RESULTS_FOLDER, "mlp_grid_rmse.csv"))
 candidates = pd.read_csv(os.path.join(RESULTS_FOLDER, "one_se_candidates.csv"))
 trade_off = pd.read_csv(os.path.join(RESULTS_FOLDER, "smoothing_limit_trade_off.csv"))
 roc = pd.read_csv(os.path.join(RESULTS_FOLDER, "roc_curves.csv"))
@@ -107,28 +109,82 @@ fig.savefig(os.path.join(FIGURES_FOLDER, "linear_history_rmse.pdf"))
 plt.close(fig)
 
 # ---------------------------------------------------------------
-# 4. Figure: mean residual in each temperature bin, best model of each type
+# 4. Figure: mean residual and RMSE in each 1 °C bin, for every model in the order they were tried
 # ---------------------------------------------------------------
-MODEL_STYLES = [("pavement_2s", "Two slopes", ":", "^", "tab:gray"),
-                ("linear_history", "Linear regression with history", "-", "o", "tab:blue"),
-                ("mlp", "Neural network", "--", "s", "tab:orange")]
-fig, axes = plt.subplots(3, 1, figsize=(COLUMN_WIDTH, 4.3), sharex=True)
+# (name of the model in the notebook, label, color, marker)
+MODEL_STYLES = [("Dos pendientes", "Two slopes", "tab:gray", "^"),
+                ("Lineal con historia", "Linear with history", "tab:blue", "o"),
+                ("Lineal con historia y √I", r"Linear with history and $\sqrt{I}$", "tab:green", "D"),
+                ("Mejor red neuronal", "Best neural network", "tab:orange", "s"),
+                ("Red neuronal elegida", "Chosen neural network", "tab:red", "v")]
+fig, axes = plt.subplots(2, 3, figsize=(PAGE_WIDTH, 3.8), sharex=True)
 for i in range(3):
     mode = MODES[i]
+    for name, label, color, marker in MODEL_STYLES:
+        rows = binned_models[(binned_models["Modelo"] == name) & (binned_models["Modo"] == mode)]
+        # Each bin is drawn at its center; the notebook left out the bins with fewer than 10 measurements
+        centers = (rows["Desde (°C)"] + rows["Hasta (°C)"]) / 2
+        axes[0, i].plot(centers, rows["Residuo medio (Hz)"], "-", marker=marker, markersize=2.2, linewidth=0.7,
+                        color=color, label=label)
+        axes[1, i].plot(centers, rows["RMSE (Hz)"], "-", marker=marker, markersize=2.2, linewidth=0.7,
+                        color=color, label=label)
+    for row in range(2):
+        ax = axes[row, i]
+        ax.axvline(0, color="black", linestyle="--", linewidth=0.6)
+        ax.axvline(-3, color="black", linestyle=":", linewidth=0.8)
+        ax.axvline(25, color="black", linestyle="-.", linewidth=0.6)
+        ax.grid(alpha=0.3)
+    axes[0, i].axhline(0, color="0.3", linewidth=0.6)
+    axes[0, i].set_ylabel(f"Mean residual of $f_{mode}$ (Hz)")
+    axes[1, i].set_ylabel(f"RMSE of $f_{mode}$ (Hz)")
+    axes[1, i].set_xlabel("Pavement temperature, $T$ (°C)")
+    axes[0, i].set_title(PANEL_LABELS[i], loc="left")
+    axes[1, i].set_title(PANEL_LABELS[i + 3], loc="left")
+handles, legend_labels = axes[0, 0].get_legend_handles_labels()
+fig.legend(handles, legend_labels, fontsize=6, ncol=5, loc="upper center", frameon=False)
+fig.align_ylabels(axes[:, 0])
+fig.tight_layout(pad=0.3)
+fig.subplots_adjust(top=0.9, left=0.08)
+fig.savefig(os.path.join(FIGURES_FOLDER, "binned_residuals_models.pdf"))
+plt.close(fig)
+
+# ---------------------------------------------------------------
+# 4b. Figure: validation RMSE of the network grid by architecture and alpha, with the best linear regression
+# ---------------------------------------------------------------
+# Architectures from the simplest to the most complex (name in the notebook, label on the axis)
+ARCHITECTURES = [("10", "10"), ("30", "30"), ("30 y 30", "30-30"), ("50 y 50", "50-50"), ("100 y 100", "100-100"),
+                 ("30, 30 y 30", "30-30-30"), ("50, 50 y 50", "50-50-50")]
+ALPHA_STYLES = [(0.0001, "o", "tab:blue"), (0.01, "s", "tab:orange"), (0.1, "^", "tab:green"), (1, "D", "tab:red")]
+fig, axes = plt.subplots(3, 1, figsize=(COLUMN_WIDTH, 4.6), sharex=True)
+for i in range(3):
+    mode = MODES[i]
+    column = f"RMSE f{mode} (Hz)"
     ax = axes[i]
-    for name, label, style, marker, color in MODEL_STYLES:
-        centers, means = bins_of(name + "_model_bins", mode)
-        ax.plot(centers, means, style, marker=marker, markersize=3, color=color, label=label)
-    ax.axhline(0, color="0.3", linewidth=0.6)
-    ax.axvline(0, color="gray", linestyle="--", linewidth=0.6)
-    ax.axvline(-3, color="gray", linestyle=":", linewidth=0.6)
-    ax.set_ylabel(f"Mean residual\nof $f_{mode}$ (Hz)")
+    for alpha, marker, color in ALPHA_STYLES:
+        values = []
+        for name, label in ARCHITECTURES:
+            row = mlp_grid[(mlp_grid["Neuronas por capa oculta"].astype(str) == name) & (mlp_grid["alpha"] == alpha)]
+            values.append(row[column].iloc[0])
+        ax.plot(range(len(ARCHITECTURES)), values, "-", marker=marker, markersize=3, linewidth=0.8, color=color,
+                label=rf"$\alpha$ = {alpha:g}")
+    # Best linear regression of the mode: lowest RMSE among the options with history (pavement)
+    pavement = linear_table[(linear_table["Temperatura"] == "Pavimento")
+                            & (linear_table["Variables"] != "Dos pendientes (sin historia)")]
+    ax.axhline(pavement[column].min(), color="black", linestyle="--", linewidth=0.8, label="Best linear regression")
+    ax.set_ylabel(f"RMSE of $f_{mode}$ (Hz)")
     ax.set_title(PANEL_LABELS[i], loc="left")
     ax.grid(alpha=0.3)
-axes[2].set_xlabel("Pavement temperature, $T$ (°C)")
-axes[0].legend(fontsize=6, loc="lower right")
+axes[2].set_xticks(range(len(ARCHITECTURES)))
+architecture_labels = []
+for name, label in ARCHITECTURES:
+    architecture_labels.append(label)
+axes[2].set_xticklabels(architecture_labels, rotation=30)
+axes[2].set_xlabel("Neurons per hidden layer")
+handles, legend_labels = axes[0].get_legend_handles_labels()
+fig.legend(handles, legend_labels, fontsize=6, ncol=3, loc="upper center", frameon=False)
 fig.tight_layout(pad=0.3)
-fig.savefig(os.path.join(FIGURES_FOLDER, "binned_residuals_models.pdf"))
+fig.subplots_adjust(top=0.9)
+fig.savefig(os.path.join(FIGURES_FOLDER, "mlp_grid_rmse.pdf"))
 plt.close(fig)
 
 # ---------------------------------------------------------------
