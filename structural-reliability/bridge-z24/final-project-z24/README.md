@@ -13,11 +13,14 @@ final-project-z24/
   notebook/
     z24_damage_detection.ipynb   notebook entregable: ÚNICA fuente de los resultados; solo estructura y código,
                                  las explicaciones están en el paper
+    z24_damage_detection_en.ipynb  copia en inglés del entregable (mismo código y resultados); con ella se
+                                 genera el anexo del paper
     narrative_backup.md          texto de las celdas markdown que tenía el notebook antes de simplificarlo
     paper_results.ipynb          ejecuta el entregable, agrega análisis que solo ilustran el paper (residuos
                                  por zona, error de ajuste, redes sin √I y comparación con la regresión
                                  lineal), guarda results/ y dibuja las figuras del paper
-    cache/                       validación cruzada de la red neuronal (se recalcula si falta)
+    cache/                       validación cruzada de la red neuronal (se recalcula si falta); la copia en
+                                 inglés usa mlp_cross_validation_short_en.csv (mismos números)
   results/         tablas, resultados de cada medición y key_numbers.json (los genera paper_results.ipynb)
   paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md
   appendix/        mapping.csv y, generados: notebook.pdf (el notebook exportado), appendix_code.tex (anexo del
@@ -43,9 +46,11 @@ Todos los comandos se ejecutan desde la carpeta `final-project-z24/`.
 
 1. Notebook entregable (unos 5 minutos):
    `jupyter nbconvert --to notebook --execute --inplace notebook/z24_damage_detection.ipynb`
+   y su copia en inglés, que es la que va al anexo:
+   `jupyter nbconvert --to notebook --execute --inplace notebook/z24_damage_detection_en.ipynb`
 2. Resultados y figuras del paper (vuelve a ejecutar el entregable dentro):
    `jupyter nbconvert --to notebook --execute --inplace notebook/paper_results.ipynb`
-3. Anexo: `python tools/build_appendix.py`. Exporta el notebook entregable a `appendix/notebook.pdf` con `../export_pdf.py`, usando los parámetros de ese script salvo el tamaño de página (Letter, como el paper) y un CSS que quita los espacios arriba de cada elemento. Después escribe `appendix/appendix_code.tex`, que inserta esas páginas en el paper con la etiqueta `app:An` de cada bloque.
+3. Anexo: `python tools/build_appendix.py`. Exporta la copia en inglés del notebook a `appendix/notebook.pdf` con `../export_pdf.py`, usando los parámetros de ese script salvo el tamaño de página (Letter, como el paper) y un CSS que quita los espacios arriba de cada elemento. Después escribe `appendix/appendix_code.tex`, que inserta esas páginas en el paper con la etiqueta `app:An` de cada bloque.
 4. Informe: `cd paper`, `latexmk -pdf z24_early_damage_detection.tex`, `cd ..`
 5. Verificación: `python tools/check_consistency.py` (informe en `appendix/consistency_report.md`)
 6. Entregables: `python tools/build_zip.py` y copiar `paper/z24_early_damage_detection.pdf` a `deliverables/z24_report.pdf`

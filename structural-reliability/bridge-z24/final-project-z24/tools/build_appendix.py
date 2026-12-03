@@ -1,5 +1,6 @@
-# Builds the appendix of the paper from the executed notebook notebook/z24_damage_detection.ipynb.
-# Run from the project folder, after running the notebook:  python tools/build_appendix.py
+# Builds the appendix of the paper from the executed English copy of the notebook, notebook/z24_damage_detection_en.ipynb
+# (same code and results as notebook/z24_damage_detection.ipynb, with the text, tables and figures in English).
+# Run from the project folder, after running the English notebook:  python tools/build_appendix.py
 #   1. Exports the notebook to PDF with ../export_pdf.py (the export script of bridge-z24), with the parameters
 #      written in that script: margins, fonts, hidden code of the cells tagged "hide-input"... Only the notebook,
 #      the output file and the page size (Letter, the size of the paper) are given here; the script is not changed.
@@ -16,7 +17,7 @@ import json
 import os
 import subprocess
 
-NOTEBOOK_FILE = "notebook/z24_damage_detection.ipynb"
+NOTEBOOK_FILE = "notebook/z24_damage_detection_en.ipynb"
 EXPORT_SCRIPT = "../export_pdf.py"
 NOTEBOOK_PDF = "appendix/notebook.pdf"
 NOTEBOOK_PDF_FROM_PAPER = "../appendix/notebook.pdf"      # the paper is compiled in the paper folder
@@ -167,7 +168,7 @@ for character in used_characters:
     literate = literate + f"{{{character}}}{{{LISTING_CHARACTERS[character]}}}1 "
 
 lines = []
-lines.append("% Generated automatically by tools/build_appendix.py from notebook/z24_damage_detection.ipynb.")
+lines.append("% Generated automatically by tools/build_appendix.py from notebook/z24_damage_detection_en.ipynb.")
 lines.append("% Code-only version of the appendix: to use it, \\input this file in the paper instead of appendix_code.tex.")
 lines.append(r"\lstset{language=Python, basicstyle=\ttfamily\fontsize{8}{9.5}\selectfont, numbers=left,")
 lines.append(r"  numberstyle=\tiny, numbersep=6pt, breaklines=true, breakatwhitespace=false, columns=fullflexible,")

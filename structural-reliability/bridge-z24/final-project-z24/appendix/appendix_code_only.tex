@@ -1,11 +1,11 @@
-% Generated automatically by tools/build_appendix.py from notebook/z24_damage_detection.ipynb.
+% Generated automatically by tools/build_appendix.py from notebook/z24_damage_detection_en.ipynb.
 % Code-only version of the appendix: to use it, \input this file in the paper instead of appendix_code.tex.
 \lstset{language=Python, basicstyle=\ttfamily\fontsize{8}{9.5}\selectfont, numbers=left,
   numberstyle=\tiny, numbersep=6pt, breaklines=true, breakatwhitespace=false, columns=fullflexible,
   keepspaces=true, showstringspaces=false, frame=lines, framesep=3pt, xleftmargin=12pt,
   aboveskip=6pt, belowskip=6pt, upquote=true,
   postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
-  literate={–}{{--}}1 {—}{{---}}1 {°}{{\textdegree}}1 {ñ}{{\~n}}1 {ó}{{\'o}}1 {í}{{\'i}}1 {á}{{\'a}}1 {β}{{$\beta$}}1 {−}{{$-$}}1 {λ}{{$\lambda$}}1 {²}{{$^2$}}1 }
+  literate={–}{{--}}1 {—}{{---}}1 {°}{{\textdegree}}1 {β}{{$\beta$}}1 {−}{{$-$}}1 {λ}{{$\lambda$}}1 {²}{{$^2$}}1 }
 \makeatletter
 \newcommand{\appendixblock}[2]{\subsection*{#1\quad #2}\phantomsection\def\@currentlabel{#1}}
 \makeatother
@@ -37,13 +37,13 @@ plt.rcParams["date.autoformatter.month"] = "%d-%m-%Y"
 plt.rcParams["date.autoformatter.day"] = "%d-%m-%Y"
 # Shows a table with its caption above it, and keeps it to save it in results/ (paper_results.ipynb).
 #    name: name of its file in results/, for example "table_5_paper"
-#    label: number of the table in the appendix (block A.n, then its order in the block), for example "Tabla A.5.1"
+#    label: number of the table in the appendix (block A.n, then its order in the block), for example "Table A.5.1"
 NOTEBOOK_TABLES = {}
 def show_table(table, name, label, caption, decimals=3):
     NOTEBOOK_TABLES[name] = table.copy()
     display(Markdown(f"**{label}.** {caption}"))
     display(table.style.hide(axis="index").format(precision=decimals, na_rep="—"))
-# Shows a figure with its caption below it (label: number of the figure in the appendix, for example "Figura A.1.1")
+# Shows a figure with its caption below it (label: number of the figure in the appendix, for example "Figure A.1.1")
 def show_figure(fig, label, caption):
     display(fig)
     plt.close(fig)
@@ -79,35 +79,35 @@ print(f"Slab: from {healthy['T_slab'].min():.1f} to {healthy['T_slab'].max():.1f
 # 1. Season of a date (meteorological seasons)
 def season_of(date):
     if date.month in [12, 1, 2]:
-        return "Invierno"
+        return "Winter"
     elif date.month in [3, 4, 5]:
-        return "Primavera"
+        return "Spring"
     elif date.month in [6, 7, 8]:
-        return "Verano"
+        return "Summer"
     else:
-        return "Otoño"
+        return "Autumn"
 # 2. Pavement and slab temperatures of each season and of the whole healthy period (all its measurements)
 healthy_seasons = healthy.copy()
 healthy_seasons["season"] = healthy_seasons["start"].apply(season_of)
 rows = []
-for season in ["Otoño", "Invierno", "Primavera", "Verano", "Total"]:
+for season in ["Autumn", "Winter", "Spring", "Summer", "Total"]:
     if season == "Total":
         part = healthy_seasons
     else:
         part = healthy_seasons[healthy_seasons["season"] == season]
     rows.append({
-        "Estación": season,
-        "Mediciones": len(part),
-        "T<sub>pav</sub> mín. (°C)": part["T_pav"].min(),
-        "T<sub>pav</sub> media (°C)": part["T_pav"].mean(),
-        "T<sub>pav</sub> máx. (°C)": part["T_pav"].max(),
-        "T<sub>losa</sub> mín. (°C)": part["T_slab"].min(),
-        "T<sub>losa</sub> media (°C)": part["T_slab"].mean(),
-        "T<sub>losa</sub> máx. (°C)": part["T_slab"].max(),
-        "Bajo 0 °C (%)": (part["T_pav"] < 0).sum() / part["T_pav"].notna().sum() * 100,
+        "Season": season,
+        "Measurements": len(part),
+        "T<sub>pav</sub> min. (°C)": part["T_pav"].min(),
+        "T<sub>pav</sub> mean (°C)": part["T_pav"].mean(),
+        "T<sub>pav</sub> max. (°C)": part["T_pav"].max(),
+        "T<sub>slab</sub> min. (°C)": part["T_slab"].min(),
+        "T<sub>slab</sub> mean (°C)": part["T_slab"].mean(),
+        "T<sub>slab</sub> max. (°C)": part["T_slab"].max(),
+        "Below 0 °C (%)": (part["T_pav"] < 0).sum() / part["T_pav"].notna().sum() * 100,
     })
-show_table(pd.DataFrame(rows), "table_2_paper", "Tabla A.1.1", "Temperaturas del pavimento y de la losa con el puente sano, por "
-           "estación (10-11-1997 al 04-08-1998), y porcentaje de mediciones con el pavimento bajo 0 °C.", decimals=1)
+show_table(pd.DataFrame(rows), "table_2_paper", "Table A.1.1", "Pavement and slab temperatures of the healthy bridge, by "
+           "season (10-11-1997 to 04-08-1998), and percentage of measurements with the pavement below 0 °C.", decimals=1)
 \end{lstlisting}
 
 \appendixblock{A.2}{Data cleaning (Paper Section 2.B)}\label{app:A2}
@@ -126,10 +126,10 @@ for mode in MODES:
     healthy_median = healthy_warm[column].median()
     preparation_median = preparation_warm[column].median()
     rows.append({
-        "Modo": mode,
-        "Puente sano (Hz)": healthy_median,
-        "Preparación (Hz)": preparation_median,
-        "Cambio (%)": 100 * (preparation_median - healthy_median) / healthy_median,
+        "Mode": mode,
+        "Healthy bridge (Hz)": healthy_median,
+        "Preparation (Hz)": preparation_median,
+        "Change (%)": 100 * (preparation_median - healthy_median) / healthy_median,
     })
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 10}]
@@ -148,9 +148,9 @@ TEST_START = pd.Timestamp("1998-07-15")           # start of the healthy test bl
 before_summer = data[complete & (data["start"] < TEST_START)]
 # 2. Candidate two-week periods: name, first day, day after the last day
 CANDIDATES = [
-    ("01-12-1997 al 14-12-1997", "1997-12-01", "1997-12-15"),
-    ("15-12-1997 al 28-12-1997", "1997-12-15", "1997-12-29"),
-    ("12-01-1998 al 25-01-1998", "1998-01-12", "1998-01-26"),
+    ("01-12-1997 to 14-12-1997", "1997-12-01", "1997-12-15"),
+    ("15-12-1997 to 28-12-1997", "1997-12-15", "1997-12-29"),
+    ("12-01-1998 to 25-01-1998", "1998-01-12", "1998-01-26"),
 ]
 # 3. Frost in the test and frost left for training, for each candidate
 rows = []
@@ -159,12 +159,12 @@ for name, first_day, end_day in CANDIDATES:
     test = before_summer[in_test]
     rest = before_summer[~in_test]
     rows.append({
-        "Semanas": name,
-        "Mediciones válidas": len(test),
-        "Bajo 0 °C en la prueba": (test["T_pav"] < 0).sum(),
-        "T<sub>pav</sub> mínima (°C)": test["T_pav"].min(),
-        "T<sub>pav</sub> máxima (°C)": test["T_pav"].max(),
-        "Bajo 0 °C en el entrenamiento": (rest["T_pav"] < 0).sum(),
+        "Weeks": name,
+        "Valid measurements": len(test),
+        "Below 0 °C in the test": (test["T_pav"] < 0).sum(),
+        "T<sub>pav</sub> minimum (°C)": test["T_pav"].min(),
+        "T<sub>pav</sub> maximum (°C)": test["T_pav"].max(),
+        "Below 0 °C in the training": (rest["T_pav"] < 0).sum(),
     })
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 14}]
@@ -174,23 +174,23 @@ WINTER_TEST_END = pd.Timestamp("1997-12-29")      # day after the last day
 # 1. Time block of each measurement
 def get_block(date):
     if date >= WINTER_TEST_START and date < WINTER_TEST_END:
-        return "Prueba, puente sano (invierno)"
+        return "Test, healthy bridge (winter)"
     elif date < TEST_START:
-        return "Entrenamiento"
+        return "Training"
     elif date < PREP_START:
-        return "Prueba, puente sano (verano)"
+        return "Test, healthy bridge (summer)"
     elif date < DAMAGE_START:
-        return "Preparación del daño"
+        return "Damage preparation"
     else:
-        return "Prueba, con daño"
+        return "Test, damaged bridge"
 data["block"] = data["start"].apply(get_block)
 # 2. Valid measurements: complete and not in the preparation (block A.2)
-data["valid"] = complete & (data["block"] != "Preparación del daño")
+data["valid"] = complete & (data["block"] != "Damage preparation")
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 16}]
 # [A.3] Paper Section 2.C – Frost episodes in the training
 # 1. Frost episodes: consecutive measurements with T_pav below 0 °C (all training measurements, in time order)
-training_all = data[data["block"] == "Entrenamiento"]
+training_all = data[data["block"] == "Training"]
 episode_hours = []
 episode_start = None
 previous_start = None
@@ -209,7 +209,7 @@ print(f"Longer than 1 day: {(episode_hours > 24).sum()}, longest: {episode_hours
 \begin{lstlisting}[title={\footnotesize Notebook cell 17}]
 # [A.3] Paper Section 2.C – Weekly folds
 # Training measurements (valid only)
-training = data[(data["block"] == "Entrenamiento") & data["valid"]].copy()
+training = data[(data["block"] == "Training") & data["valid"]].copy()
 N_FOLDS = 5
 first_date = training["start"].min().normalize()      # midnight of the first day (Monday 10-11-1997)
 # 1. Weekly blocks: week counted from the first measurement
@@ -224,10 +224,10 @@ rows = []
 for fold in range(1, N_FOLDS + 1):
     rows.append({
         "Fold": fold,
-        "Mediciones (semanas)": (training["fold"] == fold).sum(),
-        "Bajo 0 °C (semanas)": ((training["fold"] == fold) & below_zero).sum(),
-        "Mediciones (meses)": (monthly_fold == fold).sum(),
-        "Bajo 0 °C (meses)": ((monthly_fold == fold) & below_zero).sum(),
+        "Measurements (weeks)": (training["fold"] == fold).sum(),
+        "Below 0 °C (weeks)": ((training["fold"] == fold) & below_zero).sum(),
+        "Measurements (months)": (monthly_fold == fold).sum(),
+        "Below 0 °C (months)": ((monthly_fold == fold) & below_zero).sum(),
     })
 print(f"Weeks in training: {week.max() + 1}, months: {month.max() + 1}")
 \end{lstlisting}
@@ -297,8 +297,8 @@ def rmse(residuals):
     return np.sqrt(np.mean(residuals ** 2))
 # 4. Residuals (Eq. 1) and RMSE of the two models in each mode
 #    (label in the table, model, input variables, short name for the columns)
-MODELS = [("Dos pendientes, T<sub>pav</sub>", "Lineal", ["T_pav", "T_pav_below_zero"], "pavement_2s"),
-          ("Dos pendientes, T<sub>losa</sub>", "Lineal", ["T_slab", "T_slab_below_zero"], "slab_2s")]
+MODELS = [("Two slopes, T<sub>pav</sub>", "Linear", ["T_pav", "T_pav_below_zero"], "pavement_2s"),
+          ("Two slopes, T<sub>slab</sub>", "Linear", ["T_slab", "T_slab_below_zero"], "slab_2s")]
 rows = []
 for mode in MODES:
     for model_label, model_name, features, short_name in MODELS:
@@ -306,11 +306,11 @@ for mode in MODES:
         residuals = training[f"f{mode}"] - predictions
         training[f"res_{short_name}_f{mode}"] = residuals
         rows.append({
-            "Modo": mode,
-            "Modelo": model_label,
-            "RMSE total (Hz)": rmse(residuals),
-            "RMSE bajo 0 °C (Hz)": rmse(residuals[below_zero]),
-            "RMSE sobre 0 °C (Hz)": rmse(residuals[~below_zero]),
+            "Mode": mode,
+            "Model": model_label,
+            "Total RMSE (Hz)": rmse(residuals),
+            "RMSE below 0 °C (Hz)": rmse(residuals[below_zero]),
+            "RMSE above 0 °C (Hz)": rmse(residuals[~below_zero]),
         })
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 23}]
@@ -318,35 +318,35 @@ for mode in MODES:
 # Slopes of the two-slope model (Eq. 4), fitted with all the training measurements
 rows = []
 for mode in MODES:
-    for temperature_label, features in [("Pavimento", ["T_pav", "T_pav_below_zero"]),
-                                        ("Losa", ["T_slab", "T_slab_below_zero"])]:
+    for temperature_label, features in [("Pavement", ["T_pav", "T_pav_below_zero"]),
+                                        ("Slab", ["T_slab", "T_slab_below_zero"])]:
         model = LinearRegression()
         model.fit(training[features], training[f"f{mode}"])
         beta_1 = model.coef_[0]
         beta_2 = model.coef_[1]
         rows.append({
-            "Modo": mode,
-            "Temperatura": temperature_label,
+            "Mode": mode,
+            "Temperature": temperature_label,
             "β0 (Hz)": model.intercept_,
-            "Pendiente sobre 0 °C, β1 (Hz/°C)": beta_1,
-            "Pendiente bajo 0 °C, β1 + β2 (Hz/°C)": beta_1 + beta_2,
+            "Slope above 0 °C, β1 (Hz/°C)": beta_1,
+            "Slope below 0 °C, β1 + β2 (Hz/°C)": beta_1 + beta_2,
         })
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 31}]
 # [A.5] Paper Section 2.D.2 – Linear regression with the temperature history
 # 1. Options: no history (block A.5), one window, all the windows
-OPTIONS = [("Dos pendientes (sin historia)", [])]
+OPTIONS = [("Two slopes (no history)", [])]
 for w in WINDOWS:
-    OPTIONS.append((f"+ ventana de {w} h", [w]))
-OPTIONS.append(("+ todas las ventanas", WINDOWS))
+    OPTIONS.append((f"+ window of {w} h", [w]))
+OPTIONS.append(("+ all the windows", WINDOWS))
 # 2. Validation RMSE (Eq. 6) of each option, in each mode and with each temperature
-TEMPERATURE_PREFIXES = [("Pavimento", "T_pav"), ("Losa", "T_slab")]
+TEMPERATURE_PREFIXES = [("Pavement", "T_pav"), ("Slab", "T_slab")]
 rows = []
 for temperature_label, prefix in TEMPERATURE_PREFIXES:
     for option_label, windows in OPTIONS:
-        row = {"Temperatura": temperature_label, "Variables": option_label}
+        row = {"Temperature": temperature_label, "Variables": option_label}
         for mode in MODES:
-            predictions = cross_validate("Lineal", linear_features(prefix, windows), mode)
+            predictions = cross_validate("Linear", linear_features(prefix, windows), mode)
             row[f"RMSE f{mode} (Hz)"] = rmse(training[f"f{mode}"] - predictions)
         rows.append(row)
 linear_table = pd.DataFrame(rows)
@@ -354,18 +354,18 @@ linear_table = pd.DataFrame(rows)
 \begin{lstlisting}[title={\footnotesize Notebook cell 33}]
 # [A.5] Paper Section 2.D.2 – Best option with history of each mode
 # Best option with history of each mode, with each temperature (lowest validation RMSE)
-NO_HISTORY = "Dos pendientes (sin historia)"
+NO_HISTORY = "Two slopes (no history)"
 rows = []
 for mode in MODES:
     column = f"RMSE f{mode} (Hz)"
-    row = {"Modo": mode}
+    row = {"Mode": mode}
     for temperature_label, prefix in TEMPERATURE_PREFIXES:
-        temperature_rows = linear_table[linear_table["Temperatura"] == temperature_label]
+        temperature_rows = linear_table[linear_table["Temperature"] == temperature_label]
         no_history_row = temperature_rows[temperature_rows["Variables"] == NO_HISTORY]
         history_rows = temperature_rows[temperature_rows["Variables"] != NO_HISTORY]
         best_row = history_rows.loc[history_rows[column].idxmin()]
-        row[f"{temperature_label}: sin historia (Hz)"] = no_history_row[column].iloc[0]
-        row[f"{temperature_label}: mejor opción"] = best_row["Variables"]
+        row[f"{temperature_label}: no history (Hz)"] = no_history_row[column].iloc[0]
+        row[f"{temperature_label}: best option"] = best_row["Variables"]
         row[f"{temperature_label}: RMSE (Hz)"] = best_row[column]
     rows.append(row)
 \end{lstlisting}
@@ -375,14 +375,14 @@ for mode in MODES:
 best_linear = {}
 for mode in MODES:
     column = f"RMSE f{mode} (Hz)"
-    pavement_rows = linear_table[(linear_table["Temperatura"] == "Pavimento")
-                                 & (linear_table["Variables"] != "Dos pendientes (sin historia)")]
+    pavement_rows = linear_table[(linear_table["Temperature"] == "Pavement")
+                                 & (linear_table["Variables"] != "Two slopes (no history)")]
     best_row = pavement_rows.loc[pavement_rows[column].idxmin()]
     for option_label, windows in OPTIONS:
         if option_label == best_row["Variables"]:
             best_linear[mode] = (option_label, windows)
     # Out-of-fold residuals (Eq. 1) of that option
-    predictions = cross_validate("Lineal", linear_features("T_pav", best_linear[mode][1]), mode)
+    predictions = cross_validate("Linear", linear_features("T_pav", best_linear[mode][1]), mode)
     training[f"res_linear_history_f{mode}"] = training[f"f{mode}"] - predictions
 # 2. Mean residual of the coldest measurements (below -3 °C)
 coldest = training["T_pav"] < -3
@@ -398,18 +398,18 @@ rows = []
 for mode in MODES:
     option_label, windows = best_linear[mode]
     features = linear_features("T_pav", windows)
-    for variables_label, model_features in [("Sin el índice", features),
-                                            ("Con raíz del índice", features + ["sqrt_freezing_index"])]:
-        residuals = training[f"f{mode}"] - cross_validate("Lineal", model_features, mode)
-        if variables_label == "Con raíz del índice":
+    for variables_label, model_features in [("Without the index", features),
+                                            ("With the square root of the index", features + ["sqrt_freezing_index"])]:
+        residuals = training[f"f{mode}"] - cross_validate("Linear", model_features, mode)
+        if variables_label == "With the square root of the index":
             training[f"res_freezing_f{mode}"] = residuals
         rows.append({
-            "Modo": mode,
-            "Regresión (Tabla A.5.3)": option_label,
+            "Mode": mode,
+            "Regression (Table A.5.3)": option_label,
             "Variables": variables_label,
-            "RMSE total (Hz)": rmse(residuals),
-            "RMSE bajo 0 °C (Hz)": rmse(residuals[below_zero]),
-            "Residuo medio bajo −3 °C (Hz)": residuals[coldest].mean(),
+            "Total RMSE (Hz)": rmse(residuals),
+            "RMSE below 0 °C (Hz)": rmse(residuals[below_zero]),
+            "Mean residual below −3 °C (Hz)": residuals[coldest].mean(),
         })
 \end{lstlisting}
 
@@ -442,18 +442,18 @@ for w in WINDOWS:
     FLEXIBLE_FEATURES.append(f"T_pav_mean_{w}h")
 FLEXIBLE_FEATURES.append("sqrt_freezing_index")
 # 3. Hyperparameter combinations
-HIDDEN_LAYERS = {"10": (10,), "30": (30,), "30 y 30": (30, 30), "50 y 50": (50, 50), "100 y 100": (100, 100),
-                 "30, 30 y 30": (30, 30, 30), "50, 50 y 50": (50, 50, 50)}
+HIDDEN_LAYERS = {"10": (10,), "30": (30,), "30 and 30": (30, 30), "50 and 50": (50, 50), "100 and 100": (100, 100),
+                 "30, 30 and 30": (30, 30, 30), "50, 50 and 50": (50, 50, 50)}
 ALPHAS = [0.0001, 0.01, 0.1, 1]
 # 4. Validation RMSE of every combination (saved in a file the first time)
-MLP_FILE = "cache/mlp_cross_validation_short.csv"
+MLP_FILE = "cache/mlp_cross_validation_short_en.csv"
 if os.path.exists(MLP_FILE):
-    mlp_table = pd.read_csv(MLP_FILE, dtype={"Neuronas por capa oculta": str})
+    mlp_table = pd.read_csv(MLP_FILE, dtype={"Neurons per hidden layer": str})
 else:
     rows = []
     for layers_label in HIDDEN_LAYERS:
         for alpha in ALPHAS:
-            row = {"Neuronas por capa oculta": layers_label, "alpha": alpha}
+            row = {"Neurons per hidden layer": layers_label, "alpha": alpha}
             for mode in MODES:
                 predictions = cross_validate_mlp(FLEXIBLE_FEATURES, mode, HIDDEN_LAYERS[layers_label], alpha)
                 row[f"RMSE f{mode} (Hz)"] = rmse(training[f"f{mode}"] - predictions)
@@ -469,13 +469,13 @@ best_mlp = {}
 for mode in MODES:
     column = f"RMSE f{mode} (Hz)"
     best_mlp[mode] = mlp_table.loc[mlp_table[column].idxmin()]
-    hidden_layers = HIDDEN_LAYERS[best_mlp[mode]["Neuronas por capa oculta"]]
+    hidden_layers = HIDDEN_LAYERS[best_mlp[mode]["Neurons per hidden layer"]]
     predictions = cross_validate_mlp(FLEXIBLE_FEATURES, mode, hidden_layers, best_mlp[mode]["alpha"])
     training[f"res_mlp_f{mode}"] = training[f"f{mode}"] - predictions
     linear_rmse = rmse(training[f"res_linear_history_f{mode}"])
     mlp_rmse = rmse(training[f"res_mlp_f{mode}"])
     cold_residual = training.loc[coldest, f"res_mlp_f{mode}"].mean()
-    print(f"f{mode}: best network {best_mlp[mode]['Neuronas por capa oculta']}, alpha {best_mlp[mode]['alpha']:g}; "
+    print(f"f{mode}: best network {best_mlp[mode]['Neurons per hidden layer']}, alpha {best_mlp[mode]['alpha']:g}; "
           f"RMSE {mlp_rmse:.4f} Hz (best linear {linear_rmse:.4f} Hz); "
           f"below 0 °C {rmse(training.loc[below_zero, f'res_mlp_f{mode}']):.4f} Hz "
           f"(linear {rmse(training.loc[below_zero, f'res_linear_history_f{mode}']):.4f} Hz); "
@@ -492,23 +492,23 @@ def count_mlp_parameters(n_inputs, hidden_layers):
     for i in range(len(sizes) - 1):
         total = total + sizes[i] * sizes[i + 1] + sizes[i + 1]
     return total
-# 2. All the candidates. "Orden" is the model type and "Tamaño" orders the models of the same type
+# 2. All the candidates. "Order" is the model type and "Size" orders the models of the same type
 candidates = []
 # 2a. Linear options (Figure A.5.3, pavement)
 for option_label, windows in OPTIONS:
-    table_row = linear_table[(linear_table["Temperatura"] == "Pavimento") & (linear_table["Variables"] == option_label)]
+    table_row = linear_table[(linear_table["Temperature"] == "Pavement") & (linear_table["Variables"] == option_label)]
     n_parameters = len(linear_features("T_pav", windows)) + 1
-    candidate = {"Modelo": "Lineal, " + option_label, "Tipo": "Regresión lineal", "Orden": 1,
-                 "Tamaño": n_parameters, "windows": windows, "Neuronas": "", "alpha": 0}
+    candidate = {"Model": "Linear, " + option_label, "Type": "Linear regression", "Order": 1,
+                 "Size": n_parameters, "windows": windows, "Neurons": "", "alpha": 0}
     for mode in MODES:
         candidate[f"RMSE f{mode} (Hz)"] = table_row[f"RMSE f{mode} (Hz)"].iloc[0]
     candidates.append(candidate)
 # 2b. Networks (grid of block A.6)
 for _, table_row in mlp_table.iterrows():
-    layers_label = table_row["Neuronas por capa oculta"]
+    layers_label = table_row["Neurons per hidden layer"]
     n_parameters = count_mlp_parameters(len(FLEXIBLE_FEATURES), HIDDEN_LAYERS[layers_label])
-    candidate = {"Modelo": f"Red {layers_label}, alpha = {table_row['alpha']:g}", "Tipo": "Red neuronal",
-                 "Orden": 2, "Tamaño": n_parameters, "windows": [], "Neuronas": layers_label,
+    candidate = {"Model": f"Network {layers_label}, alpha = {table_row['alpha']:g}", "Type": "Neural network",
+                 "Order": 2, "Size": n_parameters, "windows": [], "Neurons": layers_label,
                  "alpha": table_row["alpha"]}
     for mode in MODES:
         candidate[f"RMSE f{mode} (Hz)"] = table_row[f"RMSE f{mode} (Hz)"]
@@ -516,10 +516,10 @@ for _, table_row in mlp_table.iterrows():
 candidates = pd.DataFrame(candidates)
 # 3. Out-of-fold predictions of one candidate
 def predict_candidate(candidate, mode):
-    if candidate["Tipo"] == "Regresión lineal":
-        return cross_validate("Lineal", linear_features("T_pav", candidate["windows"]), mode)
+    if candidate["Type"] == "Linear regression":
+        return cross_validate("Linear", linear_features("T_pav", candidate["windows"]), mode)
     else:
-        return cross_validate_mlp(FLEXIBLE_FEATURES, mode, HIDDEN_LAYERS[candidate["Neuronas"]], candidate["alpha"])
+        return cross_validate_mlp(FLEXIBLE_FEATURES, mode, HIDDEN_LAYERS[candidate["Neurons"]], candidate["alpha"])
 # 4. One-standard-error rule (Eq. 7) in each mode
 chosen_models = {}
 thresholds = {}
@@ -536,19 +536,19 @@ for mode in MODES:
     threshold = best[column] + s_min / np.sqrt(N_FOLDS)
     # 4b. Simplest candidate under the threshold (model type, then size, then RMSE)
     under_threshold = candidates[candidates[column] <= threshold]
-    under_threshold = under_threshold.sort_values(["Orden", "Tamaño", column])
+    under_threshold = under_threshold.sort_values(["Order", "Size", column])
     chosen = under_threshold.iloc[0]
     chosen_models[mode] = chosen
     thresholds[mode] = threshold
     rows.append({
-        "Modo": mode,
-        "Menor RMSE": best["Modelo"],
-        "RMSE mín. (Hz)": best[column],
-        "s mín. (Hz)": s_min,
-        "Umbral (Hz)": threshold,
-        "Candidatos bajo el umbral": len(under_threshold),
-        "Elegido": chosen["Modelo"],
-        "RMSE elegido (Hz)": chosen[column],
+        "Mode": mode,
+        "Lowest RMSE": best["Model"],
+        "Min. RMSE (Hz)": best[column],
+        "Min. s (Hz)": s_min,
+        "Threshold (Hz)": threshold,
+        "Candidates under the threshold": len(under_threshold),
+        "Chosen": chosen["Model"],
+        "Chosen RMSE (Hz)": chosen[column],
     })
 \end{lstlisting}
 
@@ -566,7 +566,7 @@ for w in WINDOWS:
     data[f"T_pav_mean_{w}h_below_zero"] = np.minimum(data[f"T_pav_mean_{w}h"], 0)
 data["sqrt_freezing_index"] = np.sqrt(data["freezing_index"])
 # 3. Measurements to predict: the valid ones of the test blocks
-test = data[data["valid"] & (data["block"] != "Entrenamiento")].copy()
+test = data[data["valid"] & (data["block"] != "Training")].copy()
 # 4. Network of each mode (Table A.7.1) fitted with all the training, as in cross_validate_mlp (block A.6)
 CHOSEN_NETWORKS = {1: ((30, 30), 0.01), 2: ((50, 50), 0.0001), 3: ((30, 30, 30), 0.01)}
 scaler = StandardScaler()
@@ -599,12 +599,12 @@ correlation = training_residuals.corr()
 rows = []
 for mode in MODES:
     column = f"residual_f{mode}"
-    row = {"Modo": mode, "Desv. est. (Hz)": training_residuals[column].std()}
+    row = {"Mode": mode, "Std. dev. (Hz)": training_residuals[column].std()}
     for other_mode in MODES:
-        row[f"Correlación con f{other_mode}"] = correlation.loc[column, f"residual_f{other_mode}"]
+        row[f"Correlation with f{other_mode}"] = correlation.loc[column, f"residual_f{other_mode}"]
     rows.append(row)
-show_table(pd.DataFrame(rows), "table_not_in_the_paper_residual_scale_and_correlation", "Tabla A.8.1", "Desviación estándar del residuo (Ec. 1) de cada modo y correlación entre los "
-           "residuos de los tres modos, en el entrenamiento (fuera del fold).", decimals=3)
+show_table(pd.DataFrame(rows), "table_not_in_the_paper_residual_scale_and_correlation", "Table A.8.1", "Standard deviation of the residual (Eq. 1) of each mode and correlation between the "
+           "residuals of the three modes, in the training (out of the fold).", decimals=3)
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 60}]
 # [A.8] Paper Section 2.E – Squared Mahalanobis distance
@@ -674,9 +674,9 @@ for smoothing in LAMBDAS:
             hours = hours + 1
         if hours == 1000:
             hours = np.nan                         # never passes the limit
-        rows.append({"λ": f"{smoothing:g}", "Percentil, p": f"{percentile:g}", "Límite, Z_lím": limit,
-                     "Episodios de falsa alarma (246 días)": episodes,
-                     "Horas para detectar el cambio de referencia": hours})
+        rows.append({"λ": f"{smoothing:g}", "Percentile, p": f"{percentile:g}", "Limit, Z_lim": limit,
+                     "False-alarm episodes (246 days)": episodes,
+                     "Hours to detect the reference change": hours})
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 65}]
 # [A.8] Paper Section 3.D – Chosen smoothing and alarm limit
@@ -699,11 +699,11 @@ for block in BLOCK_USE:
         continue                                  # the preparation has no valid measurements
     for mode in MODES:
         residuals = block_rows[f"residual_f{mode}"]
-        rows.append({"Bloque": block, "Modo": mode, "Mediciones": len(block_rows), "Media (Hz)": residuals.mean(),
-                     "Desv. est. (Hz)": residuals.std(), "RMSE (Hz)": rmse(residuals)})
-show_table(pd.DataFrame(rows), "table_9_paper", "Tabla A.9.1", "Media, desviación estándar y RMSE (Ec. 6) del residuo (Ec. 1) de cada modo en "
-           "cada bloque. Entrenamiento: residuos fuera del fold; bloques de prueba: modelos ajustados con todo el "
-           "entrenamiento.", decimals=4)
+        rows.append({"Block": block, "Mode": mode, "Measurements": len(block_rows), "Mean (Hz)": residuals.mean(),
+                     "Std. dev. (Hz)": residuals.std(), "RMSE (Hz)": rmse(residuals)})
+show_table(pd.DataFrame(rows), "table_9_paper", "Table A.9.1", "Mean, standard deviation and RMSE (Eq. 6) of the residual (Eq. 1) of each mode in "
+           "each block. Training: out-of-fold residuals; test blocks: models fitted with all the "
+           "training.", decimals=4)
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 68}]
 # [A.9] Paper Section 3.E – Detection on all the measurements
@@ -713,21 +713,21 @@ residuals_all["Z"] = ewma(residuals_all["D2"], LAMBDA)
 residuals_all["alarm"] = residuals_all["Z"] > Z_LIMIT
 # 2. Healthy test blocks: measurements and episodes in alarm
 rows = []
-for block in ["Prueba, puente sano (invierno)", "Prueba, puente sano (verano)"]:
+for block in ["Test, healthy bridge (winter)", "Test, healthy bridge (summer)"]:
     block_rows = residuals_all[residuals_all["block"] == block]
     alarm_rows = block_rows[block_rows["alarm"]]
     alarm_days = sorted(set(alarm_rows["start"].dt.strftime("%d-%m-%Y")))
     rows.append({
-        "Bloque": block,
-        "Mediciones": len(block_rows),
-        "En alarma": len(alarm_rows),
-        "% en alarma": len(alarm_rows) / len(block_rows) * 100,
-        "Episodios de falsa alarma": count_episodes(block_rows["alarm"], block_rows["start"]),
-        "Días con alarma": ", ".join(alarm_days),
+        "Block": block,
+        "Measurements": len(block_rows),
+        "In alarm": len(alarm_rows),
+        "% in alarm": len(alarm_rows) / len(block_rows) * 100,
+        "False-alarm episodes": count_episodes(block_rows["alarm"], block_rows["start"]),
+        "Days with alarm": ", ".join(alarm_days),
     })
 false_alarm_table = pd.DataFrame(rows)
 # 3. Damage block: first alarm, delay and share of measurements in alarm
-damage_rows = residuals_all[residuals_all["block"] == "Prueba, con daño"]
+damage_rows = residuals_all[residuals_all["block"] == "Test, damaged bridge"]
 first_alarm = damage_rows[damage_rows["alarm"]]["start"].min()
 delay_hours = (first_alarm - DAMAGE_START).total_seconds() / 3600
 measurements_before = (damage_rows["start"] < first_alarm).sum()
@@ -744,19 +744,19 @@ for block in BLOCK_USE:
     if len(block_rows) == 0:
         continue                                  # the preparation has no valid measurements
     rows.append({
-        "Bloque": block,
-        "Mediciones": len(block_rows),
-        "Media de D²": block_rows["D2"].mean(),
-        "Mediana de D²": block_rows["D2"].median(),
-        "D² máximo": block_rows["D2"].max(),
+        "Block": block,
+        "Measurements": len(block_rows),
+        "Mean of D²": block_rows["D2"].mean(),
+        "Median of D²": block_rows["D2"].median(),
+        "Maximum D²": block_rows["D2"].max(),
     })
-show_table(pd.DataFrame(rows), "table_not_in_the_paper_d2_by_block", "Tabla A.9.2", "Distancia de Mahalanobis al cuadrado (Ec. 8) en cada bloque.", decimals=2)
+show_table(pd.DataFrame(rows), "table_not_in_the_paper_d2_by_block", "Table A.9.2", "Squared Mahalanobis distance (Eq. 8) in each block.", decimals=2)
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 73}]
 # [A.9] Paper Section 3.E – ROC curve and AUC
 # 1. Test measurements: 0 = healthy (winter and summer), 1 = damaged
-test_rows = residuals_all[residuals_all["block"] != "Entrenamiento"]
-is_damaged = (test_rows["block"] == "Prueba, con daño").astype(int)
+test_rows = residuals_all[residuals_all["block"] != "Training"]
+is_damaged = (test_rows["block"] == "Test, damaged bridge").astype(int)
 # 2. ROC curve and AUC (Eq. 10) of each indicator
 roc_results = {}
 for column in ["Z", "D2"]:
