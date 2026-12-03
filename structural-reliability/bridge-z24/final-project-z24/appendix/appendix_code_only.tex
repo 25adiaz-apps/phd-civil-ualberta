@@ -629,7 +629,7 @@ for mode in MODES:
 show_table(pd.DataFrame(rows), "Table (not in the paper): residual scale and correlation", "Desviación estándar del residuo (Ec. 1) de cada modo y correlación entre los "
            "residuos de los tres modos, en el entrenamiento (fuera del fold).", decimals=3)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 61}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 60}]
 # [A.8] Paper Section 2.E – Squared Mahalanobis distance
 # Produces: —
 # 1. Mean vector and covariance matrix of the training residuals (Eq. 8)
@@ -647,7 +647,7 @@ training["D2"] = mahalanobis_squared(training)
 print(f"Training D2: mean {training['D2'].mean():.2f}, median {training['D2'].median():.2f}, "
       f"maximum {training['D2'].max():.1f}")
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 62}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 61}]
 # [A.8] Paper Section 2.E – EWMA of the damage index
 # Produces: —
 # EWMA of D2 (Eq. 9), measurement by measurement in time order
@@ -667,7 +667,7 @@ LAMBDAS = [1, 0.3, 0.1, 0.05]
 for smoothing in LAMBDAS:
     training[f"Z_{smoothing}"] = ewma(training["D2"], smoothing)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 64}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 63}]
 # [A.8] Paper Section 3.D – False-alarm episodes and reference change for each lambda and percentile
 # Produces: Fig. 11
 # 1. Number of alarm episodes: alarms less than 24 h apart are one episode
@@ -704,7 +704,7 @@ for smoothing in LAMBDAS:
                      "Episodios de falsa alarma (246 días)": episodes,
                      "Horas para detectar el cambio de referencia": hours})
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 66}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 65}]
 # [A.8] Paper Section 3.D – Chosen smoothing and alarm limit
 # Produces: —
 # Chosen smoothing and limit
@@ -733,7 +733,7 @@ show_table(pd.DataFrame(rows), "Table 9 (paper)", "Media, desviación estándar 
            "cada bloque. Entrenamiento: residuos fuera del fold; bloques de prueba: modelos ajustados con todo el "
            "entrenamiento.", decimals=4)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 69}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 68}]
 # [A.9] Paper Section 3.E – Detection on all the measurements
 # Produces: Table 10, Fig. 13
 # 1. Algorithm (block A.8) on all the measurements in time order
@@ -764,7 +764,7 @@ after_first = damage_rows[damage_rows["start"] >= first_alarm]
 share_all = damage_rows["alarm"].mean() * 100
 share_after = after_first["alarm"].mean() * 100
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 70}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 69}]
 # [A.9] Paper Section 3.E – D2 of each block
 # Produces: —
 # Summary of D2 in each block
@@ -782,7 +782,7 @@ for block in BLOCK_USE:
     })
 show_table(pd.DataFrame(rows), "Table (not in the paper): D2 by block", "Distancia de Mahalanobis al cuadrado (Ec. 8) en cada bloque.", decimals=2)
 \end{lstlisting}
-\begin{lstlisting}[title={\footnotesize Notebook cell 74}]
+\begin{lstlisting}[title={\footnotesize Notebook cell 73}]
 # [A.9] Paper Section 3.E – ROC curve and AUC
 # Produces: Table 10, Fig. 14
 # 1. Test measurements: 0 = healthy (winter and summer), 1 = damaged
