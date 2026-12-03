@@ -695,14 +695,11 @@ Si se comprueba que este método funciona, podría ser una herramienta muy valio
 
 \section{Conclusiones}
 \label{sec:conclusions}
-\textbf{PENDIENTE: 3 a 5 conclusiones que respondan al propósito del estudio, sin explicaciones ni referencias.}
-\begin{enumerate}
-\item El efecto de la temperatura: las frecuencias naturales del puente sano dependen de la temperatura, con un quiebre en $0\,^\circ$C, y de la temperatura de las horas anteriores; con esas variables, una regresión lineal ya explica la mayor parte de su variación.
-\item El modelo del puente sano: la red neuronal predice mejor que la regresión lineal en los tres modos (RMSE de 0.033, 0.061 y 0.105~Hz) y corrige la mayor parte del error con el frío intenso.
-\item La detección: el sistema (distancia de Mahalanobis, EWMA y límite en el percentil 95 del entrenamiento) detectó el daño 16.8 h después de su inicio, con un episodio de falsa alarma en cada conjunto de prueba del puente sano (invierno y verano) y un AUC de 0.994.
-\item Para este daño, la regresión lineal detecta igual que la red neuronal; la ventaja de la red está en la predicción de las frecuencias naturales.
-\item Trabajo futuro: probar la detección con daño en invierno, en otros puentes y en climas más fríos.
-\end{enumerate}
+Con el método propuesto y los datos del Z24, el daño se detectó 16.8 horas después de iniciado, con un AUC de 0.994. Este es un resultado bastante bueno, porque el principal objetivo del monitoreo continuo de puentes es detectar el daño lo más temprano posible, para tomar medidas preventivas, de mantenimiento o de reparación antes de que el daño sea más severo y las medidas, más costosas.
+
+El método dio buenos resultados principalmente porque el modelo aprendió a predecir con bastante precisión las frecuencias naturales esperadas del puente sano bajo distintas condiciones de temperatura. Así, en los residuos quedó sobre todo la dispersión debida a errores en la identificación de los modos y a variaciones del tráfico y del viento. Aunque el tráfico modifica la masa del puente, su efecto puede tratarse como aleatorio.
+
+En trabajos futuros, el método debe probarse con daños moderados. Parte de los buenos resultados de este estudio se debió a que el daño desplazó de forma importante la frecuencia natural del modo 2. Por eso, una vez definido el modelo, obtenidos los residuos y fijados los umbrales, habría que analizar qué tan sensible es el método y cuál es el daño mínimo que puede detectar. También debe estudiarse con mayor profundidad la zona alrededor de $0\,^\circ$C, y el efecto de las temperaturas muy altas que pueden cerrar las juntas y aportar mucha más rigidez a la estructura del puente.
 
 \begin{backmatter}
 % PENDIENTE: secciones finales (ver GUIA_TEMPLATE.md)
