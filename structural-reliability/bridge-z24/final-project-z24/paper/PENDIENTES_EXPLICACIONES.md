@@ -138,11 +138,20 @@ Ideas, justificaciones, decisiones y cifras de la narrativa del notebook que no 
     **Origen:** sección 9.3, celda 92.
     **Qué falta:** la razón de la limitación "daño solo en verano": en invierno los residuos tienen más dispersión.
     **Respaldo:** Tabla 5 del paper (RMSE bajo 0 °C entre 2 y 3 veces el RMSE sobre 0 °C).
+    **Estado:** hecho.
 
 22. **Sección del paper:** 4. Discusión (todavía en esquema).
     **Origen:** sección 9.3, celda 92.
     **Qué falta:** como la temperatura se mide solo en la superficie, las medias de las horas anteriores y el índice de congelamiento son aproximaciones del estado térmico del puente. El esquema solo dice "solo la temperatura del pavimento".
     **Respaldo:** sección 2.D.1 del paper.
+    **Estado:** hecho.
+
+Pendientes de la Discusión (comentarios `% PENDIENTE (usuario)` en el .tex):
+
+1. Papel de la distancia de Mahalanobis, el EWMA y el límite por percentil. Ideas: Mahalanobis para no depender de un solo modo y para tomar en cuenta escalas distintas y residuos correlacionados; EWMA frente al índice sin suavizar (AUC de 0.994 frente a 0.989) y elección de lambda y del percentil sin usar los datos del daño; límite por percentil porque los residuos tienen colas más pesadas que la normal.
+2. Comparación con otros estudios del Z24 (retraso de detección o AUC; 2 o 3 referencias por buscar).
+3. RMSE de validación cruzada optimista (el modelo se eligió con los mismos folds); alternativa: reportar el RMSE con los conjuntos sanos de prueba o usar validación cruzada anidada.
+4. Sobreajuste en f1 (RMSE de ajuste 0.0217 Hz frente a 0.0328 Hz de validación, cociente 0.66; en f2 y f3, cerca de 0.9). Posible corrección: más regularización o una red más pequeña solo para f1, y parada temprana con datos separados por semanas en lugar de un 10% al azar.
 
 ## 2. Cifras de `appendix/consistency_report.md` que no aparecen en el paper
 
@@ -191,10 +200,10 @@ Hay además una cifra que la verificación da por encontrada sin estarlo. `pavem
 
 ## Ideas para la Discusión (movidas desde Resultados)
 
-- Es decir, los modelos mantuvieron su precisión bajo $0\,^\circ$C en semanas que no vieron, sin indicios de sobreajuste.
-- Esto se debe a que el primer descenso de la pila bajó el residuo de $f_2$ unos 0.41~Hz, alrededor de 7 desviaciones estándar de cualquiera de los dos modelos; frente a un cambio de ese tamaño, la diferencia de precisión entre los modelos no influyó en la detección.
-- Por ello, la distancia de Mahalanobis (Ec.~\eqref{eq:mahalanobis}) era necesaria para combinar los tres residuos: si se sumaran directamente, $f_3$ dominaría el índice de daño, y si se trataran como independientes, los episodios en que los tres residuos se alejan a la vez pesarían de más.
-- Explicar por qué ningún modelo corrigió la dispersión de $f_1$ cerca de 0 °C (Fig. 6a, d, g y j) y relacionarlo con la falsa alarma de invierno del 16–17.12.
+- **Hecho:** Es decir, los modelos mantuvieron su precisión bajo $0\,^\circ$C en semanas que no vieron, sin indicios de sobreajuste.
+- **Hecho:** Esto se debe a que el primer descenso de la pila bajó el residuo de $f_2$ unos 0.41~Hz, alrededor de 7 desviaciones estándar de cualquiera de los dos modelos; frente a un cambio de ese tamaño, la diferencia de precisión entre los modelos no influyó en la detección.
+- **Hecho:** Por ello, la distancia de Mahalanobis (Ec.~\eqref{eq:mahalanobis}) era necesaria para combinar los tres residuos: si se sumaran directamente, $f_3$ dominaría el índice de daño, y si se trataran como independientes, los episodios en que los tres residuos se alejan a la vez pesarían de más.
+- **Hecho:** Explicar por qué ningún modelo corrigió la dispersión de $f_1$ cerca de 0 °C (Fig. 6a, d, g y j) y relacionarlo con la falsa alarma de invierno del 16–17.12.
 
 ## Pendientes de la Sección 3.C (Selección del modelo)
 
