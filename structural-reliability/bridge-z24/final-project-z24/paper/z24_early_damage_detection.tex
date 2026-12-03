@@ -420,7 +420,7 @@ La Fig.~\ref{fig:residuals-two-slope} muestra los residuos del modelo con dos pe
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/binned_residuals_models}
-\caption{Residuos de la validación cruzada por intervalo de $1\,^\circ$C de la temperatura del pavimento, para los modelos de la Tabla~\ref{tab:model-types} en el orden en que se probaron: residuo medio de (a) $f_1$, (b) $f_2$ y (c) $f_3$, y RMSE de (d) $f_1$, (e) $f_2$ y (f) $f_3$. Las líneas verticales marcan $-3$, $0$ y $25\,^\circ$C.}
+\caption{Residuos de la validación cruzada por intervalo de $2\,^\circ$C de la temperatura del pavimento, para los modelos de la Tabla~\ref{tab:model-types} en el orden en que se probaron: residuo medio de (a) $f_1$, (b) $f_2$ y (c) $f_3$, y RMSE de (d) $f_1$, (e) $f_2$ y (f) $f_3$. Las líneas verticales marcan $-3$, $0$ y $25\,^\circ$C.}
 \label{fig:binned-residuals}
 \end{figure*}
 
@@ -457,7 +457,7 @@ $f_3$ & Dos pendientes & 0.1213 & 0.1981 & 0.1431 & 134 & $-0.262$ & 0.045 \\
 
 \smallskip
 \footnotesize
-Lineal: conjunto Bilineal con historia con la ventana indicada. Red neuronal: conjunto Historia térmica. $^\textit{a}$Tres capas de 50 neuronas, $\alpha = 0.0001$. $^\textit{b}$Dos capas de 100 neuronas, $\alpha = 0.0001$. $^\textit{c}$Tres capas de 50 neuronas, $\alpha = 0.01$. Red neuronal elegida: Tabla~\ref{tab:chosen-models}. Hay 74 mediciones bajo $-3\,^\circ$C, 1091 de $-2$ a $3\,^\circ$C y 396 sobre $25\,^\circ$C en el entrenamiento.
+Lineal: conjunto Bilineal con historia con la ventana indicada. Red neuronal: conjunto Historia térmica. $^\textit{a}$Tres capas de 50 neuronas, $\alpha = 0.0001$. $^\textit{b}$Dos capas de 100 neuronas, $\alpha = 0.0001$. $^\textit{c}$Tres capas de 50 neuronas, $\alpha = 0.01$. La red neuronal elegida se describe en la Tabla~\ref{tab:chosen-models}. Hay 74 mediciones bajo $-3\,^\circ$C, 1091 de $-2$ a $3\,^\circ$C y 396 sobre $25\,^\circ$C en el entrenamiento.
 \end{table*}
 
 \subsection{Comparación de variables y modelos}
@@ -635,7 +635,7 @@ La Fig.~\ref{fig:roc} muestra la curva ROC del índice suavizado y del índice s
 \subsection{Comparación con la regresión lineal}
 \label{sec:results-linear}
 
-La Tabla~\ref{tab:linear-comparison} compara el sistema de detección con las redes neuronales elegidas y con la mejor regresión lineal de cada modo. La red neuronal elegida tuvo un menor RMSE de validación que la regresión lineal en los tres modos ($-11\%$ en $f_1$, $-2\%$ en $f_2$ y $-8\%$ en $f_3$). Esta mejora es menor que la de la Tabla~\ref{tab:model-types}, porque allí se comparó la red con el menor RMSE y no la elegida con la regla de un error estándar. Sin embargo, la detección fue prácticamente igual con ambos modelos: la primera alarma se activó a las 16.8 horas, el 99.2\% de las mediciones con daño quedaron en alarma, hubo un solo episodio de falsa alarma en cada conjunto de prueba del puente sano y el AUC fue de 0.993 con la regresión lineal y de 0.994 con la red neuronal.
+La Tabla~\ref{tab:linear-comparison} compara el sistema de detección con las redes neuronales elegidas y con la mejor regresión lineal de cada modo. La red neuronal elegida tuvo un menor RMSE de validación que la regresión lineal en los tres modos ($-11\%$ en $f_1$, $-2\%$ en $f_2$ y $-8\%$ en $f_3$). Esta mejora es menor que la de la mejor red (Tabla~\ref{tab:model-types}), ya que la regla de un error estándar eligió redes más simples. Sin embargo, la detección fue prácticamente igual con ambos modelos: la primera alarma se activó a las 16.8 horas, el 99.2\% de las mediciones con daño quedaron en alarma, hubo un solo episodio de falsa alarma en cada conjunto de prueba del puente sano y el AUC fue de 0.993 con la regresión lineal y de 0.994 con la red neuronal.
 
 \begin{table}[!htb]
 \centering

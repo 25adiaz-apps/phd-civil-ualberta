@@ -109,7 +109,7 @@ fig.savefig(os.path.join(FIGURES_FOLDER, "linear_history_rmse.pdf"))
 plt.close(fig)
 
 # ---------------------------------------------------------------
-# 4. Figure: mean residual and RMSE in each 1 °C bin, for every model in the order they were tried
+# 4. Figure: mean residual and RMSE in each 2 °C bin, for every model in the order they were tried
 # ---------------------------------------------------------------
 # (name of the model in the notebook, label, color, marker)
 MODEL_STYLES = [("Dos pendientes", "Two slopes", "tab:gray", "^"),
@@ -144,7 +144,7 @@ handles, legend_labels = axes[0, 0].get_legend_handles_labels()
 fig.legend(handles, legend_labels, fontsize=6, ncol=5, loc="upper center", frameon=False)
 fig.align_ylabels(axes[:, 0])
 fig.tight_layout(pad=0.3)
-fig.subplots_adjust(top=0.9, left=0.08)
+fig.subplots_adjust(top=0.9, left=0.08, wspace=0.42)
 fig.savefig(os.path.join(FIGURES_FOLDER, "binned_residuals_models.pdf"))
 plt.close(fig)
 

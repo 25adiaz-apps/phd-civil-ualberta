@@ -901,10 +901,10 @@ for mode in MODES:
 zone_table = pd.DataFrame(rows)
 \end{lstlisting}
 \begin{lstlisting}[title={\footnotesize Notebook cell 82}]
-# [A.11] Paper Section 3.B – Mean residual and RMSE in each 1 °C bin
+# [A.11] Paper Section 3.B – Mean residual and RMSE in each 2 °C bin
 # Produces: Fig. 8
-# Bins of 1 °C of the pavement temperature; the bins with fewer than 10 measurements are left out
-EDGES = np.arange(np.floor(temperature.min()), np.floor(temperature.max()) + 2, 1)
+# Bins of 2 °C of the pavement temperature; the bins with fewer than 10 measurements are left out
+EDGES = np.arange(np.floor(temperature.min()), np.floor(temperature.max()) + 3, 2)
 rows = []
 for mode in MODES:
     for model_label, column in TRIED_MODELS:
@@ -922,7 +922,7 @@ for mode in MODES:
                     "RMSE (Hz)": rmse(residuals[in_bin]),
                 })
 binned_table = pd.DataFrame(rows)
-print(f"Bins of 1 °C with 10 or more measurements: {len(binned_table) // (len(MODES) * len(TRIED_MODELS))}")
+print(f"Bins of 2 °C with 10 or more measurements: {len(binned_table) // (len(MODES) * len(TRIED_MODELS))}")
 \end{lstlisting}
 
 \appendixblock{A.12}{Chosen networks: fit error and training without the square root of the freezing index (Paper Section 3.C)}\label{app:A12}
