@@ -194,6 +194,7 @@ Hay además una cifra que la verificación da por encontrada sin estarlo. `pavem
 - Es decir, los modelos mantuvieron su precisión bajo $0\,^\circ$C en semanas que no vieron, sin indicios de sobreajuste.
 - Esto se debe a que el primer descenso de la pila bajó el residuo de $f_2$ unos 0.41~Hz, alrededor de 7 desviaciones estándar de cualquiera de los dos modelos; frente a un cambio de ese tamaño, la diferencia de precisión entre los modelos no influyó en la detección.
 - Por ello, la distancia de Mahalanobis (Ec.~\eqref{eq:mahalanobis}) era necesaria para combinar los tres residuos: si se sumaran directamente, $f_3$ dominaría el índice de daño, y si se trataran como independientes, los episodios en que los tres residuos se alejan a la vez pesarían de más.
+- Explicar por qué ningún modelo corrigió la dispersión de $f_1$ cerca de 0 °C (Fig. 6a, d, g y j) y relacionarlo con la falsa alarma de invierno del 16–17.12.
 
 ## Pendientes de la Sección 3.C (Selección del modelo)
 
