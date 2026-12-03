@@ -62,24 +62,51 @@ def bins_of(model, mode):
 
 
 # ---------------------------------------------------------------
-# 2. Figure: residuals of the two-slope model against the pavement temperature
+# 2. Figure: residuals of each model against the pavement temperature, in the order they were tried
 # ---------------------------------------------------------------
-fig, axes = plt.subplots(1, 3, figsize=(PAGE_WIDTH, 1.9))
+# (name of the residual columns, label at the left of the row)
+ROW_MODELS = [("pavement_2s", "Two slopes"),
+              ("linear_history", "Linear with\nhistory"),
+              ("linear_history_sqrt_I", "Linear with history\n" + r"and $\sqrt{I}$"),
+              ("mlp", "Best neural\nnetwork")]
+ROW_COLUMNS = {"pavement_2s": "pavement_2s", "linear_history": "linear_history",
+               "linear_history_sqrt_I": "freezing", "mlp": "mlp"}
+LETTERS = ["(a)", "(b)", "(c)", "(d)", "(e)", "(f)", "(g)", "(h)", "(i)", "(j)", "(k)", "(l)"]
+fig, axes = plt.subplots(4, 3, figsize=(PAGE_WIDTH, 6.6), sharex=True)
 for i in range(3):
     mode = MODES[i]
-    residuals = training[f"res_pavement_2s_f{mode}"]
-    ax = axes[i]
-    ax.plot(training["T_pav"], residuals, ".", markersize=1.2, alpha=0.35, color="tab:blue")
-    centers, means = bins_of("pavement_2s", mode)
-    ax.plot(centers, means, "-", color="black", linewidth=1.0, label="Mean of each 1 °C bin")
-    ax.axhline(0, color="0.3", linewidth=0.6)
-    ax.axvline(0, color="gray", linestyle="--", linewidth=0.6)
-    ax.set_xlabel("Pavement temperature, $T$ (°C)")
-    ax.set_ylabel(f"Residual of $f_{mode}$ (Hz)")
-    ax.set_title(PANEL_LABELS[i], loc="left")
-    ax.grid(alpha=0.3)
-axes[0].legend(fontsize=6, loc="upper right")
+    # Same vertical axis in the whole column: lowest and highest residual of the four models
+    low = 0
+    high = 0
+    for name, label in ROW_MODELS:
+        residuals = training[f"res_{ROW_COLUMNS[name]}_f{mode}"]
+        low = min(low, residuals.min())
+        high = max(high, residuals.max())
+    margin = 0.05 * (high - low)
+    for row in range(4):
+        name, label = ROW_MODELS[row]
+        column = ROW_COLUMNS[name]
+        ax = axes[row, i]
+        ax.plot(training["T_pav"], training[f"res_{column}_f{mode}"], ".", markersize=1.0, alpha=0.35,
+                color="tab:blue")
+        centers, means = bins_of(column, mode)
+        ax.plot(centers, means, "-", color="black", linewidth=1.0, label="Mean of each 2 °C bin")
+        ax.axhline(0, color="0.3", linewidth=0.6)
+        ax.axvline(0, color="gray", linestyle="--", linewidth=0.6)
+        ax.set_ylim(low - margin, high + margin)
+        ax.set_ylabel(f"Residual of $f_{mode}$ (Hz)")
+        ax.set_title(LETTERS[3 * row + i], loc="left")
+        ax.grid(alpha=0.3)
+    axes[3, i].set_xlabel("Pavement temperature, $T$ (°C)")
+axes[0, 0].legend(fontsize=6, loc="lower right")
+fig.align_ylabels(axes[:, 0])
 fig.tight_layout(pad=0.3)
+fig.subplots_adjust(left=0.12, wspace=0.42)
+# Name of the model at the left of each row, at the height of the middle of the row
+for row in range(4):
+    position = axes[row, 0].get_position()
+    fig.text(0.028, (position.y0 + position.y1) / 2, ROW_MODELS[row][1], rotation=90, ha="center", va="center",
+             fontsize=7, fontweight="bold")
 fig.savefig(os.path.join(FIGURES_FOLDER, "residuals_two_slope.pdf"))
 plt.close(fig)
 
