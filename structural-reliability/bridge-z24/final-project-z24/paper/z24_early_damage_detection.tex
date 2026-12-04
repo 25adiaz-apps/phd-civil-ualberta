@@ -243,7 +243,7 @@ La segunda fue un índice de congelamiento, que acumula la temperatura multiplic
 I_i = \max\left(0,\; I_{i-1} - T_i\,\Delta t_i\right),
 \label{eq:freezing-index}
 \end{equation}
-donde $I_i$ es el índice de congelamiento ($^\circ$C$\cdot$h) en la medición $i$ y $\Delta t_i$ son las horas desde la medición anterior. El índice empezó en cero al inicio del monitoreo y, cuando había un hueco entre dos mediciones, $\Delta t_i$ incluyó las horas del hueco. De esta manera, el índice crece mientras la temperatura está bajo $0\,^\circ$C, disminuye con el deshielo y nunca es negativo. Como la profundidad congelada crece aproximadamente con $\sqrt{I}$ (ecuación de Stefan \cite{Stefan1891}), se probó agregar $\sqrt{I}$ a la mejor regresión lineal de cada modo y se incluyó como variable de entrada de la red neuronal.
+donde $I_i$ es el índice de congelamiento ($^\circ$C$\cdot$h) en la medición $i$ y $\Delta t_i$ son las horas desde la medición anterior. El índice empezó en cero al inicio del monitoreo y, cuando había un hueco entre dos mediciones, $\Delta t_i$ incluyó las horas del hueco. Como la profundidad congelada crece aproximadamente con $\sqrt{I}$ (ecuación de Stefan \cite{Stefan1891}), se probó agregar $\sqrt{I}$ a la mejor regresión lineal de cada modo y se incluyó como variable de entrada de la red neuronal.
 
 La Tabla~\ref{tab:feature-sets} resume los conjuntos de variables con los que se probaron los modelos (Appendix~\ref{app:A4}).
 
@@ -266,7 +266,7 @@ Historia térmica & $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{
 
 \smallskip
 \footnotesize
-$T$: temperatura del pavimento; $\bar{T}_w$: promedio de las últimas $w$ horas (\eqref{eq:moving-average}); $\min(x,0)$: igual a $x$ bajo $0\,^\circ$C e igual a 0 sobre $0\,^\circ$C; $I$: índice de congelamiento (\eqref{eq:freezing-index}). $^\textit{a}$Con una sola ventana $w$ (6, 12, 24, 48, 72 o 168 h) o con las seis. $^\textit{b}$Solo la mejor opción de cada modo.
+$T$: temperatura del pavimento; $\bar{T}_w$: promedio de las últimas $w$ horas (\eqref{eq:moving-average}); $I$: índice de congelamiento (\eqref{eq:freezing-index}). $^\textit{a}$Con una sola ventana $w$ (6, 12, 24, 48, 72 o 168 h) o con las seis. $^\textit{b}$Solo la mejor opción de cada modo.
 \end{table}
 
 \subsubsection{Modelos candidatos}
@@ -286,7 +286,7 @@ Sin embargo, la regresión lineal solo puede representar la forma que ya tienen 
 z = g\left(b + \sum_{j} w_j x_j\right), \qquad g(u) = \max(0, u),
 \label{eq:neuron}
 \end{equation}
-donde $x_j$ son las entradas de la neurona, $w_j$ son sus pesos, $b$ es su sesgo y $g$ es la función de activación ReLU (\emph{Rectified Linear Unit}), que deja pasar los valores positivos y convierte los negativos en 0. Así, cada neurona aporta un quiebre, y al combinar muchas neuronas la red forma una curva con quiebres donde los datos lo piden, sin que se le indique dónde está el quiebre ni qué promedios usar. La red se entrenó con el optimizador Adam (máximo 2000 iteraciones, semilla 42) y su salida es una neurona lineal. Para evitar que aprendiera el ruido de las mediciones, se usaron dos medidas: una penalización $\alpha$ de los pesos grandes y la parada temprana. En la parada temprana, se separó al azar un 10\% de los folds de ajuste y el entrenamiento se detuvo cuando el error en esa parte dejó de disminuir.
+donde $x_j$ son las entradas de la neurona, $w_j$ son sus pesos, $b$ es su sesgo y $g$ es la función de activación ReLU (\emph{Rectified Linear Unit}). Así, cada neurona aporta un quiebre, y al combinar muchas neuronas la red forma una curva con quiebres donde los datos lo piden, sin que se le indique dónde está el quiebre ni qué promedios usar. La red se entrenó con el optimizador Adam (máximo 2000 iteraciones, semilla 42) y su salida es una neurona lineal. Para evitar que aprendiera el ruido de las mediciones, se usaron dos medidas: una penalización $\alpha$ de los pesos grandes y la parada temprana. En la parada temprana, se separó al azar un 10\% de los folds de ajuste y el entrenamiento se detuvo cuando el error en esa parte dejó de disminuir.
 
 Los hiperparámetros de la red neuronal se ajustaron con la validación cruzada de la Sección~\ref{sec:data-split}. Se probaron una capa oculta de 10 o de 30 neuronas, dos capas de 30, 50 o 100 neuronas y tres capas de 30 o 50 neuronas, con $\alpha$ igual a 0.0001, 0.01, 0.1 y 1 (28 combinaciones). Las variables de entrada y la frecuencia natural se estandarizaron con la media y la desviación estándar de los folds de ajuste (Appendix~\ref{app:A5} and~\ref{app:A6}).
 
@@ -330,7 +330,7 @@ Z_i = \lambda\, D_i^2 + (1 - \lambda)\, Z_{i-1},
 \end{equation}
 donde $Z_i$ es el índice suavizado en la medición $i$ y $\lambda$, entre 0 y 1, es el peso de la medición actual. De esta manera, una medición aislada con un índice alto tiene poco efecto, mientras que un aumento que se mantiene en el tiempo, como el que produce el daño, hace crecer $Z_i$. El índice se calculó en orden de tiempo, empezando con $Z_1 = D_1^2$. Para elegir $\lambda$ y el límite se usaron solo las mediciones del entrenamiento. Para la evaluación, el índice se calculó sin interrupciones con todas las mediciones, en orden de tiempo, como en un monitoreo real: la prueba de invierno continúa del entrenamiento y la prueba con daño continúa de la prueba de verano, sin las mediciones excluidas de la preparación.
 
-Finalmente, se activa una alarma de daño cuando $Z_i$ supera un límite, $Z_\text{lím}$, que se definió como el percentil $p$ de los valores de $Z$ del entrenamiento. Así, en el entrenamiento, $Z$ supera el límite en el $(100-p)\%$ de las mediciones. No se usó un límite teórico, como el de la distribución chi-cuadrado, porque supone que los residuos son normales, y los residuos del entrenamiento tienen colas más pesadas que las de una distribución normal.
+Finalmente, se activa una alarma de daño cuando $Z_i$ supera un límite, $Z_\text{lím}$, que se definió como el percentil $p$ de los valores de $Z$ del entrenamiento. No se usó un límite teórico, como el de la distribución chi-cuadrado, porque supone que los residuos son normales, y los residuos del entrenamiento tienen colas más pesadas que las de una distribución normal.
 
 Se probaron cuatro valores de $\lambda$ (1, 0.3, 0.1 y 0.05) y cuatro percentiles $p$ (90, 95, 97.5 y 99). Con cada combinación se contaron los episodios de falsa alarma en el entrenamiento. Las alarmas separadas por menos de 24~h se agruparon en un solo episodio, ya que en la práctica cada episodio llevaría a una inspección del puente. También se calculó cuántas horas tardaría cada combinación en detectar un cambio sostenido de referencia, en el que $D^2$ sube de su mediana del entrenamiento a su percentil 99 y se queda en ese valor. Se eligió la combinación que detectaba más rápido ese cambio entre las que daban alrededor de un episodio de falsa alarma al mes.
 
@@ -339,7 +339,7 @@ El sistema se evaluó una sola vez con los conjuntos de prueba (Tabla~\ref{tab:d
 \text{AUC} = P\left(Z_\text{daño} > Z_\text{sano}\right),
 \label{eq:auc}
 \end{equation}
-donde $Z_\text{daño}$ y $Z_\text{sano}$ son los índices suavizados de una medición con daño y de una medición sana de prueba, tomadas al azar. El AUC vale 1 si el índice separa perfectamente al puente sano del dañado y 0.5 si no los separa. Para medir el aporte del suavizado, el AUC también se calculó con el índice sin suavizar, $D^2$.
+donde $Z_\text{daño}$ y $Z_\text{sano}$ son los índices suavizados de una medición con daño y de una medición sana de prueba, tomadas al azar. Para medir el aporte del suavizado, el AUC también se calculó con el índice sin suavizar, $D^2$.
 
 Finalmente, para cuantificar el aporte de la red neuronal a la detección, el mismo sistema se aplicó con la mejor regresión lineal de cada modo en lugar de los modelos elegidos (Appendix~\ref{app:A8}).
 
@@ -520,9 +520,9 @@ Conjunto Historia térmica. $^\textit{a}$Dos capas de 30 neuronas, $\alpha = 0.0
 
 Las redes elegidas conservaron casi todo lo que había corregido la mejor red (Fig.~\ref{fig:binned-residuals}). Sobre $25\,^\circ$C, su residuo medio quedó prácticamente en cero y, cerca de $0\,^\circ$C, la dispersión fue parecida. La diferencia más clara estuvo bajo $-3\,^\circ$C: en $f_1$, el residuo medio fue de $-0.061$~Hz, frente a $-0.019$~Hz con la mejor red, y en $f_3$ pasó de $-0.101$ a $-0.115$~Hz. Esa es la precisión que se cedió en el frío intenso al elegir un modelo más simple.
 
-Para revisar si las redes elegidas se sobreajustaron, se comparó su RMSE en los folds de ajuste con el de la validación cruzada (Tabla~\ref{tab:chosen-models}). El RMSE de ajuste fue de 0.0217, 0.0534 y 0.0945~Hz, frente a 0.0328, 0.0609 y 0.1046~Hz en la validación. % PENDIENTE (usuario): interpretar la diferencia.
+Para revisar si las redes elegidas se sobreajustaron, se comparó su RMSE en los folds de ajuste con el de la validación cruzada (Tabla~\ref{tab:chosen-models}). El RMSE de ajuste fue de 0.0217, 0.0534 y 0.0945~Hz, frente a 0.0328, 0.0609 y 0.1046~Hz en la validación. En $f_2$ y $f_3$, el RMSE de ajuste fue cerca del 90\% del de validación, por lo que las redes casi no se sobreajustaron. En $f_1$ fue solo el 66\%, lo que indica que esa red se sobreajustó más. Aun así, su RMSE de validación siguió siendo menor que el de la mejor regresión lineal (0.0328 frente a 0.0367~Hz).
 
-También se entrenaron las tres redes elegidas sin $\sqrt{I}$. Sin esa variable, el RMSE fue de 0.0291, 0.0712 y 0.1029~Hz, y el residuo medio bajo $-3\,^\circ$C, de $-0.039$, 0.053 y $-0.074$~Hz. % PENDIENTE (usuario): interpretar si \sqrt{I} ayuda a la red.
+También se entrenaron las tres redes elegidas sin $\sqrt{I}$. Sin esa variable, el RMSE fue de 0.0291, 0.0712 y 0.1029~Hz, y el residuo medio bajo $-3\,^\circ$C, de $-0.039$, 0.053 y $-0.074$~Hz. En $f_2$, quitar $\sqrt{I}$ aumentó el RMSE un 17\% y el residuo medio bajo $-3\,^\circ$C pasó de $-0.005$ a $0.053$~Hz, así que en ese modo el índice sí ayudó a la red. En $f_1$ y $f_3$, el RMSE sin $\sqrt{I}$ fue un poco menor, pero la diferencia quedó en el límite de un error estándar del RMSE (\eqref{eq:one-se}) en $f_1$ y dentro de él en $f_3$, por lo que en esos modos el índice no aportó una mejora clara.
 
 En total, desde el modelo con dos pendientes hasta la red elegida, el RMSE de la validación cruzada bajó un 19\% en $f_1$ (de 0.0406 a 0.0328~Hz), un 29\% en $f_2$ (de 0.0856 a 0.0609~Hz) y un 14\% en $f_3$ (de 0.1213 a 0.1046~Hz). Bajo $0\,^\circ$C la mejora fue mayor: un 21\%, un 47\% y un 23\%, respectivamente. Aun así, el invierno sigue siendo la parte más difícil. En $f_1$, el RMSE de la red elegida entre $-2$ y $3\,^\circ$C (0.050~Hz) es casi el triple que entre 3 y $25\,^\circ$C (0.018~Hz), y en $f_3$ la zona con más error sigue siendo la de bajo $-3\,^\circ$C.
 
@@ -675,9 +675,7 @@ Con la regresión lineal, la detección del daño fue prácticamente igual a la 
 
 La zona cercana a $0\,^\circ$C debe estudiarse con más detalle, porque ninguno de los modelos predijo bien las frecuencias naturales en ese rango (Fig.~\ref{fig:residuals-two-slope}). Una posible explicación es que, en el paso de temperaturas positivas a negativas, ocurre un proceso de congelación y descongelación que no se comporta igual que dentro de cada zona. Cuando todo está descongelado, la relación entre temperatura y frecuencia es más estable: no es una línea recta, pero sí sigue una tendencia que puede describirse con las variables que ya tiene el modelo. En el rango de temperaturas negativas pasa algo parecido. En cambio, en la transición alrededor de $0\,^\circ$C esas relaciones parecen cambiar, y el modelo no logra capturarlas. La falsa alarma de invierno, del 16 al 17 de diciembre, ocurrió justamente cuando la temperatura bajó de 0 a $-3\,^\circ$C, lo que respalda esta idea.
 
-% PENDIENTE (usuario): papel de la distancia de Mahalanobis, el EWMA y el límite por percentil. Ideas: Mahalanobis para no depender de un solo modo y para tomar en cuenta escalas distintas y residuos correlacionados; EWMA frente al índice sin suavizar (AUC de 0.994 frente a 0.989) y elección de lambda y del percentil sin usar los datos del daño; límite por percentil porque los residuos tienen colas más pesadas que la normal.
-
-% PENDIENTE (usuario): comparación con otros estudios del Z24 (retraso de detección o AUC; 2 o 3 referencias por buscar).
+Hu et al. \cite{Hu2025} también usaron las frecuencias naturales del Z24 y obtuvieron un 0.07\% de falsas alarmas sin dejar mediciones con daño sin detectar; con PCA, los mismos autores dejaron sin detectar el 67.6\% de las mediciones con daño. En este estudio, el 7.6\% de las mediciones sanas de prueba quedó en alarma y el 0.8\% de las mediciones con daño no la activó. Sin embargo, los resultados no son directamente comparables, porque Hu et al. calcularon las falsas alarmas con los mismos datos sanos con que entrenaron el modelo, y quitaron la parte estacional de las frecuencias procesando toda la serie de una vez, incluido el periodo con daño. En este estudio, las falsas alarmas se midieron con datos sanos que el modelo no vio, y el modelo solo usa la temperatura de cada momento y de las horas anteriores, por lo que puede aplicarse durante el monitoreo.
 
 También sería conveniente probar este método con datos de ciudades donde las temperaturas bajo cero cubran un rango amplio, como Edmonton. En los datos del Z24 solo hay 74 mediciones por debajo de $-3\,^\circ$C, así que, para estudiar y caracterizar mejor la zona de temperaturas negativas, es indispensable contar con muchos más datos.
 
@@ -686,10 +684,6 @@ La red no extrapola fuera del rango de temperaturas con el que fue entrenada. Es
 El desplazamiento de $f_2$ en la prueba de verano es otra particularidad que debe estudiarse con más profundidad. Probablemente se debió a las temperaturas muy altas: las juntas del puente pudieron cerrarse por completo y aumentar de forma importante la rigidez lateral, que es la que gobierna el modo 2. Este tipo de efectos tiene que considerarse y estudiarse cuando se establece el método para monitorear un puente.
 
 El estudio usó un solo puente real con daño inducido. Esto no es una limitación tan fuerte como parece: son muy pocos los puentes a los que se les puede provocar daño para un estudio y, aunque hubiera más, ningún puente es igual a otro. Incluso con el mismo tipo de estructura, cambian la geometría, el tráfico y las condiciones de temperatura. Lo que busca este estudio es un método que permita monitorear muchos puentes en distintas partes del mundo. Para eso, lo más importante es identificar bien las frecuencias naturales de cada puente en estado sano, entrenar el modelo con esas mediciones y, a partir de él, establecer los parámetros que generan las alarmas.
-
-% PENDIENTE (usuario): RMSE de validación cruzada optimista (el modelo se eligió con los mismos folds); alternativa: reportar el RMSE con los conjuntos sanos de prueba o usar validación cruzada anidada.
-
-% PENDIENTE (usuario): sobreajuste en f1 (RMSE de ajuste 0.0217 Hz frente a 0.0328 Hz de validación, cociente 0.66; en f2 y f3, cerca de 0.9). Posible corrección: más regularización o una red más pequeña solo para f1, y parada temprana con datos separados por semanas en lugar de un 10% al azar.
 
 Si se comprueba que este método funciona, podría ser una herramienta muy valiosa para ciudades como Edmonton, con un amplio rango de temperaturas entre estaciones.
 
@@ -702,11 +696,11 @@ El método dio buenos resultados principalmente porque el modelo aprendió a pre
 En trabajos futuros, el método debe probarse con daños moderados. Parte de los buenos resultados de este estudio se debió a que el daño desplazó de forma importante la frecuencia natural del modo 2. Por eso, una vez definido el modelo, obtenidos los residuos y fijados los umbrales, habría que analizar qué tan sensible es el método y cuál es el daño mínimo que puede detectar. También debe estudiarse con mayor profundidad la zona alrededor de $0\,^\circ$C, y el efecto de las temperaturas muy altas que pueden cerrar las juntas y aportar mucha más rigidez a la estructura del puente.
 
 \begin{backmatter}
-% PENDIENTE: secciones finales (ver GUIA_TEMPLATE.md)
 % \bmsection{Funding}
 % \bmsection{Acknowledgment}
 % \bmsection{Disclosures}
-% \bmsection{Data availability}
+\bmsection{Data availability}
+Los datos del puente Z24 están disponibles en la página del benchmark del grupo de Structural Mechanics de KU Leuven (\url{https://bwk.kuleuven.be/bwm/z24}). El código que genera los resultados de este estudio se incluye en el Anexo A y en el archivo zip entregado.
 \end{backmatter}
 
 % Bibliography

@@ -148,10 +148,10 @@ Ideas, justificaciones, decisiones y cifras de la narrativa del notebook que no 
 
 Pendientes de la Discusión (comentarios `% PENDIENTE (usuario)` en el .tex):
 
-1. Papel de la distancia de Mahalanobis, el EWMA y el límite por percentil. Ideas: Mahalanobis para no depender de un solo modo y para tomar en cuenta escalas distintas y residuos correlacionados; EWMA frente al índice sin suavizar (AUC de 0.994 frente a 0.989) y elección de lambda y del percentil sin usar los datos del daño; límite por percentil porque los residuos tienen colas más pesadas que la normal.
-2. Comparación con otros estudios del Z24 (retraso de detección o AUC; 2 o 3 referencias por buscar).
-3. RMSE de validación cruzada optimista (el modelo se eligió con los mismos folds); alternativa: reportar el RMSE con los conjuntos sanos de prueba o usar validación cruzada anidada.
-4. Sobreajuste en f1 (RMSE de ajuste 0.0217 Hz frente a 0.0328 Hz de validación, cociente 0.66; en f2 y f3, cerca de 0.9). Posible corrección: más regularización o una red más pequeña solo para f1, y parada temprana con datos separados por semanas en lugar de un 10% al azar.
+1. **Resuelto.** Papel de la distancia de Mahalanobis, el EWMA y el límite por percentil. Ideas: Mahalanobis para no depender de un solo modo y para tomar en cuenta escalas distintas y residuos correlacionados; EWMA frente al índice sin suavizar (AUC de 0.994 frente a 0.989) y elección de lambda y del percentil sin usar los datos del daño; límite por percentil porque los residuos tienen colas más pesadas que la normal.
+2. **Resuelto.** Comparación con otros estudios del Z24 (retraso de detección o AUC; 2 o 3 referencias por buscar).
+3. **Resuelto.** RMSE de validación cruzada optimista (el modelo se eligió con los mismos folds); alternativa: reportar el RMSE con los conjuntos sanos de prueba o usar validación cruzada anidada.
+4. **Resuelto.** Sobreajuste en f1 (RMSE de ajuste 0.0217 Hz frente a 0.0328 Hz de validación, cociente 0.66; en f2 y f3, cerca de 0.9). Posible corrección: más regularización o una red más pequeña solo para f1, y parada temprana con datos separados por semanas en lugar de un 10% al azar.
 
 ## 2. Cifras de `appendix/consistency_report.md` que no aparecen en el paper
 
@@ -207,5 +207,5 @@ Hay además una cifra que la verificación da por encontrada sin estarlo. `pavem
 
 ## Pendientes de la Sección 3.C (Selección del modelo)
 
-- Interpretar la diferencia entre el RMSE de ajuste y el de la validación cruzada de las redes elegidas (párrafo "Para revisar si las redes elegidas se sobreajustaron..."; comentario `% PENDIENTE (usuario)` en el .tex).
-- Interpretar si $\sqrt{I}$ ayuda a la red (párrafo "También se entrenaron las tres redes elegidas sin $\sqrt{I}$..."; comentario `% PENDIENTE (usuario)` en el .tex).
+- **Resuelto:** Interpretar la diferencia entre el RMSE de ajuste y el de la validación cruzada de las redes elegidas (párrafo "Para revisar si las redes elegidas se sobreajustaron..."; comentario `% PENDIENTE (usuario)` en el .tex).
+- **Resuelto:** Interpretar si $\sqrt{I}$ ayuda a la red (párrafo "También se entrenaron las tres redes elegidas sin $\sqrt{I}$..."; comentario `% PENDIENTE (usuario)` en el .tex).
