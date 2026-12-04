@@ -4,6 +4,8 @@ Proyecto final de *CIV E 779 – Machine Learning for Engineers* (University of 
 
 Esta carpeta contiene todo lo necesario para reproducir los resultados del informe y generar los entregables.
 
+**La entrega es la versión en inglés** (archivos `_en`): el informe `paper/z24_early_damage_detection_en.tex` y el notebook `notebook/z24_damage_detection_en.ipynb`. Las versiones en español (`paper/z24_early_damage_detection.tex` y `notebook/z24_damage_detection.ipynb`) quedan como respaldo; el notebook en español es además el que ejecuta `paper_results.ipynb` para escribir `results/` (mismo código y resultados).
+
 ## Estructura
 
 ```
@@ -23,13 +25,14 @@ final-project-z24/
                                  inglés usa mlp_cross_validation_short_en.csv (mismos números)
   results/         tablas, resultados de cada medición y key_numbers.json (los genera paper_results.ipynb)
   paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md;
-                   z24_early_damage_detection_en.tex es la traducción al inglés del informe (el original en
-                   español no cambia)
+                   z24_early_damage_detection_en.tex es el informe entregado (en inglés) y
+                   z24_early_damage_detection.tex, el original en español (respaldo)
   appendix/        mapping.csv y, generados: notebook.pdf (el notebook exportado), appendix_code.tex (anexo del
                    paper: las páginas de notebook.pdf), appendix_code_only.tex (versión anterior, solo código)
                    y consistency_report.md
   tools/           build_appendix.py, check_consistency.py, build_zip.py
-  deliverables/    z24_report.pdf y z24_source_code.zip (generados, no editar a mano)
+  deliverables/    z24_report.pdf (copia de paper/z24_early_damage_detection_en.pdf) y z24_source_code.zip
+                   (generados, no editar a mano)
 ```
 
 ## Instalación
@@ -53,9 +56,9 @@ Todos los comandos se ejecutan desde la carpeta `final-project-z24/`.
 2. Resultados y figuras del paper (vuelve a ejecutar el entregable dentro):
    `jupyter nbconvert --to notebook --execute --inplace notebook/paper_results.ipynb`
 3. Anexo: `python tools/build_appendix.py`. Exporta la copia en inglés del notebook a `appendix/notebook.pdf` con `../export_pdf.py`, usando los parámetros de ese script salvo el tamaño de página (Letter, como el paper) y un CSS que quita los espacios arriba de cada elemento. Después escribe `appendix/appendix_code.tex`, que inserta esas páginas en el paper con la etiqueta `app:An` de cada bloque.
-4. Informe: `cd paper`, `latexmk -pdf z24_early_damage_detection.tex`, `cd ..`
-5. Verificación: `python tools/check_consistency.py` (informe en `appendix/consistency_report.md`)
-6. Entregables: `python tools/build_zip.py` y copiar `paper/z24_early_damage_detection.pdf` a `deliverables/z24_report.pdf`
+4. Informe (versión en inglés, la entregada): `cd paper`, `latexmk -pdf z24_early_damage_detection_en.tex`, `cd ..`
+5. Verificación: `python tools/check_consistency.py`. Compara `results/key_numbers.json` con `paper/z24_early_damage_detection_en.tex` (informe en `appendix/consistency_report.md`)
+6. Entregables: `python tools/build_zip.py` (código, datos, resultados, anexo y el paper en inglés con su clase, estilos y figuras; el PDF del notebook en inglés va también como `notebook/z24_damage_detection_en.pdf`) y copiar `paper/z24_early_damage_detection_en.pdf` a `deliverables/z24_report.pdf`
 
 ## Correspondencia entre el paper y el anexo
 

@@ -10,7 +10,7 @@ import csv
 import json
 import re
 
-TEX_FILE = "paper/z24_early_damage_detection.tex"
+TEX_FILE = "paper/z24_early_damage_detection_en.tex"      # English version of the paper (the one submitted)
 KEY_NUMBERS_FILE = "results/key_numbers.json"
 MAPPING_FILE = "appendix/mapping.csv"
 NOTEBOOK_FILE = "notebook/z24_damage_detection.ipynb"
@@ -20,6 +20,10 @@ with open(TEX_FILE, encoding="utf-8") as file:
     tex = file.read()
 with open(KEY_NUMBERS_FILE, encoding="utf-8") as file:
     key_numbers = json.load(file)
+
+# key_numbers.json gives some parts of the paper by the title of their subsection in the Spanish version;
+# this is the title of the same subsection in the English version
+ENGLISH_SUBSECTION_TITLES = {"Limpieza de datos": "Data cleaning"}
 
 # Commands that start a new part of the paper
 HEADINGS = ["\\section", "\\subsection", "\\subsubsection", "\\begin{backmatter}", "\\appendix"]
@@ -48,7 +52,10 @@ def part_of_paper(paper_ref):
         start = tex.find("\\label{" + paper_ref + "}")
         end = next_heading(start)
     elif paper_ref.startswith("subsection:"):
-        start = tex.find("\\subsection{" + paper_ref[len("subsection:"):] + "}")
+        title = paper_ref[len("subsection:"):]
+        if title in ENGLISH_SUBSECTION_TITLES:
+            title = ENGLISH_SUBSECTION_TITLES[title]
+        start = tex.find("\\subsection{" + title + "}")
         end = next_heading(start + 1)
     else:
         raise ValueError(f"Unknown paper_ref: {paper_ref}")

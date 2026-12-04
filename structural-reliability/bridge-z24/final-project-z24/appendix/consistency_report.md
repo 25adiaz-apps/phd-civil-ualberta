@@ -1,10 +1,10 @@
 # Consistency report
 
-Paper: `paper/z24_early_damage_detection.tex`. Numbers: `results/key_numbers.json`. Correspondence: `appendix/mapping.csv`.
+Paper: `paper/z24_early_damage_detection_en.tex`. Numbers: `results/key_numbers.json`. Correspondence: `appendix/mapping.csv`.
 
 ## 1. Numbers of the notebook in the paper
 
-415 of 453 numbers appear in the paper as calculated.
+416 of 453 numbers appear in the paper as calculated.
 
 Numbers not found, written with the decimals of the paper, in the part of the paper where they are quoted (check the text: the paper may give a different value, round it differently or describe it in words):
 
@@ -12,7 +12,6 @@ Numbers not found, written with the decimals of the paper, in the part of the pa
 |---|---|---|
 | `preparation_median_change_f2_percent` | -4.7 | `subsection:Limpieza de datos` |
 | `training_below_zero_percent` | 16 | `sec:selection-criterion` |
-| `pavement_2s_rmse_ratio_below_above_f1` | 3.1 | `sec:results-initial` |
 | `two_slope_theta2_f1` | -0.0855 | `sec:results-initial` |
 | `pavement_2s_rmse_ratio_below_above_f2` | 2.1 | `sec:results-initial` |
 | `two_slope_theta2_f2` | -0.1203 | `sec:results-initial` |
