@@ -33,6 +33,6 @@ Reglas para trabajar en esta carpeta. Se suman a las del `CLAUDE.md` de la raíz
 ## Forma de trabajo
 
 - Respuestas en el chat en español, cortas. Hacer exactamente lo que se pide.
-- En el paper (`paper/`) no redactar texto por cuenta propia: solo dar forma al texto dictado y agregar exactamente los elementos pedidos. No traducir el paper.
+- En el paper (`paper/`) no redactar texto por cuenta propia: solo dar forma al texto dictado y agregar exactamente los elementos pedidos. El original en español (`z24_early_damage_detection.tex`) no se traduce; la traducción al inglés, pedida por el usuario, es la copia `paper/z24_early_damage_detection_en.tex` (mismos números, referencias, tablas y figuras).
 - No modificar, mover ni borrar archivos fuera de esta carpeta. Antes de cada commit, `git status` y confirmar que los cambios propios están solo en esta carpeta; commit y push solo de esta carpeta.
 - Después de cambiar el notebook: ejecutarlo (`jupyter nbconvert --to notebook --execute --inplace ...`), revisar el código de salida y volver a generar `results/`, figuras, anexo, PDF y verificación.

@@ -1,0 +1,723 @@
+% English translation of z24_early_damage_detection.tex (the Spanish original is kept unchanged)
+\documentclass[9pt,twocolumn,twoside]{opticajnl}
+\journal{opticajournal} % use for journal or Optica Open submissions
+\renewcommand*{\journalshorttype}{CIV E 779 -- Final Project}
+
+% See template introduction for guidance on setting shortarticle option
+\setboolean{shortarticle}{true}
+% true = letter/tutorial
+% false = research/review article
+
+% ONLY applicable for journal submission shortarticle types:
+% When \setboolean{shortarticle}{true}
+% then \setboolean{memo}{true} will print "Memorandum" on title page header
+% Otherwise header will remain as "Letter"
+% \setboolean{memo}{true}
+
+\usepackage{lineno}
+%\linenumbers % Turn off line numbering for Optica Open preprint submissions.
+\usepackage{listings} % Code of the appendix, code-only version (../appendix/appendix_code_only.tex)
+\usepackage{pdfpages} % Appendix: pages of the PDF of the notebook (../appendix/appendix_code.tex)
+\raggedbottom % Leave empty space at the bottom of a column instead of stretching the space between paragraphs
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt} % Space between a float at the top of a column and the text
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}    % Space around a float placed inside the text ([H])
+% More floats per page, so that figures and tables stay close to the text that cites them
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+
+\doi{} % Course project report, not a publication: no DOI line under the abstract
+
+\title{Removal of temperature effects with machine learning for early damage detection in the Z24 bridge}
+
+\author[1,*]{Amilcar Abdiel Díaz García}
+
+\affil[1]{Department of Civil and Environmental Engineering, University of Alberta, Edmonton, AB, Canada}
+
+\affil[*]{adiazgar@ualberta.ca}
+
+\begin{abstract}
+Temperature changes can cause variations in the natural frequencies of a healthy bridge larger than those produced by moderate damage, which, under certain conditions, could generate false alarms or hide damage in the monitoring of its structural health. This study explores whether machine learning models trained only with data from the healthy bridge can predict the natural frequencies of a bridge from temperature records, in order to use the difference between the measured and predicted frequencies as a damage indicator. Using data from the Z24 bridge, linear regression and neural network models were compared, validated through cross-validation with weekly time blocks, and the residuals were combined through the Mahalanobis distance and the EWMA. The neural networks, which include the temperature history, predicted the first three frequencies with an RMSE of 0.033, 0.061 and 0.105 Hz, and the system detected the damage 16.8 h after its onset, with an AUC of 0.994 and one false alarm episode in each test set of the healthy bridge.
+\end{abstract}
+
+\setboolean{displaycopyright}{false} % Do not include copyright or licensing information in submission.
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:introduction}
+
+Bridges deteriorate or become damaged over time, and late action can be costly or dangerous; therefore, structural health monitoring (SHM) seeks to detect these anomalies early, when repair is still less costly than rebuilding the structure \cite{AbdelWahab1999}. Considering that damage in bridges reduces the stiffness of the structure, and that dynamic properties such as natural frequencies and mode shapes are directly related to this stiffness \cite{AbdelWahab1999}, the identification of these properties is the first step of SHM in bridges \cite{Cronin2024}.
+
+However, conditions such as traffic variation, wind and temperature changes can cause scatter in the measured natural frequencies of a bridge \cite{Cross2013, Ralbovsky2010}, even larger than that produced by moderate damage, while the bridge remains healthy \cite{Peeters2001, Ralbovsky2010}. The problem arises when these variations hide the changes produced by damage \cite{Peeters2001}. In cities such as Edmonton, where temperature varies considerably between seasons, without an adequate monitoring strategy these changes can generate false alarms in summer, when the frequencies decrease, or hide damage in winter, when they increase \cite{Jin2016}.
+
+In addition, knowing the temperature that a city experiences at a given moment is not enough to estimate the natural frequencies of a healthy bridge. Several studies have found that the relationship between temperature and natural frequencies is not linear, but changes its behavior around 0~$^\circ$C \cite{Peeters2001, Ralbovsky2010, Jin2016}. In the Z24 bridge, this relationship can be approximately described by two straight lines with a breakpoint close to 0~$^\circ$C, an effect mainly attributed to the asphalt layer, which during cold periods contributes significantly to the stiffness of the structure \cite{Peeters2001}. Moreover, structures do not heat up or cool down uniformly \cite{Peeters2001}, so models that include the temperature history before a measurement describe the frequencies better than models that only consider the temperature at each instant \cite{Peeters2001, Peeters2001b}.
+
+Based on the above, the purpose of this study is to explore whether machine learning models can learn the effect of temperature variation on the stiffness of a bridge in order to adequately predict the natural frequencies expected in its healthy state, and then compare the predicted frequencies with the measured ones through statistical indicators, such as the Mahalanobis distance or the EWMA, for early damage detection. Using the difference between the measured frequencies and those predicted by a model trained with data from the healthy bridge as a damage indicator has been applied or proposed in previous studies \cite{Peeters2001, Ralbovsky2010, Jin2016, Cross2013}, and the Mahalanobis distance has been used to build damage detection thresholds \cite{Yao2012}.
+
+To this end, this study uses the data of the Z24 bridge measured in its healthy state to build linear regression and neural network models, trained and validated through cross-validation with weekly time blocks, and the data measured under damaged conditions to verify the damage detection models.
+
+\section{Methodology}
+\label{sec:methodology}
+
+The method compares the natural frequencies of each measurement with those predicted by a machine learning model trained with the healthy bridge, and triggers an alarm when the difference is larger than normal. For this, the alarm limit is defined with the scatter that the model cannot explain in the healthy bridge, which includes, among other causes, the errors in the estimation of the natural frequencies and the variability of traffic. Fig.~\ref{fig:method} summarizes the method used.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/method_flowchart}
+\caption{Diagram of the method. In blue, what is obtained with the measurements of the healthy bridge.}
+\label{fig:method}
+\end{figure}
+
+\subsection{Data}
+\label{sec:data}
+
+This study used the data measured on the Z24 bridge, in Switzerland, since they cover a wide range of climatic conditions, including temperatures below $0\,^\circ$C. These measurements were carried out by the Structural Mechanics group of KU Leuven (Belgium) and the data were published in \cite{Peeters2001}.
+
+The Z24 is a three-span post-tensioned concrete bridge, as shown in Fig.~\ref{fig:z24-bridge}, which also illustrates the positions where the sensors were placed.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/bridge_sensors}
+\caption{Z24 bridge and position of the sensors used in this study (diagram not to scale, approximate positions): (a) elevation, (b) plan view of the deck and (c) cross-section.}
+\label{fig:z24-bridge}
+\end{figure}
+
+The measurements taken by the research group include the accelerations of the bridge, the air temperature, the relative humidity, the rain, the wind speed and direction, the soil temperature next to the piers and the abutments, and the temperature at different points of the structure (pavement, upper and lower slabs, webs and sidewalks). These measurements were made every hour for almost a year, from 10 November 1997 to 10 September 1998 (5653 measurements). In each measurement, the accelerations were recorded for about 11 minutes (65\,536 samples at 100~Hz). During the first nine months the bridge was healthy. Then, starting on 11 August 1998, progressive damage was applied to it and the same measurements continued to be taken on the damaged bridge.
+
+For this study, only the accelerations, the pavement temperature and the temperature of the upper slab were taken into account to analyze the effect of temperature changes on the dynamic properties of the bridge. The temperature of the upper slab was only used to compare it with the pavement temperature as an input variable; the final models use only the pavement temperature.
+
+Of the 16 accelerometers installed, eight did not record information during the measurements, so they were discarded. Accelerometer 10 was also discarded, since in more than half of the measurements its signal stayed fixed at a constant value (no vibration). Therefore, the seven accelerometers of Table~\ref{tab:accelerometers} were used.
+
+The natural frequencies of the first three modes of the bridge were obtained from the measured accelerations, with the frequency domain decomposition (FDD) method \cite{Brincker2001}. However, since an identified frequency does not always correspond to the mode being sought, only the frequencies whose mode shape resembled that of the healthy bridge were accepted. For this check, a MAC (\emph{Modal Assurance Criterion}) of at least 0.7 was used as the criterion. The modes that did not meet it were left unidentified in the corresponding measurement. The identified natural frequencies, close to 4.0, 5.2 and 10.0~Hz, agree with those reported for modes 1, 2 and 3 of the Z24 \cite{Maeck2003}.
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Accelerometers used in this study}
+\small
+\begin{tabular}{lll}
+\hline
+Channel & Location & Direction \\
+\hline
+03 & Pier, top & Longitudinal \\
+05 & Deck, north edge, Utzenstorf side & Vertical \\
+06 & Deck, Utzenstorf side & Longitudinal \\
+07 & Deck, north edge, Koppigen side & Vertical \\
+12 & Deck, north edge, Koppigen side & Vertical \\
+14 & Deck, Koppigen end & Transverse \\
+16 & Deck, Utzenstorf side & Transverse \\
+\hline
+\end{tabular}
+  \label{tab:accelerometers}
+\end{table}
+
+As shown in Fig.~\ref{fig:frequency-temperature}, temperature changes significantly affect the natural frequencies of the bridge. In addition, an apparently bilinear relationship is observed between the natural frequencies and the pavement temperature, with a breakpoint right at $0\,^\circ$C, as found by Peeters and De Roeck \cite{Peeters2001}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/frequency_vs_temperature}
+\caption{Natural frequency versus pavement temperature, healthy bridge (10.11.1997 to 04.08.1998): (a) mode 1, (b) mode 2 and (c) mode 3. The dashed line marks $0\,^\circ$C.}
+\label{fig:frequency-temperature}
+\end{figure}
+
+Table~\ref{tab:temperature-range} shows the range of temperatures measured with the healthy bridge, by season. As shown, during the winter the pavement temperature was below $0\,^\circ$C in 38\% of the measurements (Appendix~\ref{app:A1}).
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Temperatures measured with the healthy bridge, by season (10.11.1997 to 04.08.1998)}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrrrr}
+\hline
+ & & \multicolumn{3}{c}{Pavement ($^\circ$C)} & \multicolumn{3}{c}{Upper slab ($^\circ$C)} & $<0\,^\circ$C \\
+Season & $n$ & Min. & Mean & Max. & Min. & Mean & Max. & (\%) \\
+\hline
+Autumn & 490 & $-0.3$ & 3.5 & 8.2 & $-0.5$ & 3.2 & 7.2 & 3.7 \\
+Winter & 2043 & $-6.7$ & 2.0 & 13.9 & $-5.4$ & 1.9 & 9.3 & 38.0 \\
+Spring & 1227 & $-0.5$ & 10.4 & 31.0 & 0.1 & 8.4 & 22.0 & 0.3 \\
+Summer & 1061 & 15.0 & 26.3 & 40.4 & 15.0 & 22.5 & 32.0 & 0.0 \\
+\hline
+Total & 4821 & $-6.7$ & 9.6 & 40.4 & $-5.4$ & 8.2 & 32.0 & 16.6 \\
+\hline
+\end{tabular}
+  \label{tab:temperature-range}
+
+\smallskip
+\footnotesize
+$n$: total number of hourly measurements (including the incomplete measurements discarded in Section~\ref{sec:cleaning}). The last column is the percentage of measurements with the pavement temperature below $0\,^\circ$C.
+\end{table}
+
+\subsection{Data cleaning}
+\label{sec:cleaning}
+
+During the study there was a period in which the bridge was prepared for the application of the progressive damage. In that period, with pavement temperatures between 20 and $35\,^\circ$C, the median of the natural frequency of mode 2 decreased by 4.7\% with respect to that of the healthy bridge and remained so during the whole preparation (Fig.~\ref{fig:damage-preparation}b and e), while the medians of modes 1 and 3 remained practically unchanged ($-0.4$ and $-0.6\%$), although their scatter increased, especially on 6 and 7 August (Fig.~\ref{fig:damage-preparation}d and f). An increase in the mass of the bridge would have lowered the three natural frequencies; that one decreases and the others do not indicates that there was a change in the distribution of the stiffnesses of the bridge. Therefore, it was decided to discard the 158 measurements from 5 to 11 August 1998 from the training, the validation and the test, since they represent neither the normal variation of the healthy bridge under normal environmental and traffic conditions, nor the damage to be detected.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/damage_preparation}
+\caption{Natural frequencies of the healthy bridge (10.11.1997 to 04.08.1998) and of the period of preparation for the damage (05.08 to 11.08.1998). Top, versus the pavement temperature: (a) mode 1, (b) mode 2 and (c) mode 3; the dashed line marks $0\,^\circ$C. Bottom, in time from 15.07.1998: (d) mode 1, (e) mode 2 and (f) mode 3.}
+\label{fig:damage-preparation}
+\end{figure*}
+
+The incomplete measurements were also discarded, that is, those that lacked any of the three natural frequencies or any of the two temperatures (472 of the 5653 measurements: 244 of the healthy bridge, 48 of the preparation and 180 of the damaged bridge) (Appendix~\ref{app:A2}).
+
+Outliers, such as frequencies very far from the rest, were not removed, because in real monitoring these outlying measurements can also occur and removing them manually may not be the most practical option. Therefore, both the model and the alarm limit had to be calibrated with the same data quality that the monitoring would have.
+
+\subsection{Data split and validation}
+\label{sec:data-split}
+
+The machine learning models were tested both with the healthy bridge, where they should not indicate damage, and with the damaged bridge, where they should indicate it as early as possible. Considering this, the test dataset is composed of the measurements of the damaged bridge, a period of measurements of the healthy bridge right before the preparation for the damage, and another period of measurements of the healthy bridge in winter, which includes temperatures below $0\,^\circ$C. For the winter test, three pairs of weeks with moderate frost were compared, without the coldest frost, so that the test stayed within the temperature range of the training. The weeks from 15 to 28 December 1997 were chosen, since they leave in the training the largest number of measurements below $0\,^\circ$C (643, versus 573 and 581) and, at the same time, allow testing the healthy bridge with 82 measurements below $0\,^\circ$C.
+
+For the cross-validation, the training and validation dataset was divided into 5 folds. These folds were not formed at random with individual measurements, since the natural frequencies of two consecutive measurements are very similar and the purpose is that the model can predict the natural frequencies of the healthy bridge on days it has not seen before. To achieve this, the folds were formed with time blocks assigned in turns. Blocks of one week and of one month were compared, and the one-week blocks were chosen, since they distribute the measurements below $0\,^\circ$C more evenly: between 101 and 207 per fold, versus between 4 and 245 with one-month blocks. Fig.~\ref{fig:data-split} shows the resulting folds.
+
+Table~\ref{tab:data-split} summarizes the data split used for the construction and testing of the machine learning models. In this way, the model is guaranteed to be trained and validated for the different temperature conditions measured, and it can also be tested both for summer temperatures and for winter temperatures with measurements that the model did not see during the training and validation stage (Appendix~\ref{app:A3}).
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/data_split}
+\caption{Data split over the pavement temperature. The shaded areas mark the blocks: training and validation, tests with the healthy bridge in winter (15.12 to 28.12.1997) and in summer (15.07 to 04.08.1998), preparation for the damage (excluded, 05.08 to 11.08.1998) and test with the damaged bridge (from 11.08.1998). The color of the points indicates the fold of each measurement (one-week blocks assigned in turns to 5 folds). The dashed line marks $0\,^\circ$C.}
+\label{fig:data-split}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Measurements of each set and of each fold}
+\small
+\begin{tabular}{lrr}
+\hline
+Set & Measurements & Below $0\,^\circ$C \\
+\hline
+Fold 1 & 677 & 101 \\
+Fold 2 & 650 & 109 \\
+Fold 3 & 955 & 207 \\
+Fold 4 & 833 & 120 \\
+Fold 5 & 818 & 106 \\
+Training and validation & 3933 & 643 \\
+\hline
+Test, healthy bridge (winter) & 320 & 82 \\
+Test, healthy bridge (summer) & 324 & 0 \\
+Preparation (excluded) & 158 & 0 \\
+Test, damaged bridge & 494 & 0 \\
+\hline
+\end{tabular}
+  \label{tab:data-split}
+
+\smallskip
+\footnotesize
+Measurements with the three natural frequencies and the temperatures of the pavement and of the upper slab; in the preparation, all the measurements are counted. Below $0\,^\circ$C: pavement temperature.
+\end{table}
+
+\subsection{Model of the healthy behavior}
+\label{sec:healthy-model}
+
+Because of the bilinear relationship observed in Fig.~\ref{fig:frequency-temperature}, the work started by testing a linear model with two slopes, one above $0\,^\circ$C and another below $0\,^\circ$C, that related the natural frequencies of the healthy bridge to the pavement temperature in each measurement. This model was also fitted with the temperature of the upper slab, to compare which of the two temperatures predicted the natural frequencies better. The residuals of that model were analyzed to decide whether the model was able to correctly predict the natural frequencies of the healthy bridge or whether other variables had to be considered or the model had to be changed. In each measurement, the residual is the difference between the measured natural frequency and the natural frequency predicted by the model:
+\begin{equation}
+r_{m,i} = f_{m,i} - \hat{f}_{m,i},
+\label{eq:residual}
+\end{equation}
+where $r_{m,i}$ is the residual of mode $m$ in measurement $i$, $f_{m,i}$ is the measured natural frequency and $\hat{f}_{m,i}$ is the predicted natural frequency.
+
+Then, other variables were added to represent the effect of the progressive cooling and heating of the structure (Section~\ref{sec:input-variables}). Next, with those variables, models more complex than the linear one were tested (Section~\ref{sec:candidate-models}). Finally, a model was chosen for each natural frequency with the criterion of Section~\ref{sec:selection-criterion}.
+
+\subsubsection{Input variables}
+\label{sec:input-variables}
+
+Considering that not the whole structure has the same temperature at all its points and only the temperature measurements at the surface of the pavement and in the upper slab were used, variables that represent the progressive cooling and heating of the structure were added. The first was the average of the pavement temperature over the last 6, 12, 24, 48, 72 and 168 hours, to represent the temperature history \cite{Peeters2001}. This average was calculated as
+
+\begin{equation}
+\bar{T}_{w,i} = \frac{1}{n_{w,i}} \sum_{j\,:\; t_i - w < t_j \le t_i} T_j,
+\label{eq:moving-average}
+\end{equation}
+where $\bar{T}{w,i}$ is the average of the last $w$ hours in measurement $i$, $T_j$ and $t_j$ are the temperature and the time of measurement $j$, and $n{w,i}$ is the number of measurements in the last $w$ hours. Since there were hours in which no measurements were taken, in those windows the average was calculated with the available measurements.
+
+The second was a freezing index, which accumulates the temperature multiplied by time:
+\begin{equation}
+I_i = \max\left(0,\; I_{i-1} - T_i\,\Delta t_i\right),
+\label{eq:freezing-index}
+\end{equation}
+where $I_i$ is the freezing index ($^\circ$C$\cdot$h) in measurement $i$ and $\Delta t_i$ is the number of hours since the previous measurement. The index started at zero at the beginning of the monitoring and, when there was a gap between two measurements, $\Delta t_i$ included the hours of the gap. Since the frozen depth grows approximately with $\sqrt{I}$ (Stefan equation \cite{Stefan1891}), adding $\sqrt{I}$ to the best linear regression of each mode was tested, and it was included as an input variable of the neural network.
+
+Table~\ref{tab:feature-sets} summarizes the sets of variables with which the models were tested (Appendix~\ref{app:A4}).
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Sets of input variables}
+\small
+\begin{tabular}{ll}
+\hline
+Set & Variables \\
+\hline
+Bilinear & $T$, $\min(T,0)$ \\
+Bilinear with history & $T$, $\min(T,0)$, $\bar{T}_w$, $\min(\bar{T}_w,0)$$^\textit{a}$ \\
+Bilinear with history & Bilinear with history$^\textit{b}$, $\sqrt{I}$ \\
+\quad and freezing & \\
+Thermal history & $T$, $\bar{T}_6$, $\bar{T}_{12}$, $\bar{T}_{24}$, $\bar{T}_{48}$, $\bar{T}_{72}$, $\bar{T}_{168}$, $\sqrt{I}$ \\
+\hline
+\end{tabular}
+  \label{tab:feature-sets}
+
+\smallskip
+\footnotesize
+$T$: pavement temperature; $\bar{T}_w$: average of the last $w$ hours (\eqref{eq:moving-average}); $I$: freezing index (\eqref{eq:freezing-index}). $^\textit{a}$With a single window $w$ (6, 12, 24, 48, 72 or 168 h) or with all six. $^\textit{b}$Only the best option of each mode.
+\end{table}
+
+\subsubsection{Candidate models}
+\label{sec:candidate-models}
+
+The models were tested in order of complexity, so that each model adds something that the previous one cannot do. The linear regression was tested with the sets Bilinear, Bilinear with history and Bilinear with history and freezing of Table~\ref{tab:feature-sets}, and the neural network, with the set Thermal history.
+
+The first candidate was a linear regression. In it, each input variable is multiplied by a parameter and the natural frequency is obtained by adding those products:
+\begin{equation}
+\hat{f} = \theta_0 + \sum_{j=1}^{p} \theta_j x_j,
+\label{eq:linear}
+\end{equation}
+where $x_j$ are the $p$ variables of the set and $\theta_j$ their parameters, fitted by least squares. In the Bilinear set, the parameter $\theta$ of the variable $\min(T,0)$ indicates how much the slope changes below $0\,^\circ$C.
+
+However, the linear regression can only represent the shape that its input variables already have: the breakpoint at $0\,^\circ$C of each term has to be given by hand, and it is necessary to choose which averages to use. Therefore, the second model was a neural network (multilayer perceptron), which learns the shape of the relationship from the data. Each neuron of the network calculates
+\begin{equation}
+z = g\left(b + \sum_{j} w_j x_j\right), \qquad g(u) = \max(0, u),
+\label{eq:neuron}
+\end{equation}
+where $x_j$ are the inputs of the neuron, $w_j$ are its weights, $b$ is its bias and $g$ is the ReLU (\emph{Rectified Linear Unit}) activation function. Thus, each neuron contributes a breakpoint, and by combining many neurons the network forms a curve with breakpoints where the data require them, without being told where the breakpoint is or which averages to use. The network was trained with the Adam optimizer (maximum 2000 iterations, seed 42) and its output is a linear neuron. To prevent it from learning the noise of the measurements, two measures were used: a penalty $\alpha$ on large weights and early stopping. In early stopping, 10\% of the fitting folds was set aside at random, and the training stopped when the error in that part stopped decreasing.
+
+The hyperparameters of the neural network were tuned with the cross-validation of Section~\ref{sec:data-split}. One hidden layer of 10 or 30 neurons, two layers of 30, 50 or 100 neurons and three layers of 30 or 50 neurons were tested, with $\alpha$ equal to 0.0001, 0.01, 0.1 and 1 (28 combinations). The input variables and the natural frequency were standardized with the mean and the standard deviation of the fitting folds (Appendix~\ref{app:A5} and~\ref{app:A6}).
+
+\subsubsection{Selection criterion}
+\label{sec:selection-criterion}
+
+The models were compared with the root mean square error (RMSE) of the cross-validation:
+\begin{equation}
+\text{RMSE} = \sqrt{\frac{1}{n} \sum_{i=1}^{n} r_i^2},
+\label{eq:rmse}
+\end{equation}
+where $n$ is the number of measurements and $r_i$ is the residual (\eqref{eq:residual}) of measurement $i$, calculated with the model trained without the fold to which that measurement belongs. Since a model was chosen for each natural frequency, the RMSE was calculated separately for each one. The RMSE of the measurements below and above $0\,^\circ$C was also separated. This separation was only used to see how accurate the model is under temperature conditions below and above $0\,^\circ$C; the selection was made with the total RMSE.
+
+Because the RMSE changes from one fold to another, a small difference between two models may be due only to how the data were split. In addition, when many candidates are compared, the lowest RMSE could be very optimistic. Therefore, the one-standard-error rule \cite{Breiman1984, Hastie2009} was used to choose the simplest model whose RMSE was below the threshold
+\begin{equation}
+\text{RMSE}_j \le \text{RMSE}_{\min} + \frac{s_{\min}}{\sqrt{k}},
+\label{eq:one-se}
+\end{equation}
+where $\text{RMSE}_j$ is the total RMSE of model $j$, $\text{RMSE}_{\min}$ is the lowest RMSE among all the candidates, $s_{\min}$ is the standard deviation of the RMSE of that best model in each fold and $k = 5$ is the number of folds. The ratio $s_{\min}/\sqrt{k}$ is the standard error of the RMSE of the best model. The simplest model was preferred because it has fewer parameters that can fit the noise.
+
+For each natural frequency there were 36 candidates: the 28 hyperparameter combinations of the neural network and 8 linear regressions, with the Bilinear set and with the Bilinear with history set (with each window or with all six). The set with freezing was not considered in this comparison because it did not improve the linear regression (Section~\ref{sec:results-models}).
+
+\subsection{Detection system}
+\label{sec:detection-system}
+
+Once the model of each natural frequency was chosen, the residuals (\eqref{eq:residual}) were used to detect the damage, following the steps of Fig.~\ref{fig:method}. If the bridge is healthy, the residuals only represent the normal scatter that the model cannot explain; if the bridge is damaged, the measured frequencies move away from the predicted ones and the residuals increase.
+
+For the training, the residuals of the cross-validation (Section~\ref{sec:selection-criterion}) were used; with them, the statistics of the healthy bridge were calculated and the smoothing and the alarm limit were chosen. For the test, the model was trained with all the training and validation measurements.
+
+Since the damage can affect the three natural frequencies differently, the three residuals of each measurement were combined into a single damage index with the squared Mahalanobis distance:
+\begin{equation}
+D_i^2 = \left(\mathbf{r}_i - \boldsymbol{\mu}\right)^\top \boldsymbol{\Sigma}^{-1} \left(\mathbf{r}_i - \boldsymbol{\mu}\right),
+\label{eq:mahalanobis}
+\end{equation}
+where $\mathbf{r}_i = [r_{1,i},\, r_{2,i},\, r_{3,i}]^\top$ are the residuals of the three natural frequencies in measurement $i$, and $\boldsymbol{\mu}$ and $\boldsymbol{\Sigma}$ are the mean and the covariance matrix of the training residuals. Unlike the Euclidean distance, the Mahalanobis distance takes into account that each residual has a different scatter and that the residuals can be correlated with each other.
+
+However, the damage index of a single measurement can be high because of an error in the identification of the frequencies, without the bridge being damaged. Therefore, the index was smoothed in time with an exponentially weighted moving average (EWMA):
+\begin{equation}
+Z_i = \lambda\, D_i^2 + (1 - \lambda)\, Z_{i-1},
+\label{eq:ewma}
+\end{equation}
+where $Z_i$ is the smoothed index in measurement $i$ and $\lambda$, between 0 and 1, is the weight of the current measurement. In this way, an isolated measurement with a high index has little effect, while an increase that is sustained in time, such as the one produced by damage, makes $Z_i$ grow. The index was calculated in time order, starting with $Z_1 = D_1^2$. Only the training measurements were used to choose $\lambda$ and the limit. For the evaluation, the index was calculated without interruptions with all the measurements, in time order, as in real monitoring: the winter test continues from the training and the damage test continues from the summer test, without the excluded measurements of the preparation.
+
+Finally, a damage alarm is triggered when $Z_i$ exceeds a limit, $Z_\text{lim}$, which was defined as the percentile $p$ of the $Z$ values of the training. A theoretical limit, such as that of the chi-square distribution, was not used, because it assumes that the residuals are normal, and the training residuals have heavier tails than those of a normal distribution.
+
+Four values of $\lambda$ (1, 0.3, 0.1 and 0.05) and four percentiles $p$ (90, 95, 97.5 and 99) were tested. With each combination, the false alarm episodes in the training were counted. Alarms separated by less than 24~h were grouped into a single episode, since in practice each episode would lead to an inspection of the bridge. It was also calculated how many hours each combination would take to detect a sustained reference change, in which $D^2$ rises from its training median to its 99th percentile and stays at that value. The combination that detected that change fastest among those that gave about one false alarm episode per month was chosen.
+
+The system was evaluated only once with the test sets (Table~\ref{tab:data-split}), through the number of measurements and of false alarm episodes with the healthy bridge, the time between the onset of the damage (first lowering of the pier, on 11.08.1998 at 13:15) and the first alarm, and the ROC (\emph{Receiver Operating Characteristic}) curve. The ROC curve shows, for each possible limit, the fraction of damaged measurements in alarm versus the fraction of healthy test measurements in alarm. The area under this curve (AUC) is the probability that a damaged measurement has a higher index than a healthy measurement:
+\begin{equation}
+\text{AUC} = P\left(Z_\text{damaged} > Z_\text{healthy}\right),
+\label{eq:auc}
+\end{equation}
+where $Z_\text{damaged}$ and $Z_\text{healthy}$ are the smoothed indices of a damaged measurement and of a healthy test measurement, taken at random. To measure the contribution of the smoothing, the AUC was also calculated with the unsmoothed index, $D^2$.
+
+Finally, to quantify the contribution of the neural network to the detection, the same system was applied with the best linear regression of each mode instead of the chosen models (Appendix~\ref{app:A8}).
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Initial model and residual analysis}
+\label{sec:results-initial}
+
+Table~\ref{tab:two-slope-rmse} shows the cross-validation RMSE of the two-slope model. With the pavement temperature, the RMSE below $0\,^\circ$C was between 2 and 3 times the RMSE above $0\,^\circ$C in the three natural frequencies. With the temperature of the upper slab, the RMSE was only slightly lower (between 0.001 and 0.004~Hz).
+
+\begin{figure*}[ht]
+\centering
+\includegraphics[width=\textwidth]{figures/residuals_two_slope}
+\caption{Cross-validation residuals versus the pavement temperature, with the mean residual of each $2\,^\circ$C bin (solid line), for each model in the order in which they were tested: two-slope model, (a) $f_1$, (b) $f_2$ and (c) $f_3$; linear regression with history, (d) to (f); linear regression with history and $\sqrt{I}$, (g) to (i); and best neural network, (j) to (l). The dashed line marks $0\,^\circ$C.}
+\label{fig:residuals-two-slope}
+\end{figure*}
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Cross-validation RMSE (Hz) of the two-slope model}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\hline
+ & \multicolumn{3}{c}{Pavement} & Slab \\
+Mode & Total & $<0\,^\circ$C & $>0\,^\circ$C & Total \\
+\hline
+$f_1$ & 0.041 & 0.081 & 0.026 & 0.038 \\
+$f_2$ & 0.086 & 0.144 & 0.068 & 0.081 \\
+$f_3$ & 0.121 & 0.198 & 0.100 & 0.120 \\
+\hline
+\end{tabular}
+  \label{tab:two-slope-rmse}
+
+\smallskip
+\footnotesize
+$<0\,^\circ$C and $>0\,^\circ$C: measurements with the pavement temperature below and above $0\,^\circ$C.
+\end{table}
+
+When the model was fitted with all the training measurements, the slope below $0\,^\circ$C was much larger than the slope above $0\,^\circ$C (Table~\ref{tab:two-slope-coefficients}). In $f_1$ and $f_3$ it was between 20 and 23 times larger, and in $f_2$ it even changed sign. For example, for mode 1 the fitted model was
+\begin{equation}
+\hat{f}_1 = 4.025 - 0.0046\,T - 0.0855\,\min(T,0),
+\label{eq:two-slope-f1}
+\end{equation}
+with $\hat{f}_1$ in Hz and $T$ in $^\circ$C. That is, above $0\,^\circ$C the natural frequency of mode 1 decreases 0.0046~Hz for each degree the temperature increases, while below $0\,^\circ$C it increases 0.090~Hz for each degree the temperature decreases. This confirms the breakpoint observed in Fig.~\ref{fig:frequency-temperature}.
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Coefficients of the two-slope model fitted with the whole training set (pavement temperature)}
+\small
+\begin{tabular}{lccc}
+\hline
+ & $\theta_0$ & Slope $>0\,^\circ$C & Slope $<0\,^\circ$C \\
+Mode & (Hz) & $\theta_1$ (Hz/$^\circ$C) & $\theta_1+\theta_2$ (Hz/$^\circ$C) \\
+\hline
+$f_1$ & 4.025 & $-0.0046$ & $-0.0901$ \\
+$f_2$ & 5.164 & $+0.0017$ & $-0.1187$ \\
+$f_3$ & 10.184 & $-0.0100$ & $-0.2255$ \\
+\hline
+\end{tabular}
+  \label{tab:two-slope-coefficients}
+
+\smallskip
+\footnotesize
+$\theta_1$ and $\theta_2$: parameters of $T$ and of $\min(T,0)$ in \eqref{eq:linear}.
+\end{table}
+
+Fig.~\ref{fig:residuals-two-slope}a--c shows the residuals of the two-slope model versus the pavement temperature. The model follows the breakpoint at $0\,^\circ$C, but its residuals are not distributed at random around 0. Between $-2$ and $3\,^\circ$C there were large positive residuals, of up to 0.26~Hz in $f_1$, 0.59~Hz in $f_2$ and 0.52~Hz in $f_3$, which suggests that, with almost the same temperature, the bridge was sometimes much stiffer than at other times. With colder temperatures, below $-3\,^\circ$C, the residuals were negative (on average $-0.12$~Hz in $f_1$ and $-0.26$~Hz in $f_3$), because the line of the model keeps rising while the measured frequencies stop increasing. At the other end, above $25\,^\circ$C, the residuals of $f_1$ and $f_3$ increased, a sign that the relationship also curves with heat. These patterns show that the model lacks variables that influence the natural frequencies of the bridge.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/linear_history_rmse}
+\caption{Cross-validation RMSE of the two-slope linear regression, alone and with the average of each window (or of all six) and its below-zero part, with the temperature of the pavement (solid line) and of the upper slab (dashed line): (a) $f_1$, (b) $f_2$ and (c) $f_3$.}
+\label{fig:linear-history-rmse}
+\end{figure}
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/binned_residuals_models}
+\caption{Cross-validation residuals by $2\,^\circ$C bin of the pavement temperature, for the models of Table~\ref{tab:model-types} in the order in which they were tested: mean residual of (a) $f_1$, (b) $f_2$ and (c) $f_3$, and RMSE of (d) $f_1$, (e) $f_2$ and (f) $f_3$. The vertical lines mark $-3$, $0$ and $25\,^\circ$C.}
+\label{fig:binned-residuals}
+\end{figure*}
+
+\begin{table*}[!t]
+\centering
+\caption{\bf Cross-validation residuals of each model, in the order in which they were tested}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccc}
+\hline
+ & & \multicolumn{3}{c}{RMSE (Hz)} & Measurements with residual & \multicolumn{2}{c}{Mean residual (Hz)} \\
+Mode & Model & Total & $<0\,^\circ$C & From $-2$ to $3\,^\circ$C & $>0.2$~Hz from $-2$ to $3\,^\circ$C & $<-3\,^\circ$C & $>25\,^\circ$C \\
+\hline
+$f_1$ & Two slopes & 0.0406 & 0.0811 & 0.0511 & 1 & $-0.123$ & 0.019 \\
+ & Linear with history, $\bar{T}_{72}$ & 0.0367 & 0.0740 & 0.0486 & 1 & $-0.102$ & 0.017 \\
+ & Linear with history and $\sqrt{I}$ & 0.0388 & 0.0731 & 0.0486 & 1 & $-0.105$ & 0.016 \\
+ & Best neural network$^\textit{a}$ & 0.0298 & 0.0573 & 0.0476 & 0 & $-0.019$ & $-0.001$ \\
+ & Chosen neural network & 0.0328 & 0.0637 & 0.0500 & 0 & $-0.061$ & $-0.001$ \\
+\hline
+$f_2$ & Two slopes & 0.0856 & 0.1443 & 0.1177 & 110 & $-0.003$ & 0.017 \\
+ & Linear with history, six windows & 0.0622 & 0.0827 & 0.0761 & 7 & $-0.034$ & 0.012 \\
+ & Linear with history and $\sqrt{I}$ & 0.0619 & 0.0842 & 0.0771 & 7 & $-0.016$ & 0.011 \\
+ & Best neural network$^\textit{b}$ & 0.0595 & 0.0745 & 0.0724 & 2 & $-0.020$ & $-0.005$ \\
+ & Chosen neural network & 0.0609 & 0.0762 & 0.0769 & 2 & $-0.005$ & $-0.003$ \\
+\hline
+$f_3$ & Two slopes & 0.1213 & 0.1981 & 0.1431 & 134 & $-0.262$ & 0.045 \\
+ & Linear with history, $\bar{T}_{72}$ & 0.1142 & 0.1794 & 0.1351 & 84 & $-0.212$ & 0.041 \\
+ & Linear with history and $\sqrt{I}$ & 0.1166 & 0.1770 & 0.1336 & 75 & $-0.219$ & 0.039 \\
+ & Best neural network$^\textit{c}$ & 0.1036 & 0.1529 & 0.1274 & 41 & $-0.101$ & $-0.004$ \\
+ & Chosen neural network & 0.1046 & 0.1531 & 0.1278 & 44 & $-0.115$ & 0.006 \\
+\hline
+\end{tabular}
+  \label{tab:model-types}
+
+\smallskip
+\footnotesize
+Linear: Bilinear with history set with the indicated window. Neural network: Thermal history set. $^\textit{a}$Three layers of 50 neurons, $\alpha = 0.0001$. $^\textit{b}$Two layers of 100 neurons, $\alpha = 0.0001$. $^\textit{c}$Three layers of 50 neurons, $\alpha = 0.01$. The chosen neural network is described in Table~\ref{tab:chosen-models}. There are 74 measurements below $-3\,^\circ$C, 1091 from $-2$ to $3\,^\circ$C and 396 above $25\,^\circ$C in the training.
+\end{table*}
+
+\subsection{Comparison of variables and models}
+\label{sec:results-models}
+
+To give the model the variables it lacked, the temperature history was added first. Fig.~\ref{fig:linear-history-rmse} shows the RMSE of the linear regression when the average of each window and its below-zero part are added to the two-slope model (Bilinear with history set). The temperature history improved the linear regression in the three modes, but each mode needed a different window. The largest improvement was in $f_2$, where the RMSE went from 0.0856 to 0.0628~Hz with the one-week window and to 0.0622~Hz with the six windows together ($-27\%$). In $f_1$ and $f_3$ the improvement was smaller and the best window was the 72-hour one: the RMSE went from 0.0406 to 0.0367~Hz ($-10\%$) and from 0.1213 to 0.1142~Hz ($-6\%$), respectively.
+
+With the temperature history, the advantage of the upper slab disappeared: the best regression with the pavement temperature was equal to or better than the best one with the slab temperature in the three modes (0.0367 versus 0.0369~Hz in $f_1$, 0.0622 versus 0.0634~Hz in $f_2$ and 0.1142 versus 0.1172~Hz in $f_3$). In addition, the correlation between the two temperatures was 0.982. Therefore, from here on only the pavement temperature was used.
+
+The following rows of Fig.~\ref{fig:residuals-two-slope} show how the residuals changed with each model, in the order in which they were tested. Fig.~\ref{fig:binned-residuals} compares their mean residual and their RMSE by temperature bin, and Table~\ref{tab:model-types} summarizes their values. With the temperature history (Fig.~\ref{fig:residuals-two-slope}d--f), the linear regression mainly corrected the scatter near $0\,^\circ$C in $f_2$: between $-2$ and $3\,^\circ$C, its RMSE dropped from 0.118 to 0.076~Hz and the measurements with residuals larger than 0.2~Hz went from 110 to 7. In $f_3$ that scatter was reduced less, from 134 to 84 measurements above 0.2~Hz, and in $f_1$ it hardly changed. The other two patterns remained: below $-3\,^\circ$C, the mean residual of $f_1$ and $f_3$ was still negative ($-0.102$ and $-0.212$~Hz), and above $25\,^\circ$C it was still positive (0.017 and 0.041~Hz).
+
+Adding $\sqrt{I}$ to the best regression of each mode did not solve the intense cold either (Fig.~\ref{fig:residuals-two-slope}g--i). The mean residual below $-3\,^\circ$C remained practically the same in $f_1$ and $f_3$ ($-0.105$ and $-0.219$~Hz), and the total RMSE increased in those two modes, from 0.0367 to 0.0388~Hz and from 0.1142 to 0.1166~Hz. Only in $f_2$ did it drop slightly, from 0.0622 to 0.0619~Hz. Since, with the linear form given to it, the index did not improve the prediction, it was not included among the linear candidates. What the residuals called for was a relationship that flattened with intense cold and curved with heat, a shape that is difficult to build by hand with a few variables, so the next step was the neural network.
+
+The neural network with the Thermal history set was the one that changed the residuals the most: its cloud became flat along almost the whole temperature range (Fig.~\ref{fig:residuals-two-slope}j--l). Below $-3\,^\circ$C, the mean residual of the best network of each mode was $-0.019$~Hz in $f_1$, $-0.020$~Hz in $f_2$ and $-0.101$~Hz in $f_3$, and above $25\,^\circ$C it was practically zero in the three modes. Near $0\,^\circ$C, the measurements of $f_3$ with residuals larger than 0.2~Hz dropped from 84 to 41, but in $f_1$ the RMSE of that zone barely changed: 0.051~Hz with the initial model and 0.048~Hz with the network. Compared with the best linear regression, the total RMSE dropped by 19\% in $f_1$, 4\% in $f_2$ and 9\% in $f_3$.
+
+Fig.~\ref{fig:mlp-grid} shows the RMSE of the 28 hyperparameter combinations. What had the most influence was the depth of the network. The networks with a single hidden layer were at the level of the best linear regression or above it, with RMSE from 0.0350 to 0.0368~Hz in $f_1$, from 0.0671 to 0.0699~Hz in $f_2$ and from 0.1138 to 0.1214~Hz in $f_3$. With two or three layers, the RMSE dropped in the three modes, and among those networks the average RMSE of each architecture varied by less than 0.002~Hz in $f_1$ and $f_2$ and by less than 0.003~Hz in $f_3$. The penalty had less influence, except $\alpha = 1$, which gave on average the highest RMSE in the three modes.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/mlp_grid_rmse}
+\caption{Cross-validation RMSE of the 28 hyperparameter combinations of the neural network (Thermal history set), by architecture and penalty $\alpha$: (a) $f_1$, (b) $f_2$ and (c) $f_3$. The dashed line marks the best linear regression of each mode (Table~\ref{tab:model-types}).}
+\label{fig:mlp-grid}
+\end{figure}
+
+\subsection{Model selection}
+\label{sec:results-selection}
+
+Since several neural networks were within thousandths of a Hz of each other, the model of each natural frequency was chosen with the one-standard-error rule (\eqref{eq:one-se}). Fig.~\ref{fig:one-se} shows the RMSE of the 36 candidates of each mode, ordered from the simplest to the most complex, and Table~\ref{tab:chosen-models} summarizes the result of the rule.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/one_standard_error_rule}
+\caption{Cross-validation RMSE of the 36 candidates (8 linear regressions and 28 neural networks), ordered from the simplest to the most complex according to Section~\ref{sec:selection-criterion}, threshold of the one-standard-error rule (\eqref{eq:one-se}) and chosen model: (a) $f_1$, (b) $f_2$ and (c) $f_3$. The vertical axis is limited to the zone of the threshold, so some candidates with high RMSE are left out.}
+\label{fig:one-se}
+\end{figure}
+
+In the three modes, the best linear regression was above the threshold, so a neural network was chosen. In $f_1$, the lowest RMSE was that of the network with three layers of 50 neurons (0.0298~Hz), but its RMSE changed a lot between the folds ($s_{\min} = 0.0078$~Hz), so the threshold was 0.0333~Hz. Below the threshold there were 14 networks, and the simplest was the one with two layers of 30 neurons (0.0328~Hz). In $f_2$, the lowest RMSE was that of the network with two layers of 100 neurons (0.0595~Hz), the threshold was 0.0611~Hz and, of the 6 networks below the threshold, the simplest was the one with two layers of 50 neurons (0.0609~Hz). In $f_3$, the lowest RMSE was that of the network with three layers of 50 neurons (0.1036~Hz), the threshold was 0.1064~Hz and, of the 10 networks below the threshold, the simplest was the one with three layers of 30 neurons (0.1046~Hz).
+
+\begin{table}[!htb]
+\centering
+\caption{\bf One-standard-error rule and chosen model for each natural frequency}
+\small
+\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lcccllc}
+\hline
+ & $\text{RMSE}_{\min}$ & $s_{\min}$ & Threshold & Chosen & RMSE & Fitting \\
+Mode & (Hz) & (Hz) & (Hz) & model & (Hz) & RMSE (Hz) \\
+\hline
+$f_1$ & 0.0298 & 0.0078 & 0.0333 & Neural network$^\textit{a}$ & 0.0328 & 0.0217 \\
+$f_2$ & 0.0595 & 0.0035 & 0.0611 & Neural network$^\textit{b}$ & 0.0609 & 0.0534 \\
+$f_3$ & 0.1036 & 0.0065 & 0.1064 & Neural network$^\textit{c}$ & 0.1046 & 0.0945 \\
+\hline
+\end{tabular}
+  \label{tab:chosen-models}
+
+\smallskip
+\footnotesize
+Thermal history set. $^\textit{a}$Two layers of 30 neurons, $\alpha = 0.01$ (1231 parameters). $^\textit{b}$Two layers of 50 neurons, $\alpha = 0.0001$ (3051 parameters). $^\textit{c}$Three layers of 30 neurons, $\alpha = 0.01$ (2161 parameters).
+\end{table}
+
+The chosen networks kept almost everything that the best network had corrected (Fig.~\ref{fig:binned-residuals}). Above $25\,^\circ$C, their mean residual was practically zero and, near $0\,^\circ$C, the scatter was similar. The clearest difference was below $-3\,^\circ$C: in $f_1$, the mean residual was $-0.061$~Hz, versus $-0.019$~Hz with the best network, and in $f_3$ it went from $-0.101$ to $-0.115$~Hz. That is the accuracy that was given up in intense cold by choosing a simpler model.
+
+To check whether the chosen networks overfitted, their RMSE in the fitting folds was compared with that of the cross-validation (Table~\ref{tab:chosen-models}). The fitting RMSE was 0.0217, 0.0534 and 0.0945~Hz, versus 0.0328, 0.0609 and 0.1046~Hz in the validation. In $f_2$ and $f_3$, the fitting RMSE was about 90\% of the validation RMSE, so the networks hardly overfitted. In $f_1$ it was only 66\%, which indicates that this network overfitted more. Even so, its validation RMSE was still lower than that of the best linear regression (0.0328 versus 0.0367~Hz).
+
+The three chosen networks were also trained without $\sqrt{I}$. Without that variable, the RMSE was 0.0291, 0.0712 and 0.1029~Hz, and the mean residual below $-3\,^\circ$C, $-0.039$, 0.053 and $-0.074$~Hz. In $f_2$, removing $\sqrt{I}$ increased the RMSE by 17\% and the mean residual below $-3\,^\circ$C went from $-0.005$ to $0.053$~Hz, so in that mode the index did help the network. In $f_1$ and $f_3$, the RMSE without $\sqrt{I}$ was slightly lower, but the difference was at the limit of one standard error of the RMSE (\eqref{eq:one-se}) in $f_1$ and within it in $f_3$, so in those modes the index did not provide a clear improvement.
+
+In total, from the two-slope model to the chosen network, the cross-validation RMSE dropped by 19\% in $f_1$ (from 0.0406 to 0.0328~Hz), 29\% in $f_2$ (from 0.0856 to 0.0609~Hz) and 14\% in $f_3$ (from 0.1213 to 0.1046~Hz). Below $0\,^\circ$C the improvement was larger: 21\%, 47\% and 23\%, respectively. Even so, winter is still the most difficult part. In $f_1$, the RMSE of the chosen network between $-2$ and $3\,^\circ$C (0.050~Hz) is almost three times that between 3 and $25\,^\circ$C (0.018~Hz), and in $f_3$ the zone with the most error is still the one below $-3\,^\circ$C.
+
+\subsection{Damage index and alarm limit}
+\label{sec:results-index}
+
+In the training, the standard deviation of the residual of $f_3$ was about 3.2 times that of $f_1$ (0.105 versus 0.033~Hz), and the correlation between the residuals of the three modes was positive, from 0.26 to 0.39, since in December and February there were episodes of several days with residuals of the same sign in the three modes. In addition, the residuals did not follow a normal distribution: between 1.4 and 2.1\% of the residuals of each mode were more than three standard deviations from the mean, while in a normal distribution they would be 0.27\%. These results confirm the need to combine the residuals with the Mahalanobis distance and to define the limit with a percentile of the training (Section~\ref{sec:detection-system}).
+
+In the training, $D^2$ had a mean of 3.00, but a median of only 1.25 and a maximum of 101. Fig.~\ref{fig:trade-off} compares the combinations of $\lambda$ and of the percentile $p$ evaluated with the training. In the reference change, $D^2$ goes from its training median, $D^2_\text{healthy} = 1.25$, to its 99th percentile, $D^2_\text{ref} = 31.2$. Applying \eqref{eq:ewma} $k$ times with constant $D^2_\text{ref}$, the smoothed index is
+\begin{equation}
+Z_k = D^2_\text{ref} - \left(D^2_\text{ref} - D^2_\text{healthy}\right)(1-\lambda)^k,
+\label{eq:reference-change}
+\end{equation}
+so the hours needed to detect the change are the smallest $k$ with $Z_k > Z_\text{lim}$. For example, with $\lambda = 0.1$ and $Z_\text{lim} = 8.26$, $Z_k$ exceeds the limit in the third hour.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/smoothing_limit_trade_off}
+\caption{False alarm episodes in the training versus the hours needed to detect the sustained reference change (\eqref{eq:reference-change}), for each $\lambda$ (\eqref{eq:ewma}) and percentile $p$ of the limit (number next to each marker). Without smoothing ($\lambda = 1$), the reference change does not reach the limit with $p = 99$, so that point does not appear.}
+\label{fig:trade-off}
+\end{figure}
+
+Without smoothing ($\lambda = 1$), the index gave between 25 and 53 false alarm episodes in the 246 days of the training, that is, between 3 and 7 per month. The smoothing greatly reduced the episodes and hardly delayed the detection of the reference change: with $\lambda = 0.1$ and $p = 95$ there were 10 episodes (about one per month) and the change was detected in 3 hours. With more smoothing ($\lambda = 0.05$) or with a higher percentile there were fewer episodes, but the detection took longer. Therefore, $\lambda = 0.1$ and $p = 95$ were chosen, which set the limit at $Z_\text{lim} = 8.26$. All the false alarm episodes of the training occurred between November and February: at the beginning of the monitoring, because of the start of the smoothed index, which starts from the $D^2$ of the first measurement (\eqref{eq:ewma}), and in December, January and February (Fig.~\ref{fig:detection-index}a). From March on, $Z$ did not exceed the limit.
+
+\subsection{Evaluation with the test sets}
+\label{sec:results-detection}
+
+Table~\ref{tab:block-residuals} summarizes the residuals of each set and Fig.~\ref{fig:test-residuals} shows them in time from 1 July 1998.
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Mean and standard deviation (Hz) of the residuals of each set}
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lrcccccc}
+\hline
+ & & \multicolumn{2}{c}{$f_1$} & \multicolumn{2}{c}{$f_2$} & \multicolumn{2}{c}{$f_3$} \\
+Set & $n$ & Mean & SD & Mean & SD & Mean & SD \\
+\hline
+Training & 3933 & $-0.004$ & 0.033 & $-0.004$ & 0.061 & $0.000$ & 0.105 \\
+Healthy, winter & 320 & $0.015$ & 0.018 & $0.020$ & 0.046 & $0.026$ & 0.114 \\
+Healthy, summer & 324 & $-0.009$ & 0.040 & $-0.068$ & 0.035 & $0.027$ & 0.084 \\
+Damaged & 494 & $-0.053$ & 0.041 & $-0.410$ & 0.098 & $-0.189$ & 0.121 \\
+\hline
+\end{tabular}
+  \label{tab:block-residuals}
+
+\smallskip
+\footnotesize
+SD: standard deviation. Training: cross-validation residuals. Test sets: models fitted with the whole training set.
+\end{table}
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/test_residuals}
+\caption{Residuals of the chosen models from 01.07.1998 to 10.09.1998: (a) $f_1$, (b) $f_2$ and (c) $f_3$. The shaded areas mark the test with the healthy bridge in summer (dots), the preparation for the damage (excluded, hatched) and the test with the damaged bridge (crosses), which starts with the first lowering of the pier.}
+\label{fig:test-residuals}
+\end{figure}
+
+With the healthy bridge in winter, the standard deviation of the residuals was lower than in the training in $f_1$ and $f_2$ (0.018 and 0.046~Hz, versus 0.033 and 0.061~Hz) and somewhat higher in $f_3$ (0.114 versus 0.105~Hz), with means between 0.015 and 0.026~Hz. With the healthy bridge in summer, the residuals of $f_2$ were shifted downward, with a mean of $-0.068$~Hz, approximately one standard deviation of the training, although their scatter was lower than in the training (Fig.~\ref{fig:test-residuals}b). The cause of this shift could not be identified with these data. In addition, on 15 and 16 July there were several consecutive hours with very negative residuals in $f_1$ (down to $-0.32$~Hz) and in $f_3$ (down to $-0.48$~Hz), which correspond to errors in the identification of the natural frequencies. These hours increased the standard deviation of $f_1$ in summer to 0.040~Hz, versus 0.033~Hz in the training; without them, it would have been 0.015~Hz. In $f_3$ the standard deviation was lower than in the training.
+
+With the damaged bridge, $f_2$ was the most sensitive mode: its residual dropped in steps with each lowering of the pier, down to about $-0.5$~Hz. On average, the residual of $f_2$ was $-0.410$~Hz, about 6.8 times its standard deviation in the training, while those of $f_1$ and $f_3$ dropped between 1.6 and 1.8 times theirs.
+
+With the healthy bridge, the median of $D^2$ was 1.42 in winter and 2.24 in summer, the latter because of the shift of $f_2$, while with the damaged bridge it was 49, about 39 times that of the training. However, the hours with identification errors on 15 and 16 July reached $D^2 = 138$, while in the first two days after the first lowering of the pier $D^2$ was between 13 and 25. Therefore, a limit applied to each hour separately would have to exceed 138 to avoid a false alarm in July and, with that limit, the first days of the damage would not be detected. This confirms the usefulness of the smoothing of \eqref{eq:ewma}: the hours with identification errors are few and isolated, while the damage is sustained in time.
+
+Table~\ref{tab:evaluation} summarizes the evaluation of the system with the test sets. With the healthy bridge in winter, 10 measurements (3.1\%) were in alarm, in a single episode on 16 and 17 December, with a maximum $Z$ of 10.7. This episode occurred while the pavement temperature was dropping from 0 to $-3\,^\circ$C. In those hours, the residuals of the three modes were positive at the same time, that is, the bridge was stiffer than the model predicted, as happened near $0\,^\circ$C in the training (Fig.~\ref{fig:residuals-two-slope}). In addition, there were some isolated hours with very large residuals in $f_3$, of up to 0.61~Hz and with alternating signs, which correspond to errors in the identification of the natural frequencies. With the healthy bridge in summer, 39 measurements (12.0\%) were in alarm, also in a single episode, from 15 to 17 July. This episode was due to the identification errors of 15 July: $Z$ reached 45 and took about two days to return below the limit (Fig.~\ref{fig:detection-index}b). The smoothing turned a few hours with errors into a longer episode, but it was still a single one.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/detection_index}
+\caption{Smoothed index $Z$ (\eqref{eq:ewma}, $\lambda = 0.1$, logarithmic scale) and alarm limit (95th percentile of the training): (a) the whole monitoring and (b) from 01.07.1998 to 10.09.1998. The crosses mark the measurements in alarm. The shaded areas mark the test sets and the preparation for the damage, as in Fig.~\ref{fig:test-residuals}.}
+\label{fig:detection-index}
+\end{figure}
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Evaluation of the detection system with the test sets}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrc}
+\hline
+Set & $n$ & In alarm & Episodes \\
+\hline
+Healthy, winter & 320 & 10 (3.1\%) & 1 (16.12 to 17.12) \\
+Healthy, summer & 324 & 39 (12.0\%) & 1 (15.07 to 17.07) \\
+Damaged & 494 & 490 (99.2\%) & -- \\
+\hline
+\multicolumn{4}{l}{Delay of the first alarm: 16.8 h (12.08.1998, 06:00)} \\
+\multicolumn{4}{l}{AUC: 0.994 with $Z$ and 0.989 with unsmoothed $D^2$} \\
+\hline
+\end{tabular}
+  \label{tab:evaluation}
+
+\smallskip
+\footnotesize
+$n$: number of measurements. An episode groups the alarms separated by less than 24 h. Delay: from the first lowering of the pier (11.08.1998, 13:15).
+\end{table}
+
+With the damaged bridge, the first alarm was triggered on 12 August at 06:00, 16.8 hours after the first lowering of the pier. However, in that time there were only 4 valid measurements, since between 14:00 on 11 August and 02:00 on 12 August there were none; that is, the alarm was triggered at the fifth damaged measurement. From the first alarm on, 100\% of the damaged measurements were in alarm, and $Z$ kept increasing with each lowering of the pier (Fig.~\ref{fig:detection-index}b).
+
+Fig.~\ref{fig:roc} shows the ROC curve of the smoothed index and of the unsmoothed index. Both separated the healthy bridge from the damaged one almost perfectly (Table~\ref{tab:evaluation}). At the point of the chosen limit, 7.6\% of the healthy test measurements were in alarm (49 of 644), most of them (39 of 49) from the episode of 15 to 17 July.
+
+\begin{figure}[!htb]
+\centering
+\includegraphics[width=\linewidth]{figures/roc_curve}
+\caption{ROC curve of the test sets with the smoothed index $Z$ (\eqref{eq:ewma}) and with the unsmoothed index $D^2$ (\eqref{eq:mahalanobis}), their AUC (\eqref{eq:auc}) and the point of the chosen limit. The inset enlarges the upper left corner.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Comparison with the linear regression}
+\label{sec:results-linear}
+
+Table~\ref{tab:linear-comparison} compares the detection system with the chosen neural networks and with the best linear regression of each mode. The chosen neural network had a lower validation RMSE than the linear regression in the three modes ($-11\%$ in $f_1$, $-2\%$ in $f_2$ and $-8\%$ in $f_3$). This improvement is smaller than that of the best network (Table~\ref{tab:model-types}), since the one-standard-error rule chose simpler networks. However, the detection was practically the same with both models: the first alarm was triggered at 16.8 hours, 99.2\% of the damaged measurements were in alarm, there was a single false alarm episode in each test set of the healthy bridge, and the AUC was 0.993 with the linear regression and 0.994 with the neural network.
+
+\begin{table}[!htb]
+\centering
+\caption{\bf Prediction and detection with the best linear regression of each mode and with the chosen neural networks}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}
+\hline
+ & Linear & Neural \\
+ & regression & network \\
+\hline
+Validation RMSE, $f_1$ (Hz) & 0.0367 & 0.0328 \\
+Validation RMSE, $f_2$ (Hz) & 0.0622 & 0.0609 \\
+Validation RMSE, $f_3$ (Hz) & 0.1142 & 0.1046 \\
+Limit, $Z_\text{lim}$ & 8.15 & 8.26 \\
+In alarm, healthy in winter & 12 (1 ep.) & 10 (1 ep.) \\
+In alarm, healthy in summer & 40 (1 ep.) & 39 (1 ep.) \\
+Delay of the first alarm (h) & 16.8 & 16.8 \\
+Damaged measurements in alarm & 99.2\% & 99.2\% \\
+AUC with $Z$ & 0.993 & 0.994 \\
+\hline
+\end{tabular}
+  \label{tab:linear-comparison}
+
+\smallskip
+\footnotesize
+Linear regression: best option of each mode of Table~\ref{tab:model-types}. Neural network: models of Table~\ref{tab:chosen-models}. ep.: false alarm episode.
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+With the proposed method, the selected machine learning model and the available data, the first alarm was triggered 16.8 hours after the first lowering of the pier, at the fifth damaged measurement, and in each test with the healthy bridge there was a single false alarm episode. However, this result corresponds to a single damage case, which occurred in summer and was of considerable magnitude: the residual of $f_2$ dropped by about 7 standard deviations. So the method still needs to be tested with temperatures below $0\,^\circ$C, where the models had more scatter, and with more moderate damage, to know how effective it is when the change in the frequencies is smaller.
+
+The method worked mainly because the model learned to predict the natural frequencies that would be expected from the healthy bridge at each moment, from the temperature at that instant and also from that of the previous hours. With a model that predicts those frequencies quite accurately, the threshold can be set on the residuals and not on the measured frequencies. This should allow a more accurate damage detection than treating the temperature variation as if it were random and absorbing it only with a statistical analysis.
+
+With the linear regression, the damage detection was practically the same as that obtained with the neural network, although its RMSE was between 2 and 11\% higher depending on the mode (Table~\ref{tab:linear-comparison}). This happened because the damage lowered $f_2$ by about 0.41~Hz, close to 7 standard deviations of the residual. A change of that size is detected even with a less accurate model. This reinforces the need to test the method with more moderate damage, where the accuracy of the model could make a difference.
+
+The zone near $0\,^\circ$C must be studied in more detail, because none of the models predicted the natural frequencies well in that range (Fig.~\ref{fig:residuals-two-slope}). A possible explanation is that, in the transition from positive to negative temperatures, a freezing and thawing process occurs that does not behave in the same way as within each zone. When everything is thawed, the relationship between temperature and frequency is more stable: it is not a straight line, but it does follow a trend that can be described with the variables the model already has. In the range of negative temperatures, something similar happens. In contrast, in the transition around $0\,^\circ$C those relationships seem to change, and the model is not able to capture them. The winter false alarm, from 16 to 17 December, occurred precisely when the temperature dropped from 0 to $-3\,^\circ$C, which supports this idea.
+
+Hu et al. \cite{Hu2025} also used the natural frequencies of the Z24 and obtained 0.07\% false alarms without leaving any damaged measurements undetected; with PCA, the same authors left 67.6\% of the damaged measurements undetected. In this study, 7.6\% of the healthy test measurements were in alarm and 0.8\% of the damaged measurements did not trigger it. However, the results are not directly comparable, because Hu et al. calculated the false alarms with the same healthy data with which they trained the model, and they removed the seasonal part of the frequencies by processing the whole series at once, including the damaged period. In this study, the false alarms were measured with healthy data that the model did not see, and the model only uses the temperature of each moment and of the previous hours, so it can be applied during monitoring.
+
+It would also be convenient to test this method with data from cities where below-zero temperatures cover a wide range, such as Edmonton. In the Z24 data there are only 74 measurements below $-3\,^\circ$C, so, to better study and characterize the zone of negative temperatures, it is essential to have much more data.
+
+The network does not extrapolate outside the temperature range with which it was trained. This should not be a serious problem: if there is a sufficient record of the healthy bridge, the model can be calibrated to cover the usual temperatures, and it would be unlikely for the damage to coincide with a temperature range that the model has not seen. That would be the critical case in which the method could fail.
+
+The shift of $f_2$ in the summer test is another particularity that must be studied in more depth. It was probably due to the very high temperatures: the joints of the bridge may have closed completely and significantly increased the lateral stiffness, which is the one that governs mode 2. This type of effect has to be considered and studied when the method is established to monitor a bridge.
+
+The study used a single real bridge with induced damage. This is not as strong a limitation as it seems: very few bridges can be damaged for a study and, even if there were more, no bridge is the same as another. Even with the same type of structure, the geometry, the traffic and the temperature conditions change. What this study seeks is a method that allows monitoring many bridges in different parts of the world. For that, the most important thing is to correctly identify the natural frequencies of each bridge in its healthy state, train the model with those measurements and, from it, establish the parameters that generate the alarms.
+
+If this method is proven to work, it could be a very valuable tool for cities such as Edmonton, with a wide range of temperatures between seasons.
+
+\section{Conclusions}
+\label{sec:conclusions}
+With the proposed method and the Z24 data, the damage was detected 16.8 hours after its onset, with an AUC of 0.994. This is a quite good result, because the main objective of continuous bridge monitoring is to detect damage as early as possible, in order to take preventive, maintenance or repair measures before the damage becomes more severe and the measures more costly.
+
+The method gave good results mainly because the model learned to predict quite accurately the natural frequencies expected from the healthy bridge under different temperature conditions. Thus, what remained in the residuals was mainly the scatter due to errors in the identification of the modes and to variations of traffic and wind. Although traffic modifies the mass of the bridge, its effect can be treated as random.
+
+In future work, the method must be tested with moderate damage. Part of the good results of this study was due to the fact that the damage significantly shifted the natural frequency of mode 2. Therefore, once the model is defined, the residuals are obtained and the thresholds are set, it would be necessary to analyze how sensitive the method is and what the minimum damage it can detect is. The zone around $0\,^\circ$C should also be studied in more depth, as well as the effect of very high temperatures that can close the joints and add much more stiffness to the structure of the bridge.
+
+\begin{backmatter}
+% \bmsection{Funding}
+% \bmsection{Acknowledgment}
+% \bmsection{Disclosures}
+\bmsection{Data availability}
+The data of the Z24 bridge are available on the benchmark page of the Structural Mechanics group of KU Leuven (\url{https://bwk.kuleuven.be/bwm/z24}). The code that generates the results of this study is included in Appendix A and in the submitted zip file.
+\end{backmatter}
+
+% Bibliography
+\bibliography{references}
+
+% Full bibliography added automatically for Optics Letters submissions; the following line will simply be ignored if submitting to other journals.
+% Note that this extra page will not count against page length
+%\bibliographyfullrefs{references}
+
+% Appendix: code of the English copy of the notebook (notebook/z24_damage_detection_en.ipynb), organized by the
+% sections of the paper (generated by ../tools/build_appendix.py)
+\onecolumn
+\nolinenumbers
+\appendix
+\section*{Appendix A. Code}
+\label{app:start}
+This appendix contains the code that produces the results of this report, organized by the sections of the paper. Each block indicates the tables and figures it produces. The plotting code and the complete executed notebook are included in the submitted zip file.
+
+\input{../appendix/appendix_code.tex}
+
+\end{document}

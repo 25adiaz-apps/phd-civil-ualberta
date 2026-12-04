@@ -22,7 +22,9 @@ final-project-z24/
     cache/                       validación cruzada de la red neuronal (se recalcula si falta); la copia en
                                  inglés usa mlp_cross_validation_short_en.csv (mismos números)
   results/         tablas, resultados de cada medición y key_numbers.json (los genera paper_results.ipynb)
-  paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md
+  paper/           informe en LaTeX (formato Optica), scripts de las figuras y PENDIENTES_EXPLICACIONES.md;
+                   z24_early_damage_detection_en.tex es la traducción al inglés del informe (el original en
+                   español no cambia)
   appendix/        mapping.csv y, generados: notebook.pdf (el notebook exportado), appendix_code.tex (anexo del
                    paper: las páginas de notebook.pdf), appendix_code_only.tex (versión anterior, solo código)
                    y consistency_report.md
