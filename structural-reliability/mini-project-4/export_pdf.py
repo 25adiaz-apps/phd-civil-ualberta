@@ -584,7 +584,36 @@ def notebook_to_html(nb_paths):
     html = html.replace("</head>", style + "\n</head>", 1)
     if KEEP_CAPTION_WITH_FIGURE:
         html = html.replace("</body>", CAPTION_GROUPING_JS + "\n</body>", 1)
+        html = html.replace("</body>", MARKDOWN_CAPTION_JS + "\n</body>", 1)
     return html
+
+
+# Keeps a figure and its caption together when the caption is a Markdown cell
+# ("Figura N." or "Figure N.") right after the code cell that shows the figure.
+MARKDOWN_CAPTION_JS = r"""
+<script>
+(function () {
+  var cells = Array.prototype.slice.call(document.querySelectorAll('.jp-Cell'));
+  for (var k = 1; k < cells.length; k++) {
+    var cell = cells[k];
+    if (!cell.classList.contains('jp-MarkdownCell')) continue;
+    var text = (cell.textContent || '').trim();
+    if (!/^(Figura|Figure)\s+\d+\./.test(text)) continue;
+    var previous = cells[k - 1];
+    if (!previous.querySelector('img, svg')) continue;
+    var box = document.createElement('div');
+    box.style.breakInside = 'avoid';
+    box.style.pageBreakInside = 'avoid';
+    previous.parentNode.insertBefore(box, previous);
+    box.appendChild(previous);
+    box.appendChild(cell);
+    previous.querySelectorAll('.epdf-splittable').forEach(function (el) {
+      el.classList.remove('epdf-splittable');
+    });
+  }
+})();
+</script>
+"""
 
 
 def html_to_pdf(html_path, pdf_path, browser):

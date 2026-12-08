@@ -13,6 +13,16 @@ import streamlit as st
 import nataf
 
 
+def show_table(df):
+    # Static table: it cannot be sorted or reordered by the user
+    st.table(df.style.format(precision=4))
+
+
+def distribution_label(code):
+    # Text shown in the distribution selector, e.g. "LN - Lognormal"
+    return code + " - " + nataf.DISTRIBUTION_NAMES[code]
+
+
 st.set_page_config(page_title="Distribución de Nataf", layout="wide")
 st.title("Distribución multivariada de Nataf")
 st.write("Construye la distribución conjunta de Nataf a partir de las distribuciones marginales "
@@ -21,13 +31,14 @@ st.write("Construye la distribución conjunta de Nataf a partir de las distribuc
 
 with st.expander("Instrucciones"):
     st.markdown(
-        "1. Elija el número de variables y el tipo de matriz (correlación o covarianza).\n"
-        "2. En la tabla de variables, elija la distribución de cada variable y escriba su media "
-        "y su desviación estándar.\n"
-        "3. Escriba la matriz. Debe ser simétrica; la de correlación lleva unos en la diagonal. "
-        "Con la matriz de covarianza, la desviación estándar se toma de la diagonal.\n"
+        "1. En **Datos de entrada**, elija el número de variables y el tipo de matriz "
+        "(correlación o covarianza).\n"
+        "2. Elija la distribución de cada variable y escriba su media y su desviación estándar.\n"
+        "3. Escriba los valores de la matriz sobre la diagonal; los de abajo se completan por simetría. "
+        "Con la matriz de covarianza, escriba también las varianzas de la diagonal; "
+        "la desviación estándar se calcula de ellas.\n"
         "4. Pulse **Construir modelo**. Si cambia algún dato, púlselo otra vez.\n"
-        "5. Revise los resultados en las pestañas: matrices, PDF conjunta, muestras y "
+        "5. Revise los **Resultados** en las pestañas: matrices, PDF conjunta, muestras y "
         "transformación al espacio normal estándar."
     )
 
@@ -39,7 +50,7 @@ with st.expander("Distribuciones disponibles"):
         else:
             group = 2
         rows.append([code, nataf.DISTRIBUTION_NAMES[code], group])
-    st.dataframe(pd.DataFrame(rows, columns=["Código", "Distribución", "Grupo"]), hide_index=True)
+    st.table(pd.DataFrame(rows, columns=["Código", "Distribución", "Grupo"]).set_index("Código"))
     st.caption("Las distribuciones del Grupo 2 necesitan media positiva. "
                "T3S es la Weibull con límite inferior 0.")
 
@@ -48,54 +59,114 @@ with st.expander("Distribuciones disponibles"):
 # 1. Input data
 # ---------------------------------------------------------------------------
 
-st.header("1. Datos")
+st.header("1. Datos de entrada")
+st.caption("Valores que escribe el usuario. Por defecto están los datos del Problema 1 de la tarea "
+           "(R y S lognormales con correlación 0.2).")
 
 n = st.number_input("Número de variables", min_value=2, max_value=10, value=2, step=1)
 n = int(n)
 matrix_type = st.radio("Tipo de matriz", ["Correlación", "Covarianza"], horizontal=True)
 
-# Default data: Problem 1 of Homework 4 (R and S lognormal, correlation 0.2)
-default_rows = []
+# Default values: Problem 1 of Homework 4; extra variables are standard normal
+default_names = []
+default_means = []
+default_stds = []
 for i in range(n):
     if i == 0:
-        default_rows.append(["X1", "LN", 150.0, 22.5])
+        default_names.append("LN")
+        default_means.append(150.0)
+        default_stds.append(22.5)
     elif i == 1:
-        default_rows.append(["X2", "LN", 100.0, 20.0])
+        default_names.append("LN")
+        default_means.append(100.0)
+        default_stds.append(20.0)
     else:
-        default_rows.append(["X" + str(i + 1), "N", 0.0, 1.0])
-default_variables = pd.DataFrame(default_rows, columns=["Variable", "Distribución", "Media", "Desv. estándar"])
+        default_names.append("N")
+        default_means.append(0.0)
+        default_stds.append(1.0)
 
-st.subheader("Variables")
+# ---- Marginal distributions: one row per variable
+st.subheader("Distribuciones marginales")
 codes = list(nataf.DISTRIBUTION_NAMES.keys())
-variables = st.data_editor(
-    default_variables,
-    column_config={"Distribución": st.column_config.SelectboxColumn(options=codes, required=True)},
-    disabled=["Variable"],
-    hide_index=True,
-    key="variables_" + str(n),
-)
-if matrix_type == "Covarianza":
-    st.caption("Con la matriz de covarianza, la columna de desviación estándar no se usa.")
-
-# Default matrix: identity with 0.2 between X1 and X2
-labels = list(variables["Variable"])
-default_corr = np.eye(n)
-default_corr[0, 1] = 0.2
-default_corr[1, 0] = 0.2
+header = st.columns([1, 3, 2, 2])
+header[0].markdown("**Variable**")
+header[1].markdown("**Distribución**")
+header[2].markdown("**Media**")
 if matrix_type == "Correlación":
-    default_matrix = default_corr
+    header[3].markdown("**Desv. estándar**")
 else:
-    stds_table = variables["Desv. estándar"].to_numpy(dtype=float)
-    default_matrix = np.zeros((n, n))
-    for i in range(n):
-        for j in range(n):
-            default_matrix[i, j] = default_corr[i, j] * stds_table[i] * stds_table[j]
+    header[3].markdown("**Desv. estándar** (de la diagonal de la covarianza)")
 
+labels = []
+names = []
+means = []
+stds_input = []
+for i in range(n):
+    label = "X" + str(i + 1)
+    labels.append(label)
+    row = st.columns([1, 3, 2, 2], vertical_alignment="center")
+    row[0].markdown("**" + label + "**")
+    name = row[1].selectbox("Distribución de " + label, codes, index=codes.index(default_names[i]),
+                            format_func=distribution_label, key="dist_" + str(i),
+                            label_visibility="collapsed")
+    mean = row[2].number_input("Media de " + label, value=default_means[i], format="%.4f",
+                               key="mean_" + str(i), label_visibility="collapsed")
+    if matrix_type == "Correlación":
+        std = row[3].number_input("Desv. estándar de " + label, value=default_stds[i], min_value=0.0001,
+                                  format="%.4f", key="std_" + str(i), label_visibility="collapsed")
+    else:
+        # With the covariance matrix the standard deviation comes from its diagonal
+        std = None
+        row[3].markdown("√ varianza")
+    names.append(name)
+    means.append(mean)
+    stds_input.append(std)
+
+# ---- Matrix: values above the diagonal are typed, values below are copied
 st.subheader("Matriz de " + matrix_type.lower())
-matrix = st.data_editor(
-    pd.DataFrame(default_matrix, index=labels, columns=labels),
-    key="matrix_" + matrix_type + "_" + str(n),
-)
+if matrix_type == "Correlación":
+    st.caption("Escriba los valores sobre la diagonal (entre -1 y 1). La diagonal es 1 y "
+               "los valores de abajo se copian por simetría.")
+else:
+    st.caption("Escriba las varianzas (diagonal) y las covarianzas sobre la diagonal. "
+               "Los valores de abajo se copian por simetría.")
+
+matrix_values = np.zeros((n, n))
+header = st.columns(n + 1)
+for j in range(n):
+    header[j + 1].markdown("**" + labels[j] + "**")
+
+for i in range(n):
+    row = st.columns(n + 1, vertical_alignment="center")
+    row[0].markdown("**" + labels[i] + "**")
+    for j in range(n):
+        if j < i:
+            # Below the diagonal: same value as the symmetric entry
+            matrix_values[i, j] = matrix_values[j, i]
+            row[j + 1].markdown(str(round(matrix_values[i, j], 4)))
+        elif j == i:
+            if matrix_type == "Correlación":
+                matrix_values[i, i] = 1.0
+                row[j + 1].markdown("1")
+            else:
+                matrix_values[i, i] = row[j + 1].number_input(
+                    "Varianza de " + labels[i], value=default_stds[i] ** 2, min_value=0.0001,
+                    format="%.4f", key="cov_" + str(i) + "_" + str(i), label_visibility="collapsed")
+        else:
+            # Above the diagonal: typed by the user (default 0.2 between X1 and X2)
+            if i == 0 and j == 1:
+                default_rho = 0.2
+            else:
+                default_rho = 0.0
+            if matrix_type == "Correlación":
+                matrix_values[i, j] = row[j + 1].number_input(
+                    "ρ " + labels[i] + "-" + labels[j], value=default_rho, min_value=-1.0, max_value=1.0,
+                    step=0.05, format="%.4f", key="corr_" + str(i) + "_" + str(j),
+                    label_visibility="collapsed")
+            else:
+                matrix_values[i, j] = row[j + 1].number_input(
+                    "Cov " + labels[i] + "-" + labels[j], value=default_rho * default_stds[i] * default_stds[j],
+                    format="%.4f", key="cov_" + str(i) + "_" + str(j), label_visibility="collapsed")
 
 
 # ---------------------------------------------------------------------------
@@ -104,27 +175,14 @@ matrix = st.data_editor(
 
 if st.button("Construir modelo", type="primary"):
     try:
-        # Step 1: read the table of variables
-        names = list(variables["Distribución"])
-        means = variables["Media"].to_numpy(dtype=float)
-        matrix_values = matrix.to_numpy(dtype=float)
-        if np.any(np.isnan(means)) or np.any(np.isnan(matrix_values)):
-            raise ValueError("Hay celdas vacías en las tablas.")
-
-        # Step 2: correlation matrix and standard deviations
+        # Step 1: correlation matrix and standard deviations
         if matrix_type == "Correlación":
             corr = matrix_values
-            stds = variables["Desv. estándar"].to_numpy(dtype=float)
-            if np.any(np.isnan(stds)):
-                raise ValueError("Hay celdas vacías en las tablas.")
+            stds = np.array(stds_input)
         else:
-            if not np.allclose(matrix_values, matrix_values.T):
-                raise ValueError("La matriz de covarianza debe ser simétrica.")
-            if np.any(np.diag(matrix_values) <= 0):
-                raise ValueError("La diagonal de la matriz de covarianza debe ser positiva.")
             corr, stds = nataf.covariance_to_correlation(matrix_values)
 
-        # Step 3: Nataf model
+        # Step 2: Nataf model
         with st.spinner("Calculando ρ′ para cada par de variables..."):
             model = nataf.build_nataf(names, means, stds, corr)
         model["labels"] = labels
@@ -144,7 +202,10 @@ if "model" in st.session_state:
     labels = model["labels"]
     n_model = len(labels)
 
+    st.divider()
     st.header("2. Resultados")
+    st.caption("Valores calculados por la herramienta con los datos de entrada del momento en que "
+               "se pulsó Construir modelo.")
     tab_matrices, tab_pdf, tab_samples, tab_transform = st.tabs(
         ["Matrices", "PDF conjunta", "Muestras", "Transformación X → U"])
 
@@ -176,11 +237,11 @@ if "model" in st.session_state:
                          dist.mean(), dist.std(), cov, lower_text, upper_text])
         marginals = pd.DataFrame(rows, columns=["Variable", "Distribución", "Media", "Desv. estándar",
                                                 "COV", "Límite inferior", "Límite superior"])
-        st.dataframe(marginals.round(4), hide_index=True)
+        show_table(marginals.set_index("Variable"))
 
         st.subheader("Correlación de cada par")
-        st.write("ρ: correlación de X. ρ′: correlación equivalente de Z. F = ρ′/ρ. "
-                 "Mín. y máx.: rango de ρ que el modelo puede describir para el par.")
+        st.write("ρ: correlación de X (entrada). ρ′: correlación equivalente de Z. F = ρ′/ρ. "
+                 "ρ mín. y ρ máx.: rango de ρ que el modelo puede describir para el par.")
         rows = []
         for i in range(n_model):
             for j in range(i + 1, n_model):
@@ -190,15 +251,15 @@ if "model" in st.session_state:
                 rows.append([labels[i] + " - " + labels[j], model["corr"][i, j], model["R0"][i, j],
                              model["F"][i, j], lower, upper])
         pairs = pd.DataFrame(rows, columns=["Par", "ρ", "ρ′", "F", "ρ mín.", "ρ máx."])
-        st.dataframe(pairs.round(4), hide_index=True)
+        show_table(pairs.set_index("Par"))
 
         column_1, column_2 = st.columns(2)
         with column_1:
             st.subheader("Matriz R′")
-            st.dataframe(pd.DataFrame(model["R0"], index=labels, columns=labels).round(4))
+            show_table(pd.DataFrame(model["R0"], index=labels, columns=labels))
         with column_2:
             st.subheader("Factor de Cholesky L (R′ = L Lᵀ)")
-            st.dataframe(pd.DataFrame(model["L"], index=labels, columns=labels).round(4))
+            show_table(pd.DataFrame(model["L"], index=labels, columns=labels))
 
     # ---- Tab 2: joint PDF of one pair
     with tab_pdf:
@@ -244,6 +305,7 @@ if "model" in st.session_state:
 
     # ---- Tab 3: random samples
     with tab_samples:
+        st.write("Genera muestras del modelo y compara sus estadísticos con los datos de entrada.")
         column_1, column_2 = st.columns(2)
         with column_1:
             n_samples = st.number_input("Número de muestras", min_value=100, max_value=200000,
@@ -254,24 +316,24 @@ if "model" in st.session_state:
         # Step 1: samples x = F^-1[Phi(L u)]
         samples = nataf.generate_samples(model, int(n_samples), int(seed))
 
-        # Step 2: statistics of the samples vs. the model
+        # Step 2: statistics of the samples vs. the input data
         rows = []
         for i in range(n_model):
             rows.append([labels[i], model["means"][i], np.mean(samples[:, i]),
                          model["stds"][i], np.std(samples[:, i])])
-        stats_table = pd.DataFrame(rows, columns=["Variable", "Media (modelo)", "Media (muestras)",
-                                                  "Desv. (modelo)", "Desv. (muestras)"])
+        stats_table = pd.DataFrame(rows, columns=["Variable", "Media (entrada)", "Media (muestras)",
+                                                  "Desv. (entrada)", "Desv. (muestras)"])
         st.subheader("Media y desviación estándar")
-        st.dataframe(stats_table.round(4), hide_index=True)
+        show_table(stats_table.set_index("Variable"))
 
         column_1, column_2 = st.columns(2)
         with column_1:
-            st.subheader("Correlación pedida")
-            st.dataframe(pd.DataFrame(model["corr"], index=labels, columns=labels).round(3))
+            st.subheader("Correlación de entrada")
+            show_table(pd.DataFrame(model["corr"], index=labels, columns=labels))
         with column_2:
             st.subheader("Correlación de las muestras")
             sample_corr = np.corrcoef(samples.T)
-            st.dataframe(pd.DataFrame(sample_corr, index=labels, columns=labels).round(3))
+            show_table(pd.DataFrame(sample_corr, index=labels, columns=labels))
 
         # Step 3: scatter plot of one pair
         column_1, column_2 = st.columns(2)
@@ -299,16 +361,26 @@ if "model" in st.session_state:
     with tab_transform:
         st.write("Transforma un punto x al espacio normal estándar: z = Φ⁻¹[F(x)] y u = L⁻¹ z. "
                  "También da la PDF conjunta en ese punto.")
-        default_point = pd.DataFrame([model["means"]], columns=labels)
-        point = st.data_editor(default_point, hide_index=True, key="point_" + "_".join(labels))
-        x_point = point.to_numpy(dtype=float)[0]
 
-        if np.any(np.isnan(x_point)):
-            st.error("Hay celdas vacías.")
-        else:
-            u_point = nataf.x_to_u(x_point, model)[0]
-            z_point = model["L"] @ u_point
-            result = pd.DataFrame([x_point, z_point, u_point], index=["x", "z", "u"], columns=labels)
-            st.dataframe(result.round(4))
-            st.write("PDF conjunta en x:", float(nataf.joint_pdf(x_point, model)[0]))
-            st.write("Distancia al origen en el espacio U, ‖u‖:", float(np.linalg.norm(u_point)))
+        # Step 1: point x typed by the user (default: the means)
+        st.markdown("**Punto x (entrada)**")
+        columns = st.columns(n_model)
+        x_point = []
+        for i in range(n_model):
+            value = columns[i].number_input(labels[i], value=float(model["means"][i]), format="%.4f",
+                                            key="x_" + str(i))
+            x_point.append(value)
+        x_point = np.array(x_point)
+
+        # Step 2: z, u, joint PDF and distance to the origin
+        u_point = nataf.x_to_u(x_point, model)[0]
+        z_point = model["L"] @ u_point
+        pdf_value = float(nataf.joint_pdf(x_point, model)[0])
+
+        st.markdown("**Resultados**")
+        result = pd.DataFrame([z_point, u_point], index=["z", "u"], columns=labels)
+        show_table(result)
+        summary = pd.DataFrame([["PDF conjunta en x", format(pdf_value, ".4e")],
+                                ["Distancia al origen en el espacio U, ‖u‖", format(np.linalg.norm(u_point), ".4f")]],
+                               columns=["Resultado", "Valor"])
+        st.table(summary.set_index("Resultado"))
