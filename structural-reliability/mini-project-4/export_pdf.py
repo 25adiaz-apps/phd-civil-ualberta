@@ -18,7 +18,7 @@ No requiere LaTeX.
 #   None = abrir una ventana para elegirlo al ejecutar el script
 #   una ruta (relativa a la carpeta de este script, o absoluta), ej. "mi_notebook.ipynb"
 #   o una lista de rutas: se unen en ese orden en un solo PDF, cada una desde página nueva
-NOTEBOOK = "mini_project_4_report.ipynb"
+NOTEBOOK = "mini_project_4_report_en.ipynb"
 
 # PDF de salida. None = mismo nombre que el (primer) notebook
 OUTPUT = None

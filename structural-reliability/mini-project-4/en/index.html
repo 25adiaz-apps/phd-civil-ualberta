@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <title>Nataf distribution</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.2/build/stlite.css" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module">
+      // Runs the English Streamlit app (app_en.py + nataf.py) inside the browser with stlite (Pyodide).
+      import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.2/build/stlite.js";
+      mount(
+        {
+          requirements: ["scipy", "matplotlib"],
+          entrypoint: "app.py",
+          files: {
+            "app.py": { url: "../app_en.py" },
+            "nataf.py": { url: "../nataf.py" },
+          },
+          streamlitConfig: {
+            "client.toolbarMode": "viewer",
+          },
+        },
+        document.getElementById("root"),
+      );
+    </script>
+  </body>
+</html>
