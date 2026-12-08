@@ -23,7 +23,132 @@ def distribution_label(code):
     return code + " - " + nataf.DISTRIBUTION_NAMES[code]
 
 
+# ---------------------------------------------------------------------------
+# Tooltips: how each part is computed (Markdown with LaTeX)
+# ---------------------------------------------------------------------------
+
+HELP_MATRIX_TYPE = r"""
+**Correlación:** se escriben directamente las correlaciones $\rho_{ij}$.
+
+**Covarianza:** se escribe la matriz $\mathbf{C}$ y la herramienta calcula
+
+1. Desviación estándar: $\sigma_i=\sqrt{C_{ii}}$
+2. Correlación: $\rho_{ij}=\dfrac{C_{ij}}{\sqrt{C_{ii}\,C_{jj}}}$
+"""
+
+HELP_MARGINALS_INPUT = r"""
+Los parámetros de cada distribución se calculan con su media $\mu$ y su desviación $\sigma$ ($\delta=\sigma/\mu$):
+
+- **N:** $\mu$ y $\sigma$ directamente.
+- **U:** $a=\mu-\sqrt{3}\,\sigma$, $\;b=\mu+\sqrt{3}\,\sigma$
+- **SE:** $\lambda=1/\sigma$, $\;x_0=\mu-\sigma$
+- **SR:** $\alpha=\sigma/\sqrt{2-\pi/2}$, $\;x_0=\mu-\alpha\sqrt{\pi/2}$
+- **T1L:** $\alpha=\pi/(\sqrt{6}\,\sigma)$, $\;u=\mu-0.5772/\alpha$
+- **T1S:** $\alpha=\pi/(\sqrt{6}\,\sigma)$, $\;u=\mu+0.5772/\alpha$
+- **LN:** $\zeta=\sqrt{\ln(1+\delta^2)}$, $\;\lambda=\ln\mu-\zeta^2/2$
+- **GM:** $k=(\mu/\sigma)^2$, $\;\lambda=\mu/\sigma^2$
+- **T2L:** $k$ se despeja numéricamente de $\delta^2=\dfrac{\Gamma(1-2/k)}{\Gamma^2(1-1/k)}-1$; luego $u=\mu/\Gamma(1-1/k)$
+- **T3S:** $k$ se despeja numéricamente de $\delta^2=\dfrac{\Gamma(1+2/k)}{\Gamma^2(1+1/k)}-1$; luego $u=\mu/\Gamma(1+1/k)$
+"""
+
+HELP_MATRIX_INPUT = r"""
+La matriz debe ser simétrica: $\rho_{ji}=\rho_{ij}$ (o $C_{ji}=C_{ij}$).
+
+Por eso solo se escriben los valores sobre la diagonal y los de abajo se copian.
+En la matriz de correlación la diagonal es $\rho_{ii}=1$.
+"""
+
+HELP_MARGINALS_RESULT = r"""
+Valores de la distribución construida con los parámetros de la entrada:
+
+1. Media $\mu$ y desviación $\sigma$: deben coincidir con los datos de entrada.
+2. Coeficiente de variación: $\delta=\sigma/\mu$
+3. Límites: menor y mayor valor que puede tomar la variable (por ejemplo, $0$ y $\infty$ en la lognormal).
+"""
+
+HELP_PAIRS = r"""
+Para cada par $(X_i, X_j)$ con correlación $\rho$:
+
+1. Transformación marginal: $z=\Phi^{-1}[F_X(x)]$, es decir $x=F_X^{-1}[\Phi(z)]$.
+2. Ec. 12 del artículo, con $s=(x-\mu)/\sigma$:
+
+   $$\displaystyle \rho=\iint s_i\,s_j\;\varphi_2(z_i,z_j,\rho')\,dz_i\,dz_j$$
+
+3. La integral se calcula con Gauss-Hermite (64 puntos $t_a$ y pesos $w_a$), escribiendo $Z_j=\rho' Z_i+\sqrt{1-\rho'^2}\,W$:
+
+   $$\displaystyle \rho(\rho')\approx\sum_a\sum_b w_a\,w_b\;s_i(t_a)\;s_j\!\left(\rho' t_a+\sqrt{1-\rho'^2}\,t_b\right)$$
+
+4. Se busca el $\rho'\in[-1,1]$ con $\rho(\rho')=\rho$ (método de Brent).
+5. Factor: $F=\rho'/\rho$
+6. Rango de $\rho$: $\rho_{\min}=\rho(\rho'=-1)$ y $\rho_{\max}=\rho(\rho'=1)$. Si $\rho$ queda fuera, la app da error.
+"""
+
+HELP_R0 = r"""
+1. Diagonal: $R'_{ii}=1$. Fuera de la diagonal: $R'_{ij}=\rho'_{ij}$ de cada par.
+2. Revisión: $\mathbf{R}'$ debe ser definida positiva, es decir, todos sus valores propios deben ser mayores que 0. Si no lo es, la app da error.
+"""
+
+HELP_L = r"""
+Factorización de Cholesky: $\mathbf{R}'=\mathbf{L}\mathbf{L}^T$, con $\mathbf{L}$ triangular inferior.
+
+Se calcula columna por columna ($j=1,2,\dots$):
+
+1. Diagonal: $l_{jj}=\sqrt{1-\sum_{k<j} l_{jk}^2}$
+2. Debajo de la diagonal ($i>j$): $l_{ij}=\dfrac{\rho'_{ij}-\sum_{k<j} l_{ik}\,l_{jk}}{l_{jj}}$
+
+Con dos variables: $\mathbf{L}=\begin{bmatrix}1 & 0\\ \rho' & \sqrt{1-\rho'^2}\end{bmatrix}$
+"""
+
+HELP_PDF = r"""
+PDF conjunta de Nataf (Ec. 11 del artículo) del par $(X_i, X_j)$, en una malla de puntos entre los cuantiles 0.1 % y 99.9 % de cada variable:
+
+1. $z_i=\Phi^{-1}[F_i(x_i)]$ y $z_j=\Phi^{-1}[F_j(x_j)]$
+2. Normal bivariada:
+
+   $$\displaystyle \varphi_2(z_i,z_j,\rho')=\frac{1}{2\pi\sqrt{1-\rho'^2}}\exp\!\left[-\frac{z_i^2-2\rho' z_i z_j+z_j^2}{2(1-\rho'^2)}\right]$$
+
+3. PDF conjunta:
+
+   $$\displaystyle f(x_i,x_j)=f_i(x_i)\,f_j(x_j)\,\frac{\varphi_2(z_i,z_j,\rho')}{\varphi(z_i)\,\varphi(z_j)}$$
+
+
+donde $f_i$ es la PDF marginal y $\varphi$ la PDF normal estándar.
+"""
+
+HELP_SAMPLES = r"""
+Cada muestra se genera en tres pasos:
+
+1. $\mathbf{u}$: $n$ valores normales estándar independientes (con la semilla elegida).
+2. Se correlacionan: $\mathbf{z}=\mathbf{L}\,\mathbf{u}$
+3. Se regresa a cada variable: $x_i=F_i^{-1}[\Phi(z_i)]$
+
+Estadísticos de las $N$ muestras:
+
+- Media: $\bar{x}=\frac{1}{N}\sum x$
+- Desviación: $s=\sqrt{\frac{1}{N}\sum (x-\bar{x})^2}$
+- Correlación: $r_{ij}=\dfrac{\sum (x_i-\bar{x}_i)(x_j-\bar{x}_j)}{N\,s_i\,s_j}$
+"""
+
+HELP_TRANSFORM = r"""
+1. Transformación marginal: $z_i=\Phi^{-1}[F_i(x_i)]$. Ejemplo lognormal: $z=(\ln x-\lambda)/\zeta$.
+2. Quitar la correlación, $\mathbf{u}=\mathbf{L}^{-1}\mathbf{z}$, por sustitución hacia adelante:
+
+   $$\displaystyle u_1=z_1,\qquad u_i=\frac{z_i-\sum_{k<i} l_{ik}\,u_k}{l_{ii}}$$
+
+3. PDF conjunta en $\mathbf{x}$ (Ec. 11):
+
+   $$\displaystyle f(\mathbf{x})=\prod_i f_i(x_i)\;\frac{\varphi_n(\mathbf{z},\mathbf{R}')}{\prod_i \varphi(z_i)}$$
+
+
+$\mathbf{z}$: normales estándar correlacionadas ($\rho'$). $\mathbf{u}$: normales estándar independientes.
+"""
+
+
 st.set_page_config(page_title="Distribución de Nataf", layout="wide")
+
+# Taller tooltips so the step-by-step explanations fit without scrolling
+st.markdown("<style>[data-testid='stTooltipContent'] {max-height: 650px !important;}</style>",
+            unsafe_allow_html=True)
 st.title("Distribución multivariada de Nataf")
 st.write("Construye la distribución conjunta de Nataf a partir de las distribuciones marginales "
          "y de la matriz de correlación (o de covarianza) de las variables. "
@@ -65,7 +190,8 @@ st.caption("Valores que escribe el usuario. Por defecto están los datos del Pro
 
 n = st.number_input("Número de variables", min_value=2, max_value=10, value=2, step=1)
 n = int(n)
-matrix_type = st.radio("Tipo de matriz", ["Correlación", "Covarianza"], horizontal=True)
+matrix_type = st.radio("Tipo de matriz", ["Correlación", "Covarianza"], horizontal=True,
+                       help=HELP_MATRIX_TYPE)
 
 # Default values: Problem 1 of Homework 4; extra variables are standard normal
 default_names = []
@@ -86,7 +212,7 @@ for i in range(n):
         default_stds.append(1.0)
 
 # ---- Marginal distributions: one row per variable
-st.subheader("Distribuciones marginales")
+st.subheader("Distribuciones marginales", help=HELP_MARGINALS_INPUT)
 codes = list(nataf.DISTRIBUTION_NAMES.keys())
 header = st.columns([1, 3, 2, 2])
 header[0].markdown("**Variable**")
@@ -123,7 +249,7 @@ for i in range(n):
     stds_input.append(std)
 
 # ---- Matrix: values above the diagonal are typed, values below are copied
-st.subheader("Matriz de " + matrix_type.lower())
+st.subheader("Matriz de " + matrix_type.lower(), help=HELP_MATRIX_INPUT)
 if matrix_type == "Correlación":
     st.caption("Escriba los valores sobre la diagonal (entre -1 y 1). La diagonal es 1 y "
                "los valores de abajo se copian por simetría.")
@@ -211,7 +337,7 @@ if "model" in st.session_state:
 
     # ---- Tab 1: marginals and matrices
     with tab_matrices:
-        st.subheader("Distribuciones marginales")
+        st.subheader("Distribuciones marginales", help=HELP_MARGINALS_RESULT)
         rows = []
         for i in range(n_model):
             dist = model["distributions"][i]
@@ -239,7 +365,7 @@ if "model" in st.session_state:
                                                 "COV", "Límite inferior", "Límite superior"])
         show_table(marginals.set_index("Variable"))
 
-        st.subheader("Correlación de cada par")
+        st.subheader("Correlación de cada par", help=HELP_PAIRS)
         st.write("ρ: correlación de X (entrada). ρ′: correlación equivalente de Z. F = ρ′/ρ. "
                  "ρ mín. y ρ máx.: rango de ρ que el modelo puede describir para el par.")
         rows = []
@@ -255,15 +381,15 @@ if "model" in st.session_state:
 
         column_1, column_2 = st.columns(2)
         with column_1:
-            st.subheader("Matriz R′")
+            st.subheader("Matriz R′", help=HELP_R0)
             show_table(pd.DataFrame(model["R0"], index=labels, columns=labels))
         with column_2:
-            st.subheader("Factor de Cholesky L (R′ = L Lᵀ)")
+            st.subheader("Factor de Cholesky L (R′ = L Lᵀ)", help=HELP_L)
             show_table(pd.DataFrame(model["L"], index=labels, columns=labels))
 
     # ---- Tab 2: joint PDF of one pair
     with tab_pdf:
-        st.write("PDF conjunta de dos variables del modelo (Ec. 11 del artículo).")
+        st.subheader("PDF conjunta de dos variables", help=HELP_PDF)
         column_1, column_2 = st.columns(2)
         with column_1:
             label_i = st.selectbox("Variable del eje x", labels, index=0, key="pdf_i")
@@ -305,6 +431,7 @@ if "model" in st.session_state:
 
     # ---- Tab 3: random samples
     with tab_samples:
+        st.subheader("Muestras del modelo", help=HELP_SAMPLES)
         st.write("Genera muestras del modelo y compara sus estadísticos con los datos de entrada.")
         column_1, column_2 = st.columns(2)
         with column_1:
@@ -359,6 +486,7 @@ if "model" in st.session_state:
 
     # ---- Tab 4: transformation of one point
     with tab_transform:
+        st.subheader("Transformación de un punto", help=HELP_TRANSFORM)
         st.write("Transforma un punto x al espacio normal estándar: z = Φ⁻¹[F(x)] y u = L⁻¹ z. "
                  "También da la PDF conjunta en ese punto.")
 
