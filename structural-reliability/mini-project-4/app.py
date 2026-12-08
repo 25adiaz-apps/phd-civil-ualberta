@@ -372,7 +372,7 @@ if "model" in st.session_state:
             x_point.append(value)
         x_point = np.array(x_point)
 
-        # Step 2: z, u, joint PDF and distance to the origin
+        # Step 2: z, u and joint PDF
         u_point = nataf.x_to_u(x_point, model)[0]
         z_point = model["L"] @ u_point
         pdf_value = float(nataf.joint_pdf(x_point, model)[0])
@@ -380,7 +380,6 @@ if "model" in st.session_state:
         st.markdown("**Resultados**")
         result = pd.DataFrame([z_point, u_point], index=["z", "u"], columns=labels)
         show_table(result)
-        summary = pd.DataFrame([["PDF conjunta en x", format(pdf_value, ".4e")],
-                                ["Distancia al origen en el espacio U, ‖u‖", format(np.linalg.norm(u_point), ".4f")]],
+        summary = pd.DataFrame([["PDF conjunta en x", format(pdf_value, ".4e")]],
                                columns=["Resultado", "Valor"])
         st.table(summary.set_index("Resultado"))
