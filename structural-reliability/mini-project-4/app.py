@@ -18,6 +18,12 @@ def show_table(df):
     st.table(df.style.format(precision=4))
 
 
+def show_help(help_text):
+    # Button that opens the explanation; it works with mouse and touch screens (iPad)
+    with st.popover("ⓘ Cómo se calcula"):
+        st.markdown(help_text)
+
+
 def distribution_label(code):
     # Text shown in the distribution selector, e.g. "LN - Lognormal"
     return code + " - " + nataf.DISTRIBUTION_NAMES[code]
@@ -146,9 +152,6 @@ $\mathbf{z}$: normales estándar correlacionadas ($\rho'$). $\mathbf{u}$: normal
 
 st.set_page_config(page_title="Distribución de Nataf", layout="wide")
 
-# Taller tooltips so the step-by-step explanations fit without scrolling
-st.markdown("<style>[data-testid='stTooltipContent'] {max-height: 650px !important;}</style>",
-            unsafe_allow_html=True)
 st.title("Distribución multivariada de Nataf")
 st.write("Construye la distribución conjunta de Nataf a partir de las distribuciones marginales "
          "y de la matriz de correlación (o de covarianza) de las variables. "
@@ -190,8 +193,8 @@ st.caption("Valores que escribe el usuario. Por defecto están los datos del Pro
 
 n = st.number_input("Número de variables", min_value=2, max_value=10, value=2, step=1)
 n = int(n)
-matrix_type = st.radio("Tipo de matriz", ["Correlación", "Covarianza"], horizontal=True,
-                       help=HELP_MATRIX_TYPE)
+matrix_type = st.radio("Tipo de matriz", ["Correlación", "Covarianza"], horizontal=True)
+show_help(HELP_MATRIX_TYPE)
 
 # Default values: Problem 1 of Homework 4; extra variables are standard normal
 default_names = []
@@ -212,7 +215,8 @@ for i in range(n):
         default_stds.append(1.0)
 
 # ---- Marginal distributions: one row per variable
-st.subheader("Distribuciones marginales", help=HELP_MARGINALS_INPUT)
+st.subheader("Distribuciones marginales")
+show_help(HELP_MARGINALS_INPUT)
 codes = list(nataf.DISTRIBUTION_NAMES.keys())
 header = st.columns([1, 3, 2, 2])
 header[0].markdown("**Variable**")
@@ -249,7 +253,8 @@ for i in range(n):
     stds_input.append(std)
 
 # ---- Matrix: values above the diagonal are typed, values below are copied
-st.subheader("Matriz de " + matrix_type.lower(), help=HELP_MATRIX_INPUT)
+st.subheader("Matriz de " + matrix_type.lower())
+show_help(HELP_MATRIX_INPUT)
 if matrix_type == "Correlación":
     st.caption("Escriba los valores sobre la diagonal (entre -1 y 1). La diagonal es 1 y "
                "los valores de abajo se copian por simetría.")
@@ -337,7 +342,8 @@ if "model" in st.session_state:
 
     # ---- Tab 1: marginals and matrices
     with tab_matrices:
-        st.subheader("Distribuciones marginales", help=HELP_MARGINALS_RESULT)
+        st.subheader("Distribuciones marginales")
+        show_help(HELP_MARGINALS_RESULT)
         rows = []
         for i in range(n_model):
             dist = model["distributions"][i]
@@ -365,7 +371,9 @@ if "model" in st.session_state:
                                                 "COV", "Límite inferior", "Límite superior"])
         show_table(marginals.set_index("Variable"))
 
-        st.subheader("Correlación de cada par", help=HELP_PAIRS)
+        st.subheader("Correlación de cada par")
+
+        show_help(HELP_PAIRS)
         st.write("ρ: correlación de X (entrada). ρ′: correlación equivalente de Z. F = ρ′/ρ. "
                  "ρ mín. y ρ máx.: rango de ρ que el modelo puede describir para el par.")
         rows = []
@@ -381,15 +389,18 @@ if "model" in st.session_state:
 
         column_1, column_2 = st.columns(2)
         with column_1:
-            st.subheader("Matriz R′", help=HELP_R0)
+            st.subheader("Matriz R′")
+            show_help(HELP_R0)
             show_table(pd.DataFrame(model["R0"], index=labels, columns=labels))
         with column_2:
-            st.subheader("Factor de Cholesky L (R′ = L Lᵀ)", help=HELP_L)
+            st.subheader("Factor de Cholesky L (R′ = L Lᵀ)")
+            show_help(HELP_L)
             show_table(pd.DataFrame(model["L"], index=labels, columns=labels))
 
     # ---- Tab 2: joint PDF of one pair
     with tab_pdf:
-        st.subheader("PDF conjunta de dos variables", help=HELP_PDF)
+        st.subheader("PDF conjunta de dos variables")
+        show_help(HELP_PDF)
         column_1, column_2 = st.columns(2)
         with column_1:
             label_i = st.selectbox("Variable del eje x", labels, index=0, key="pdf_i")
@@ -431,7 +442,8 @@ if "model" in st.session_state:
 
     # ---- Tab 3: random samples
     with tab_samples:
-        st.subheader("Muestras del modelo", help=HELP_SAMPLES)
+        st.subheader("Muestras del modelo")
+        show_help(HELP_SAMPLES)
         st.write("Genera muestras del modelo y compara sus estadísticos con los datos de entrada.")
         column_1, column_2 = st.columns(2)
         with column_1:
@@ -486,7 +498,8 @@ if "model" in st.session_state:
 
     # ---- Tab 4: transformation of one point
     with tab_transform:
-        st.subheader("Transformación de un punto", help=HELP_TRANSFORM)
+        st.subheader("Transformación de un punto")
+        show_help(HELP_TRANSFORM)
         st.write("Transforma un punto x al espacio normal estándar: z = Φ⁻¹[F(x)] y u = L⁻¹ z. "
                  "También da la PDF conjunta en ese punto.")
 
