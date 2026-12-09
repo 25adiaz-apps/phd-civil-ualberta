@@ -1,0 +1,74 @@
+# Project Phase 3: plan de trabajo con el compañero
+
+Plan acordado el 9 de diciembre de 2026. Complementa a `FORMA_DE_TRABAJO.md`.
+
+## División del trabajo
+
+| Quién | Partes | Dónde trabaja |
+|---|---|---|
+| Alexander Jordan | Parte A (A1–A6), introducción de la Parte B, B1 y B2 | Google Colab, `Main.ipynb` del Drive |
+| Amilcar Diaz (con Claude) | B3, B4, B5, B6 y Parte C (C1–C3) | Local, `ProjectPhase3_Group6/Main.ipynb` |
+| Compartido | Encabezado, sección 0 (Setup), nota de IA (cada uno la suya), README, PDF y ZIP | Se unifica al unir las versiones |
+
+En la versión local, A–B2 quedan en blanco (solo los encabezados). Nuestra versión anterior de B1 y B2 está en el historial de git (commit `0257d85`), por si sirve para comparar.
+
+## Lo que adelantamos en modo preliminar
+
+Nuestras partes necesitan datos que se preparan en B1 y B2. Para poder avanzar, dos celdas antes de B3 hacen lo mínimo, sin tablas ni figuras. Llevan las etiquetas `preliminary` y `hide-cell` (no salen en el PDF) y **se borran al unir las versiones**.
+
+| Parte del compañero | Lo que hace la celda preliminar |
+|---|---|
+| B1 | Carga los 9 sensores, divide los 200 registros sanos (100 *fit*, 50 *calibration*, 50 *test*, semilla 6) con el código de inicio, arma las matrices de 6 características y las estandariza con `StandardScaler` ajustado solo con los registros *fit*. |
+| B2 | Fija los valores de $k$ que se prueban (1 a 8) y el $k$ elegido: **$k = 1$ para F y FM (preliminar)**, que es lo que salió de nuestro análisis anterior de codo y silueta. |
+
+### Variables que nuestras partes usan de B1 y B2
+
+Si el compañero usa otros nombres, al unir se adaptan nuestras celdas (o se agrega una celda que haga la equivalencia).
+
+| Variable | Contenido |
+|---|---|
+| `X_fit`, `X_cal`, `X_test`, `X_d1`, `X_d2` | Matrices de características sin escalar (100, 50, 50, 50 y 50 filas × 6 columnas: f1, f2, f3, MAC1, MAC2, MAC3) |
+| `COLS_F`, `COLS_FM` | Columnas de cada detector: `[0, 1, 2]` y `[0, 1, 2, 3, 4, 5]` |
+| `subsets` | Diccionario `{'fit', 'calibration', 'test', 'damage1', 'damage2'}` → matriz sin escalar |
+| `Z_F`, `Z_FM` | Diccionarios con las mismas claves → matriz estandarizada de cada detector |
+| `detectors` | `{'F': Z_F, 'FM': Z_FM}` |
+| `K_VALUES` | `[1, 2, ..., 8]` |
+| `K_CHOSEN` | `{'F': k, 'FM': k}`, el $k$ elegido en B2 |
+
+`GROUP`, `RANDOM_STATE`, `COLORS`, `show_table` y `show_figure` vienen de la sección 0 (Setup).
+
+## Qué depende de lo que haga el compañero
+
+| Dependencia | Dónde la usamos | Qué revisar al unir |
+|---|---|---|
+| División, características y escalado (B1) | Todo B3–C3 | Que use `split_healthy(200, seed=6)`, `build_features` y `StandardScaler` ajustado solo con *fit*. Si es así, los números son idénticos a los preliminares. |
+| **$k$ elegido (B2)** | B3, B4 y B6 (puntajes, umbral, matrices de confusión, ROC, tabla de desempeño, box plot) | Si elige un $k$ distinto de 1, cambian los resultados de B3, B4 y B6: hay que reejecutar y reescribir esas discusiones. B5 prueba todos los $k$ y no cambia. |
+| Ec. 2 (estandarización, B1) | Texto de B3 y B6 | Número de la ecuación en su versión. |
+| Table 2 (media y desviación estándar, B1) | Discusiones de B4 y B5 (valores de $1-\mathrm{MAC}_2$ y caídas de las frecuencias) | Que su tabla tenga esos valores y su número. |
+| Figure 1 (dispersión $f_1$–$f_2$, B1) y $\rho_{12} = 0.985$ | Discusión de B5 | Que exista la figura y el valor de $\rho$. |
+| Figure 3 (clusters con $k = 4$, B2) | Discusión de B5 | Que exista la figura. |
+| Tabla de B1 (σ de los MAC sanos) y elección de $k$ de B2 | Parte C (C2 y C1) | Al escribir C. |
+
+**Numeración provisional.** Nuestras tablas empiezan en la Table 4, las figuras en la Figure 4 y las ecuaciones en la Ec. 7, suponiendo que B1 y B2 tienen 3 tablas, 3 figuras y 6 ecuaciones, como en nuestra versión anterior. La Parte A del compañero también puede tener tablas y ecuaciones. Al unir se renumera todo en orden de aparición, incluidas las referencias del texto y los números de `show_table` y `show_figure`.
+
+## Pasos al unir las versiones (cuando lo pidas)
+
+1. Copiar el `Main.ipynb` del Drive a una carpeta temporal, sin sobrescribir el local.
+2. Revisar A–B2 del compañero: errores, contradicciones y cumplimiento del enunciado (sensores del grupo, solo datos sanos para ajustar, división 100/50/50, figuras y tablas pedidas).
+3. Ejecutar su código y comparar con lo preliminar: división, matrices estandarizadas y $k$ elegido.
+4. Armar la versión unida: sus celdas de A–B2 más las nuestras de B3–C3. Quitar las celdas `preliminary`, unificar la sección 0 (imports y funciones auxiliares) y adaptar los nombres de variables.
+5. Renumerar tablas, figuras y ecuaciones, y actualizar las referencias.
+6. Ejecutar el notebook completo y verificar que nuestras discusiones siguen valiendo con sus resultados; ajustar lo que cambie.
+7. Anotar en `FORMA_DE_TRABAJO.md` los errores que encontremos en su parte, para que él los revise.
+8. Subir la versión unida al Drive y a GitHub.
+
+## Estado
+
+| Parte | Responsable | Estado |
+|---|---|---|
+| A1–A6 | Compañero | En curso (Drive) |
+| B1–B2 | Compañero | En curso (Drive); en local, versión preliminar mínima |
+| B3–B6 | Nosotros | Hecho con $k = 1$ preliminar; falta confirmar con su B2 |
+| C1–C3 | Nosotros | Pendiente |
+| Nota de IA | Cada uno | Pendiente |
+| README, PDF, ZIP | Compartido | Pendiente (al final) |

@@ -20,6 +20,7 @@ project-phase3/
 ├── LEC05_MTalebi_Fall2026 (1).pdf                        Diapositivas de clase: z-score, Mahalanobis, MAC, PCA
 ├── LEC06B_MTalebi_Fall2026.pdf                           Diapositivas de clase: métricas, ROC/AUC, k-means
 ├── FORMA_DE_TRABAJO.md                                   Este archivo
+├── PLAN_DE_TRABAJO.md                                    División del trabajo con el compañero y cómo se unen las versiones
 └── ProjectPhase3_Group6/        Contenido del ZIP que se entrega
     ├── Main.ipynb               Notebook con todo el análisis (Partes A–C y nota sobre el uso de IA)
     ├── phase3_modal_data.json   Datos (intact: 200 registros; damage1 y damage2: 50 cada uno)
@@ -72,6 +73,7 @@ Cada forma modal es una lista de 24 valores ordenados de S1 a S24, así que el s
 ## Google Drive (trabajo con el compañero)
 
 - El compañero trabaja en Google Colab. Nosotros trabajamos primero en local.
+- **División (desde el 9 de diciembre de 2026):** el compañero hace A1–B2; nosotros, B3–C3. En local, A–B2 quedan en blanco y unas celdas preliminares (etiqueta `preliminary`) crean lo que nuestras partes necesitan de B1 y B2. El detalle y los pasos para unir las versiones están en `PLAN_DE_TRABAJO.md`.
 - Carpeta compartida: `CIV E 789/ProjectPhase3_Group6/`, con la misma estructura que `ProjectPhase3_Group6/` en local (sin los `.gitkeep`). En este PC, `CIV E 789` está montada en `G:\.shortcut-targets-by-id\19igiJAqeDixiQzelAH-aNp7HxnJjV69i\CIV E 789`. La primera celda de código del notebook (sección 0, etiqueta `hide-cell`, no sale en el PDF) es para Colab: se deja en blanco para que el compañero la configure él mismo; nosotros no la tocamos.
 - **Subir:** solo cuando lo pidas, se copia la versión local actual al Drive para que el compañero continúe.
 - **Traer:** cuando lo pidas:
