@@ -66,7 +66,7 @@ Si el compañero usa otros nombres, al unir se adaptan nuestras celdas (o se agr
 
 ### B1–B2, traídas al local el 9 de diciembre de 2026
 
-Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` local. La celda de Colab lleva además la etiqueta `skip-execution`, para que la ejecución local la salte (Colab ignora la etiqueta). Las celdas preliminares siguen, con $k = 1$, hasta que se decida $k$.
+Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` local. Su código de la celda de Colab quedó dentro de `if IN_COLAB:`, para que en local no haga nada y no detenga la ejecución (en Colab funciona igual). Las celdas preliminares siguen, con $k = 1$, hasta que se decida $k$.
 
 - **Iguales a lo nuestro:** división, características y escalado (mismas matrices), $\rho_{12} = 0.985$ y los valores de codo y silueta de B2.
 - **$k$ elegido:** $k_F = 2$ y $k_{FM} = 3$, por el codo y sin justificación escrita. El enunciado advierte que una sola nube alargada también da una caída grande en $k = 2$. Su Figure 1 muestra una sola nube alargada ($\rho = 0.985$), y su Figure 3 con $k = 2$ la parte por la mitad. En FM el codo no es claro (66.8 %, 50.0 %, 42.3 %). Falta decidir el $k$ final; si no es 1, cambian B3, B4 y B6.
