@@ -59,15 +59,29 @@ Si el compañero usa otros nombres, al unir se adaptan nuestras celdas (o se agr
 4. Armar la versión unida: sus celdas de A–B2 más las nuestras de B3–C3. Quitar las celdas `preliminary`, unificar la sección 0 (imports y funciones auxiliares) y adaptar los nombres de variables.
 5. Renumerar tablas, figuras y ecuaciones, y actualizar las referencias.
 6. Ejecutar el notebook completo y verificar que nuestras discusiones siguen valiendo con sus resultados; ajustar lo que cambie.
-7. Anotar en `FORMA_DE_TRABAJO.md` los errores que encontremos en su parte, para que él los revise.
+7. Anotar aquí, en "Revisión de la parte del compañero", los errores que encontremos en su parte, para que él los revise.
 8. Subir la versión unida al Drive y a GitHub.
+
+## Revisión de la parte del compañero
+
+### B1–B2, traídas al local el 9 de diciembre de 2026
+
+Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` local. La celda de Colab lleva además la etiqueta `skip-execution`, para que la ejecución local la salte (Colab ignora la etiqueta). Las celdas preliminares siguen, con $k = 1$, hasta que se decida $k$.
+
+- **Iguales a lo nuestro:** división, características y escalado (mismas matrices), $\rho_{12} = 0.985$ y los valores de codo y silueta de B2.
+- **$k$ elegido:** $k_F = 2$ y $k_{FM} = 3$, por el codo y sin justificación escrita. El enunciado advierte que una sola nube alargada también da una caída grande en $k = 2$. Su Figure 1 muestra una sola nube alargada ($\rho = 0.985$), y su Figure 3 con $k = 2$ la parte por la mitad. En FM el codo no es claro (66.8 %, 50.0 %, 42.3 %). Falta decidir el $k$ final; si no es 1, cambian B3, B4 y B6.
+- **Celda `run_kmeans_anomaly_detection`:** no se llama en ninguna parte y repite B3–B4 con otro umbral (percentil 95, el enunciado pide 99), `n_init=50` y PCA. Le sigue una celda de código vacía.
+- **Tables 1 y 2 en la sección 0:** el enunciado no las pide. La Table 2 calcula la desviación estándar de los registros *fit* con `ddof=0` y la Table 3 con `ddof=1`, así que dan valores distintos para lo mismo.
+- **Numeración:** su Table 4 (B2) choca con nuestra Table 4 (B3). A1 cita las Eq. 2 y 3, que aún no existen. Nuestro texto de B3 y B6 cita una "Ec. 2" de estandarización que su B1 no tiene.
+- **KMeans:** B2 usa `random_state=GROUP` y `n_init=30`; B3–B6, `random_state=0` y `n_init=20`. Dan los mismos resultados, pero conviene usar un solo valor.
+- **Pendiente en su parte:** discusiones de B1 y B2 ("Writing...") y A1–A6.
 
 ## Estado
 
 | Parte | Responsable | Estado |
 |---|---|---|
-| A1–A6 | Compañero | En curso (Drive) |
-| B1–B2 | Compañero | En curso (Drive); en local, versión preliminar mínima |
+| A1–A6 | Compañero | En curso (Drive); A1 empezada |
+| B1–B2 | Compañero | Código, tablas y figuras traídos al local; faltan discusiones y decidir $k$ |
 | B3–B6 | Nosotros | Hecho con $k = 1$ preliminar; falta confirmar con su B2 |
 | C1–C3 | Nosotros | Pendiente |
 | Nota de IA | Cada uno | Pendiente |
