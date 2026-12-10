@@ -75,7 +75,7 @@ Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` loc
 - **Numeración:** su Table 4 (B2) choca con nuestra Table 4 (B3). A1 cita las Eq. 2 y 3, que aún no existen. Nuestro texto de B3 y B6 cita una "Ec. 2" de estandarización que su B1 no tiene.
 - **KMeans:** B2 usa `random_state=GROUP` y `n_init=30`; B3–B6, `random_state=0` y `n_init=20`. Dan los mismos resultados, pero conviene usar un solo valor.
 - **Pendiente en su parte:** discusiones de B1 y B2 ("Writing...") y A1–A6.
-- **Copia de comparación:** `ProjectPhase3_Group6/Main_k_partner.ipynb` repite B3–B6 con su $k$ ($k_F = 2$, $k_{FM} = 3$); sus salidas van a `figures_k_partner/` y `results_k_partner/`. No se entrega: se borra (con sus carpetas) antes de armar el ZIP.
+- **Copia de comparación:** `ProjectPhase3_Group6/Main_k_partner.ipynb` repite B3–B6 con su $k$ ($k_F = 2$, $k_{FM} = 3$); sus salidas van a `figures_k_partner/` y `results_k_partner/`. No se entrega: se borra (con sus carpetas) antes de armar el ZIP. Lo mismo para `Main_kF4.ipynb` ($k = 4$ en F, $k = 1$ en FM; salidas en `figures_kF4/` y `results_kF4/`).
 
 ## Estado
 
