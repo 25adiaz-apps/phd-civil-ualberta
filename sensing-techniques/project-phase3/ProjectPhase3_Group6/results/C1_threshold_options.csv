@@ -1,0 +1,5 @@
+Calibration percentile,Threshold tau,False alarms (of 50 test),False-alarm rate (%),Damage1 detected (of 50),Damage2 detected (of 50)
+99,6.977020532013381,1,2.0,49,50
+95,5.144356563827058,3,6.0,49,50
+90,3.7157467235668857,6,12.0,50,50
+80,3.0938771643453262,13,26.0,50,50
