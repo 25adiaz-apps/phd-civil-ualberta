@@ -77,13 +77,25 @@ Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` loc
 - **Pendiente en su parte:** discusiones de B1 y B2 ("Writing...") y A1–A6.
 - **Copia de comparación:** `ProjectPhase3_Group6/Main_k_partner.ipynb` repite B3–B6 con su $k$ ($k_F = 2$, $k_{FM} = 3$); sus salidas van a `figures_k_partner/` y `results_k_partner/`. No se entrega: se borra (con sus carpetas) antes de armar el ZIP. Lo mismo para `Main_kF4.ipynb` ($k = 4$ en F, $k = 1$ en FM; salidas en `figures_kF4/` y `results_kF4/`).
 
+### A1–A6, B1 y B2, traídas al local el 11 de diciembre de 2026
+
+Se copiaron sin cambios sus textos de A1–A6, B1 y B2 y su elección $k_F = k_{FM} = 1$; las celdas preliminares toman ahora `K_CHOSEN` de `k_F` y `k_FM`. Nuestras tablas pasaron a 5–11 (su B2 es la Table 4) y nuestras ecuaciones a 8–16 (su A1–A4 usa 1–7); la estandarización de B3 cita su Ec. 4. Se agregó la nota de IA de los dos, adaptada de la Phase 2.
+
+Errores y contradicciones en su parte:
+
+- **Tables 1 y 2 (sección 0):** el enunciado no las pide. La Table 2 da la desviación estándar de los registros *fit* con `ddof=0` (por ejemplo, 0.0429 Hz en $f_1$) y la Table 3 con `ddof=1` (0.0431 Hz), y los MAC salen como 1.0000 ± 0.0000 en lugar de $1-\mathrm{MAC}$.
+- **B1, método:** dice que el MAC compara "the mean mode shapes against the healthy fit data mode shapes for each damage scenario"; el enunciado y el código comparan cada registro (sanos y dañados) con la media de las formas modales de los registros *fit*.
+- **B1, discusión:** dice que $f_1$ no se mueve con el daño, pero la Table 3 da −1.3 % en damage1 y −5.1 % en damage2 (−1.38 desviaciones estándar sanas, Table 10). Además no menciona $f_3$ ni $\mathrm{MAC}_3$, y el enunciado pregunta por todas las características.
+- **B2:** dice que la silueta se calcula "for k values greater than two"; se calcula desde $k = 2$.
+- **Celda `run_kmeans_anomaly_detection`:** sigue sin usarse, con percentil 95 (el enunciado pide 99), y la celda vacía que le sigue.
+
 ## Estado
 
 | Parte | Responsable | Estado |
 |---|---|---|
-| A1–A6 | Compañero | En curso (Drive); A1 empezada |
-| B1–B2 | Compañero | Código, tablas y figuras traídos al local; faltan discusiones y decidir $k$ |
-| B3–B6 | Nosotros | Hecho con $k = 1$ preliminar; falta confirmar con su B2 |
-| C1–C3 | Nosotros | Pendiente |
-| Nota de IA | Cada uno | Pendiente |
+| A1–A6 | Compañero | Hecho (en inglés) |
+| B1–B2 | Compañero | Hecho (en inglés), $k = 1$; quedan los errores de arriba |
+| B3–B6 | Nosotros | Hecho con $k = 1$ de B2; falta traducir |
+| C1–C3 | Nosotros | Hecho; falta traducir |
+| Nota de IA | Cada uno | Hecha, adaptada de la Phase 2 |
 | README, PDF, ZIP | Compartido | Pendiente (al final) |
