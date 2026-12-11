@@ -79,15 +79,15 @@ Sus celdas (sección 0, A1, B1 y B2) se copiaron sin cambios al `Main.ipynb` loc
 
 ### A1–A6, B1 y B2, traídas al local el 11 de diciembre de 2026
 
-Se copiaron sin cambios sus textos de A1–A6, B1 y B2 y su elección $k_F = k_{FM} = 1$; las celdas preliminares toman ahora `K_CHOSEN` de `k_F` y `k_FM`. Nuestras tablas pasaron a 5–11 (su B2 es la Table 4) y nuestras ecuaciones a 8–16 (su A1–A4 usa 1–7); la estandarización de B3 cita su Ec. 4. Se agregó la nota de IA de los dos, adaptada de la Phase 2.
+Se copiaron sin cambios sus textos de A1–A6, B1 y B2 y su elección $k_F = k_{FM} = 1$; las celdas preliminares se borraron y B3–C3 usan directamente las variables de su B1 y B2 (`X_F_s`, `X_FM_s`, `k_F`, `k_FM`, `k_values`); los resultados no cambian. Nuestras tablas pasaron a 5–11 (su B2 es la Table 4) y nuestras ecuaciones a 8–16 (su A1–A4 usa 1–7); la estandarización de B3 cita su Ec. 4. Se agregó la nota de IA de los dos, adaptada de la Phase 2.
 
 Errores y contradicciones en su parte:
 
 - **Tables 1 y 2 (sección 0):** el enunciado no las pide. La Table 2 da la desviación estándar de los registros *fit* con `ddof=0` (por ejemplo, 0.0429 Hz en $f_1$) y la Table 3 con `ddof=1` (0.0431 Hz), y los MAC salen como 1.0000 ± 0.0000 en lugar de $1-\mathrm{MAC}$.
 - **B1, método:** dice que el MAC compara "the mean mode shapes against the healthy fit data mode shapes for each damage scenario"; el enunciado y el código comparan cada registro (sanos y dañados) con la media de las formas modales de los registros *fit*.
 - **B1, discusión:** dice que $f_1$ no se mueve con el daño, pero la Table 3 da −1.3 % en damage1 y −5.1 % en damage2 (−1.38 desviaciones estándar sanas, Table 10). Además no menciona $f_3$ ni $\mathrm{MAC}_3$, y el enunciado pregunta por todas las características.
-- **B2:** dice que la silueta se calcula "for k values greater than two"; se calcula desde $k = 2$.
-- **Celda `run_kmeans_anomaly_detection`:** sigue sin usarse, con percentil 95 (el enunciado pide 99), y la celda vacía que le sigue.
+- **B2:** decía que la silueta se calcula "for k values greater than two"; se corrigió a "of two or more".
+- **Celda `run_kmeans_anomaly_detection`:** no se usaba y tenía percentil 95; se borró, junto con la celda vacía que le seguía.
 
 ## Estado
 
