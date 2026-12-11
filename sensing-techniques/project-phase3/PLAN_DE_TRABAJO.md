@@ -93,9 +93,10 @@ Errores y contradicciones en su parte:
 
 | Parte | Responsable | Estado |
 |---|---|---|
-| A1–A6 | Compañero | Hecho (en inglés) |
-| B1–B2 | Compañero | Hecho (en inglés), $k = 1$; quedan los errores de arriba |
-| B3–B6 | Nosotros | Hecho con $k = 1$ de B2; falta traducir |
-| C1–C3 | Nosotros | Hecho; falta traducir |
+| A1–A6 | Compañero | Hecho |
+| B1–B2 | Compañero | Hecho, $k = 1$ |
+| B3–B6 | Nosotros | Hecho y traducido al inglés |
+| C1–C3 | Nosotros | Hecho y traducido al inglés |
 | Nota de IA | Cada uno | Hecha, adaptada de la Phase 2 |
-| README, PDF, ZIP | Compartido | Pendiente (al final) |
+| README, PDF, ZIP | Compartido | Hechos (`ProjectPhase3_Group6.pdf` y `ProjectPhase3_Group6.zip`); las copias de comparación y sus carpetas se borraron |
+| Subir al Drive | Nosotros | Pendiente (cuando se pida) |
