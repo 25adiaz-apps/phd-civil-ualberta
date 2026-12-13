@@ -58,6 +58,11 @@
   - El modo 2 aporta casi toda la detección (99.7 % de las horas al 5 %; 99.6 % sin la primera etapa), pero f_2 ya había bajado 4.8 % en la preparación del daño (Tabla 1), más que la caída que hace sonar su alarma (3.11 % al 5 % y 4.37 % al 1 %). Conviene una sensibilidad con la detección sin el modo 2 (solo modos 1 y 3).
   - Las mediciones dudosas casi no cambian la detección (99.0 % sin ellas al 1 %): la sensibilidad con y sin ellas (sección 12) mostrará poco efecto en P[A | D].
   - El modo 1 suena en el verano sano más de lo supuesto (4.0 % al 5 % y 2.5 % al 1 %), aunque con daño queda muy por encima (33 a 93 % por etapa al 5 %).
+- Decisiones tomadas sin que se pidieran (correcciones de símbolos, regla (a), referencias y título de la sección 9):
+  - Sección 1: la fuente de los datos se cita también en el texto (Peeters y De Roeck, 2001; Maeck y De Roeck, 2003), no solo en Referencias, para que el lector vea de dónde salen los datos donde se presentan.
+  - Referencias: los datos se citan como "KU Leuven, grupo de Mecánica Estructural. Monitoreo ambiental (EMS) del puente Z24, del 10.11.1997 al 10.09.1998. Datos del benchmark del Z24", sin URL ni fecha de acceso, porque no se encontró una publicación propia del conjunto EMS; Maeck y De Roeck (2003) describe el benchmark del Z24 y Peeters y De Roeck (2001), el monitoreo de un año.
+  - Sección 7.3: la conclusión dice "(a) se cumple, por Anderson–Darling", para que quede claro qué criterio decide.
+- Citas: las cuatro nuevas se confirmaron (revista, volumen y páginas): Maeck y De Roeck (2003), MSSP 17(1), 127–131 (confirmada con registros bibliográficos y trabajos que la citan, no con el texto completo); Dempster, Laird y Rubin (1977), JRSS B 39(1), 1–38; Efron (1979), Annals of Statistics 7(1), 1–26; Clopper y Pearson (1934), Biometrika 26(4), 404–413. No quedó ninguna sin confirmar.
 
 ## Limitaciones para la sección 13
 - Temperaturas bajo 0 °C fuera del análisis: la red predice con menos precisión y no hay datos con daño en esa zona; tema de investigación futura.
