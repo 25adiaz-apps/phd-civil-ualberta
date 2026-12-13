@@ -7,6 +7,7 @@
 - Mantener los comentarios y consultas del usuario ("comentario:" / "consulta:") hasta que se atiendan.
 - Datos de entrada: carpeta reliability-final-data/.
 - Alcance: desde el final de la sección 6, solo mediciones con T_pav ≥ 0 °C.
+- Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
 - Ninguna por ahora.
@@ -21,24 +22,40 @@
   - Sección 6, Tabla 17: columna "Diferencia con el menor" del BIC total, para leer directamente la diferencia de 133.
   - Sección 6, Tabla 18: además de la autocorrelación con 1 h, la de la submuestra de una medición por día, como evidencia de que submuestrear reduce la autocorrelación.
   - Sección 7.1: Ec. 13 con la fórmula del coeficiente de correlación, como concepto de clase.
-  - Sección 8, Figura 17: cada par se dibuja en su propio espacio normal independiente (Cholesky del par), porque con las U de los tres modos la región Z_3 ≤ c depende de U_3, que no aparece en un gráfico de dos variables.
-  - Sección 9: se usan los umbrales de Nataf de la Tabla 29 (no los de independencia), porque son la regla de alarma de la sección 8.
-  - Sección 9.2: la conclusión compara la suma de las alarmas por modo con la unión (6.60 % y 5.99 % en el entrenamiento al 5 %) y las alarmas de pares con Nataf (0.61 % y 0.23 %), para separar el efecto de las marginales y de la dependencia.
   - Sección 10: los nombres y descripciones de las cinco etapas de daño se escriben en el texto, para que el lector sepa qué daño hay en cada una.
   - Sección 10.2: el tiempo hasta la alarma se mide hasta la hora en que se completa la racha (no hasta su inicio), y dos mediciones son seguidas si están a menos de 1.5 h (igual que en la sección 5).
   - Sección 10.2 y 10.3: se usan todas las mediciones con daño (también las dudosas); el efecto de las dudosas se muestra solo en 10.1, como se pidió.
-  - Sección 10.3: la Tabla 36 agrega la fila "Todo el bloque" además de las etapas.
+  - Sección 10: las Tablas 37, 38 y 40 agregan las filas "Todo el bloque" y "Sin la primera etapa" además de las etapas.
+  - Sección 8.3: la Tabla 29 aplica las tres reglas a dos mediciones de ejemplo, z = (−3, 0, 0) y z = (+3, 0, 0), para demostrar con números qué regla suena cuando las frecuencias suben.
+  - Sección 8.3, Figura 16: para la regla (C), la región en el plano de cada par se dibuja con el tercer modo en z = 0, porque la región real es un elipsoide en tres dimensiones.
+  - Sección 8.4: k_2 se calcula con una muestra de Monte Carlo y los tres niveles se comprueban con una segunda muestra (misma semilla 42, números siguientes), para que la comprobación no use los mismos números que el cálculo.
+  - Sección 8: se quitaron los límites del sistema en serie (antes Ec. 27) y la figura de las PDF con los umbrales, porque la nueva estructura de la sección no los incluye.
+  - Sección 9, paso (2) de la elección: "más cercana a la supuesta" se mide como la suma de |λ − 1| en los dos niveles, y "se sostiene en los bloques de prueba" como el número de casos (2 bloques × 2 niveles) con la supuesta dentro del intervalo.
+  - Sección 9.2: Tabla 34 con la cola alta de cada modo (z_i ≥ −c), porque las reglas (B) y (C) también suenan con valores altos y hace falta para explicar su falsa alarma.
+  - Datos de entrada: el archivo de frecuencias de reliability-final-data/ tiene columnas nuevas con la frecuencia y el MAC de los picos excluidos (other_mode_value_f1 a f3 y other_mode_mac_f1 a f3), porque hacen falta para demostrar la exclusión en la sección 1.
   - Sección 10.4: la conclusión advierte que la caída de f_2 en la preparación (4.8 %, Tabla 1) supera la caída que hace sonar la alarma del modo 2, porque es evidencia ya mostrada que afecta la lectura de la detección.
 - Falsa alarma para Bayes (sección 11): hay que escribir la regla antes de aplicarla. Opción A: la del verano de prueba (6.17 % al 5 %; 3.40 % al 1 %), porque tiene condiciones de temperatura parecidas a las del daño (agosto y septiembre, 14 a 41.5 °C). Opción B: los dos bloques de prueba juntos (4.63 % al 5 %; 2.31 % al 1 %), porque usa todos los datos que no entraron a ningún ajuste, aunque el invierno es frío y de deshielo. La opción no elegida va a la sensibilidad (sección 12), junto con la del entrenamiento y la supuesta. Decisión pendiente del usuario.
-- Títulos de 9.1 y 9.2: posible cambio a "9.1 Falsa alarma del sistema (cualquier modo)" y "9.2 Falsa alarma de cada modo y de cada par de modos", porque "unión" puede confundir. Pendiente de confirmar.
+- Auditoría (Parte 1, secciones 0 a 10): casos encontrados y corrección.
+  - Sección 1 (otro notebook): la exclusión de los picos de otro modo (32) y la marca de dudosas (48) se justificaban con z24_reliability_input_data.ipynb. Corrección: nueva Tabla 3, que muestra por modo y etapa la mediana y la desviación estándar de las frecuencias identificadas con el filtro, las recuperadas por encima y por debajo de 3 desviaciones estándar, las excluidas (coinciden con las de "por encima") y las de MAC < 0.5; la regla se escribe antes de la tabla y se quitó la referencia al otro notebook.
+  - Sección 1 (nada mostrado antes): la regla de exclusión usaba "el daño baja las frecuencias" antes de mostrarlo (la Tabla 6 y la Figura 2 vienen después). Corrección: la Tabla 3 incluye la mediana del verano sano, y todas las etapas quedan por debajo.
+  - Sección 5.2 (nada mostrado): "las rachas de 3 horas o más ocurren todas en una helada o al día siguiente" no se mostraba. Corrección: la Tabla 14 da el inicio de esas rachas (05.02 y 07.02.1998), dentro de la helada del 30.01 al 11.02.1998 de la Tabla 11.
+  - Sección 5.3 (literatura sin datos): el corte en 0 °C se apoyaba solo en Peeters y De Roeck (2001). Corrección: se apoya en las Figuras 3 y 9; la cita queda como apoyo.
+  - Sección 6.2 (sección posterior): el único criterio para los tres modos se justificaba con Nataf (sección 7). Corrección: se justifica porque cada medición tiene los tres modos a la vez y deben quedar en el mismo régimen.
+  - Sección 6.3 (sección posterior): la ampliación del 5 % inferior se justificaba con la alarma (sección 8). Corrección: se justifica con la sección 1 (el daño baja las frecuencias).
+  - Sección 8 (decisión sin demostración): la regla de alarma (umbrales por modo) se suponía. Corrección: tres reglas candidatas (secciones 8.2 a 8.4) y elección en 9.3, con una regla escrita antes y solo con el puente sano.
+  - Sección 10 (otro notebook): las fechas de las etapas se tomaban de z24_modal_distributions.ipynb. Corrección: se definen en la sección 1 como fechas de los ensayos de daño progresivo del Z24 (dato de entrada).
+  - Se mantienen como dato de entrada: la Tabla 7 (descripción de la red del proyecto de Machine Learning, el modelo dado) y las citas de Peeters y De Roeck (2001) y Stefan (1891) en la sección 2, que explican las entradas de ese modelo.
+- Sensibilidad sin el modo 2 (sección 12): hay que recalcular el nivel para la regla con dos modos, de modo que la falsa alarma supuesta siga siendo 5 % y 1 %; con los mismos umbrales la comparación no es justa.
 - Dato de la sección 8 para la discusión: la correlación entre modos casi no cambia los umbrales (0.0003 o menos frente a suponer independencia), porque las correlaciones ρ_Z son pequeñas (0.14 a 0.21).
 - Resultados de la sección 9 que afectan las secciones 10 a 13:
+  - Se eligió la regla (A), umbrales por modo: es la única que suena solo cuando las frecuencias bajan, y también la de λ más cercano a 1 en el entrenamiento (distancia 0.67, frente a 0.92 de B y 0.85 de C). Las falsas alarmas reales de abajo son las de la regla (A).
   - La falsa alarma real depende del bloque y del nivel: λ = 1.20 y 1.47 en el entrenamiento, 0.50 y 0.84 en el invierno de prueba, y 1.23 y 3.40 en el verano de prueba (5 % y 1 %).
   - Sección 10: en el verano de prueba, el modo 1 suena en el 2.47 % de las horas al 1 % (supuesta 0.34 %). El bloque con daño también es de calor, así que parte de sus alarmas del modo 1 podrían no deberse al daño; conviene ver la detección por modo.
   - Al 1 %, la falsa alarma real se aleja más de la supuesta (λ hasta 3.40): el nivel de 1 % es menos confiable que el de 5 %.
 - Resultados de la sección 10 que afectan las secciones 11 a 13:
-  - P[A | D] es 100 % al 5 % y 99.1 % al 1 % (de 96.6 a 100 % por etapa): en Bayes, P[A | D] queda cerca de 1, así que P[D | A] dependerá sobre todo de la falsa alarma y del prior.
-  - El modo 2 aporta casi toda la detección (99.7 % de las horas al 5 %), pero f_2 ya había bajado 4.8 % en la preparación del daño (Tabla 1), más que la caída que hace sonar su alarma (3.11 % al 5 % y 4.37 % al 1 %). Conviene una sensibilidad con la detección sin el modo 2 (solo modos 1 y 3).
+  - Con la regla (A), P[A | D] es 100 % al 5 % y 99.1 % al 1 % (de 96.6 a 100 % por etapa; 100 % sin la primera etapa): en Bayes, P[A | D] queda cerca de 1, así que P[D | A] dependerá sobre todo de la falsa alarma y del prior.
+  - Al 1 %, las reglas (B) y (C) detectan menos que (A) en la primera etapa (82.5 y 81.9 % contra 96.6 %).
+  - El modo 2 aporta casi toda la detección (99.7 % de las horas al 5 %; 99.6 % sin la primera etapa), pero f_2 ya había bajado 4.8 % en la preparación del daño (Tabla 1), más que la caída que hace sonar su alarma (3.11 % al 5 % y 4.37 % al 1 %). Conviene una sensibilidad con la detección sin el modo 2 (solo modos 1 y 3).
   - Las mediciones dudosas casi no cambian la detección (99.0 % sin ellas al 1 %): la sensibilidad con y sin ellas (sección 12) mostrará poco efecto en P[A | D].
   - El modo 1 suena en el verano sano más de lo supuesto (4.0 % al 5 % y 2.5 % al 1 %), aunque con daño queda muy por encima (33 a 93 % por etapa al 5 %).
 
@@ -57,3 +74,4 @@
 - Detección del modo 2 mezclada con el cambio de la preparación del daño: f_2 bajó 4.8 % antes del primer descenso de la pila, más que la caída que hace sonar su alarma; la detección inmediata no se puede atribuir solo al daño.
 - Efecto del calor en el modo 1: en el verano sano suena más de lo supuesto (4.0 % y 2.5 %); parte de sus alarmas con daño podría deberse a la temperatura, aunque con daño suena mucho más (33 a 93 % por etapa al 5 %).
 - El daño de los ensayos del Z24 es grande frente a los umbrales (detección cercana al 100 %): el análisis no mide la capacidad de detectar daños pequeños; la etapa más difícil es la primera (96.6 % al 1 %).
+- Elección de la regla de alarma con pocos casos de prueba: 2 bloques × 2 niveles, con intervalos anchos (238 y 324 horas); la regla (A) se elige sobre todo porque es la única que suena solo cuando las frecuencias bajan.
