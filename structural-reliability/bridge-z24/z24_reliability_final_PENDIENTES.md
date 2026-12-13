@@ -10,14 +10,22 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
+- Orden de trabajo: primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
+
 1. Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elige la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12.
 2. Sección 12.2 (b), peor medición de cada ventana: no es comparable, porque usa la falsa alarma de una medición con el peor valor de 4 horas. Corrección: calcular la falsa alarma por ventana con el entrenamiento (fracción de ventanas de 4 h cuya peor medición tiene alarma) y P[A | D] por ventana con el bloque con daño, y repetir el caso con esos valores. Si no se hace, quitar el caso y su limitación.
-3. Sección 11, resultado principal: escribir una regla, antes de los resultados, que diga cuál falsa alarma da el resultado principal de P[D | A]. Opción A: la del verano de prueba (condiciones de temperatura parecidas al bloque con daño). Opción B: los dos bloques de prueba juntos (todos los datos que no entraron a ningún ajuste). Las demás quedan como sensibilidad. Decisión pendiente del usuario.
+3. Sección 11, resultado principal. Decisión del usuario: opción A, la falsa alarma real del verano de prueba (6.17 % al 5 %; 3.40 % al 1 %). Agregar al inicio de la sección 11, antes de los resultados, la regla: "el resultado principal de P[D | A] usa la falsa alarma real del bloque de prueba con condiciones parecidas a las del bloque con daño: el verano de prueba (julio y agosto, en calor; el bloque con daño va de 14 a 41.5 °C)".
+   - Razones, en dos viñetas: (a) es la falsa alarma que tendría la alarma en las condiciones del daño; (b) es mayor que la de los bloques de prueba juntos, así que P[D | A] queda del lado conservador; las horas frías y de deshielo del invierno bajarían la falsa alarma y harían ver cada alarma más convincente de lo que sería en verano.
+   - Desventaja, en una línea: tiene menos horas (324), y su intervalo es más ancho (3.81 a 9.37 % al 5 %).
+   - Las otras tres falsas alarmas (supuesta, entrenamiento y bloques de prueba juntos) quedan como sensibilidad.
+   - En la sección 12, las tablas que muestran dos falsas alarmas deben mostrar la supuesta y la del verano (no la de los bloques de prueba juntos), y las lecturas y conclusiones de 11 y 12 deben usar el verano como resultado principal.
 4. Sección 11.3, redacción: dice que en la preparación "P_k(D) sube hasta cerca de 2 × 10⁻⁴". Comprobar con los números de la Figura 21 si 2 × 10⁻⁴ es el valor que alcanza o lo que aumenta en esa semana, y corregir la frase.
+5. Sección 13.2, sesgo del modo 2: la frase "una parte de la caída de f_2 podría ser este sesgo" no está demostrada. Reemplazarla por los números ya mostrados: el sesgo del verano baja Θ_2 un 1.3 % (media de 0.987, Tabla 12), y la alarma del modo 2 necesita una caída de 3.11 % al 5 % y de 4.37 % al 1 % (Tabla 31). Es decir, el sesgo solo no hace sonar la alarma, pero acerca el modo 2 a su umbral en cerca de un tercio al 5 %.
+6. Sección 13.2, autocorrelación y BIC: quitar que el BIC "favorece candidatas con más parámetros", porque no se calcula. Escribir solo lo demostrado: el BIC supone mediciones independientes y la Tabla 19 muestra que las horas están autocorrelacionadas; su efecto en la elección de la distribución no se midió.
 - Si la corrección 1 o la 2 cambia algún resultado, la sección 13 debe actualizarse después.
 
 ## Secciones por hacer
-- Conclusión final: responder la pregunta de la sección 0, P[D | A], con el resultado principal (ver "Correcciones pendientes", punto 3) y los rangos de la sensibilidad. Se hace después de resolver los puntos 1 a 4 de arriba.
+- Conclusión final: responder la pregunta de la sección 0, P[D | A], con la falsa alarma real del verano de prueba (corrección 3) y los rangos de la sensibilidad. Se hace después de resolver las correcciones 1 a 6 y actualizar la sección 13 (ver el orden de trabajo).
 
 ## Por revisar
 - Decisiones tomadas sin que se pidieran:
@@ -98,16 +106,16 @@
   - En 13.2, el efecto del sesgo del modo 2 se escribe como "una parte de la caída de f_2 podría ser este sesgo", porque el bloque con daño también es de calor; no se calculó cuánto.
   - En 13.2, el efecto de la autocorrelación en el BIC (favorece candidatas con más parámetros) viene de la lista de abajo; el notebook muestra la autocorrelación (Tabla 19) y el BIC con todas las horas (Tablas 17 y 18), pero no calcula ese efecto.
   - En 13.4, la detección sin el modo 2 se redondea a 76 y 51 % (como en 12.6).
-  - En "Secciones por hacer", la conclusión final remite a "Correcciones pendientes", punto 3 (el prompt decía "Por revisar", punto 3), porque ahí quedó la regla del resultado principal.
+  - En "Secciones por hacer", la conclusión final dice que se hace después de las correcciones 1 a 6 y de actualizar la sección 13 (antes, "puntos 1 a 4"), para que coincida con el orden de trabajo.
 
 ## Limitaciones para la sección 13
 - Temperaturas bajo 0 °C fuera del análisis: la red predice con menos precisión y no hay datos con daño en esa zona; tema de investigación futura.
 - Criterio de identificación distinto: MAC ≥ 0.7 en los bloques sanos y sin filtro de MAC en el bloque con daño; 70 de 134 frecuencias recuperadas del modo 3 tienen MAC < 0.5 (48 mediciones dudosas).
 - Episodio del 8 al 11.12.1997 excluido del ajuste: causa desconocida; la alarma no queda calibrada para eventos así.
-- Verano de prueba: sesgo de la red en el modo 2 (media de Θ_2 = 0.987).
+- Verano de prueba: sesgo de la red en el modo 2: baja Θ_2 un 1.3 % (media de 0.987, Tabla 12), y la alarma del modo 2 necesita una caída de 3.11 % al 5 % y de 4.37 % al 1 % (Tabla 31); el sesgo solo no hace sonar la alarma, pero acerca el modo 2 a su umbral en cerca de un tercio al 5 %.
 - Horas aisladas: se mantienen; su efecto se trata con los promedios diarios en Bayes.
 - Nataf subestima la frecuencia de modos bajos a la vez (cola baja conjunta).
-- Autocorrelación horaria: afecta las pruebas de bondad de ajuste, el BIC (favorece candidatas con más parámetros) y los intervalos.
+- Autocorrelación horaria: afecta las pruebas de bondad de ajuste y los intervalos; el BIC supone mediciones independientes y la Tabla 19 muestra que las horas están autocorrelacionadas; su efecto en la elección de la distribución no se midió.
 - La cola más extrema (θ de 0.91 a 0.95) queda por debajo de todas las candidatas: incertidumbre en umbrales muy exigentes.
 - Incertidumbre del modelo de distribución: la falsa alarma supuesta puede diferir de la real.
 - Falsa alarma real mayor que la supuesta en el entrenamiento (λ = 1.20 al 5 % y 1.47 al 1 %) y en el verano de prueba al 1 % (λ = 3.40): las marginales no describen bien la cola baja (modo 3 en el entrenamiento, modo 1 en el verano de prueba).
