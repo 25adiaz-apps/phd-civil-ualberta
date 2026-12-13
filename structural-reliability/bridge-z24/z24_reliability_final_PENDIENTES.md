@@ -9,10 +9,9 @@
 - Alcance: desde el final de la sección 6, solo mediciones con T_pav ≥ 0 °C.
 
 ## Correcciones pendientes en secciones ya hechas
-- Sección 7.3, regla (b): definir un criterio objetivo para "coincide": comparar el número observado de pares bajos a la vez con el intervalo binomial del número predicho por la normal bivariada; si queda fuera, no coincide. Escribir la regla antes de los resultados.
+- Ninguna por ahora.
 
 ## Secciones por hacer
-- Sección 8. Función de estado límite y regla de alarma: g_i = Θ_i − q_i por modo; alarma si algún g_i ≤ 0 (sistema en serie); umbrales q_i a partir de la conjunta de Nataf (sección 7) para una falsa alarma total supuesta.
 - Sección 9. Falsa alarma supuesta contra real: en el entrenamiento, en el invierno de prueba (solo sus 238 horas con T_pav ≥ 0 °C) y en el verano de prueba, con intervalos de Clopper–Pearson. Nota: en 7.3 los modos bajan juntos más de lo que predice Nataf; eso hace que Nataf sobreestime la probabilidad de la unión, así que la falsa alarma predicha quedaría del lado conservador. Comprobarlo con los datos.
 - Sección 10. Verificación con el daño: detección por etapa y tiempo a la primera alarma (también con 2 y 3 alarmas seguidas), con y sin las 48 mediciones dudosas (columna doubtful).
 - Sección 11. Bayes: P[D | A] con P[A | D] del bloque con daño y la falsa alarma observada (no la supuesta), justificado como incertidumbre del modelo de distribución (07_Statistical inference, diapositiva 11; sesión 13) y la opción 2 de la sesión 10 (tratar el error como variable aleatoria y ver su efecto). Actualización recursiva con promedios diarios (autocorrelación) y una probabilidad diaria de aparición de daño h, para que P[D] no quede "ciega" tras muchos días sanos.
