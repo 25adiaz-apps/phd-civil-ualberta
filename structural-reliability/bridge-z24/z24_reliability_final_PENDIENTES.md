@@ -64,12 +64,19 @@
 - Decisiones tomadas sin que se pidieran (sección 11):
   - Razón del prior de 1 %: un valor bajo, porque el puente empieza a monitorearse en servicio, sin daño conocido; el prompt pedía escribir cada supuesto con su razón.
   - P[A | D] al 1 % es 99.06 % (635 de 641), el valor medido, porque no es 100 %; el límite inferior de Clopper–Pearson solo se usa al 5 %, donde vale 100 %.
-  - En los días sin medición (24 a 27.07.1998) solo se aplica el paso 1 de la actualización, porque no hay observación con qué hacer Bayes.
-  - La Tabla 42 agrega cuántos días tienen alarma en el verano sano y con daño, para explicar por qué las cuatro falsas alarmas dan la misma curva en el verano.
-  - La lectura de 11.2 explica la velocidad con el cociente P_d / (1 − P_d), que cada día con alarma se multiplica por P[A | D] / P_FA.
+  - En los pasos sin medición solo se aplica el paso 1 de la actualización, porque no hay observación con qué hacer Bayes.
+- Decisiones tomadas sin que se pidieran (separación entre mediciones, 11.2 a 11.4):
+  - La actualización se escribe por paso k (P_k), no por día (P_d), y las ecuaciones de la recursión pasan a 11.2 (Ecs. 35 y 36), porque 11.2 ya las usa para probar las separaciones; la Ec. 34 es ahora h_s.
+  - En el invierno de prueba, las horas con T_pav < 0 °C cuentan como pasos sin medición, porque quedan fuera del análisis desde la sección 6.
+  - El máximo de P_k(D) se toma después de cada paso (no incluye el valor inicial P_0 = 1 %), porque interesa si las mediciones llevan a inspeccionar.
+  - El tiempo hasta la decisión se cuenta desde la primera hora del daño (11.08.1998 14:00), igual que en la sección 10; los pasos se cuentan desde la ventana que contiene esa hora.
+  - La verificación con daño de 11.2 usa la misma secuencia de 11.3 (verano, preparación sin mediciones y daño, desde P_0 = 1 %), para que sus números coincidan con los de 11.3.
+  - En la Tabla 43, "paso anterior con alarma" es la ventana inmediatamente anterior, con medición y con alarma; se juntan los dos bloques sanos de prueba para tener más pares.
+  - En la Tabla 42, los dos bloques sanos de prueba van como columnas (una fila por separación, nivel y falsa alarma), para que la tabla no ocupe varias páginas.
+  - La Figura de los bloques sanos se divide en dos (Figuras 19 y 20, una por nivel), cada una con una fila por separación y una columna por bloque, para que se lea.
 - Resultados de la sección 11 que afectan las secciones 12 y 13:
-  - Con la primera medición de cada día, el verano sano no tiene ningún día con alarma (0 de 17), aunque hubo 20 horas con alarma al 5 % (Tabla 32), varias de día (15.07.1998, de 9:00 a 15:00). Por eso la falsa alarma usada no cambia nada con el puente sano. Conviene una sensibilidad con otra medición del día (por ejemplo, la de mediodía o el peor valor del día), porque la primera suele ser de medianoche, con temperaturas más estables.
-  - Con daño, P_d(D) llega a 50 % en 3 días con todas las falsas alarmas (4 al 1 % con la del verano): la decisión depende poco de la falsa alarma, porque P[A | D] es casi 1.
+  - Separación elegida en 11.2: 4 h (con 1 h, el verano sano llega a casi 100 % sin daño). La sensibilidad con otra medición del día ya quedó cubierta por las separaciones de 1 a 24 h; queda pendiente la del peor valor de cada ventana (en lugar de la primera medición).
+  - Con 4 h y daño, P_k(D) llega a 50 % entre 6 y 14 h después de la primera hora del daño; la falsa alarma usada cambia la decisión en un solo paso, porque P[A | D] es casi 1.
   - P[D | A] de una sola alarma sí depende mucho de la falsa alarma al 1 % (de 22.8 a 50.0 %).
 
 ## Limitaciones para la sección 13
@@ -88,4 +95,4 @@
 - Efecto del calor en el modo 1: en el verano sano suena más de lo supuesto (4.0 % y 2.5 %); parte de sus alarmas con daño podría deberse a la temperatura, aunque con daño suena mucho más (33 a 93 % por etapa al 5 %).
 - El daño de los ensayos del Z24 es grande frente a los umbrales (detección cercana al 100 %): el análisis no mide la capacidad de detectar daños pequeños; la etapa más difícil es la primera (96.6 % al 1 %).
 - Elección de la regla de alarma con pocos casos de prueba: 2 bloques × 2 niveles, con intervalos anchos (238 y 324 horas); la regla (A) se elige sobre todo porque es la única que suena solo cuando las frecuencias bajan.
-- Actualización diaria con una sola medición por día (la primera, casi siempre a medianoche): no usa las alarmas de las demás horas, como las del 15.07.1998 de 9:00 a 15:00 en el verano sano.
+- Actualización con la primera medición de cada ventana de 4 h: no usa las demás horas de la ventana, y la separación se eligió con solo dos bloques sanos de prueba (238 y 324 horas).
