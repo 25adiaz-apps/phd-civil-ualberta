@@ -13,8 +13,7 @@
 - Ninguna por ahora.
 
 ## Secciones por hacer
-- Sección 11. Bayes: P[D | A] con P[A | D] del bloque con daño y la falsa alarma observada (no la supuesta), justificado como incertidumbre del modelo de distribución (07_Statistical inference, diapositiva 11; sesión 13) y la opción 2 de la sesión 10 (tratar el error como variable aleatoria y ver su efecto). Actualización recursiva con promedios diarios (autocorrelación) y una probabilidad diaria de aparición de daño h, para que P[D] no quede "ciega" tras muchos días sanos.
-- Sección 12. Sensibilidad: prior P[D]; h; falsa alarma supuesta contra observada; con y sin el episodio del 8 al 11.12.1997; con y sin las mediciones dudosas.
+- Sección 12. Sensibilidad: prior P[D]; h; falsa alarma supuesta contra observada; con y sin el episodio del 8 al 11.12.1997; con y sin las mediciones dudosas. Además: P[D] = 0.1, 1 y 5 %; h = 0.1, 1 y 10 veces el valor base (0.01/365); el nivel de decisión; y Bayes sin el modo 2 (con el nivel recalculado para dos modos, como está anotado en "Por revisar").
 - Sección 13. Limitaciones e investigación futura (lista de abajo).
 
 ## Por revisar
@@ -34,7 +33,6 @@
   - Sección 9.2: Tabla 34 con la cola alta de cada modo (z_i ≥ −c), porque las reglas (B) y (C) también suenan con valores altos y hace falta para explicar su falsa alarma.
   - Datos de entrada: el archivo de frecuencias de reliability-final-data/ tiene columnas nuevas con la frecuencia y el MAC de los picos excluidos (other_mode_value_f1 a f3 y other_mode_mac_f1 a f3), porque hacen falta para demostrar la exclusión en la sección 1.
   - Sección 10.4: la conclusión advierte que la caída de f_2 en la preparación (4.8 %, Tabla 1) supera la caída que hace sonar la alarma del modo 2, porque es evidencia ya mostrada que afecta la lectura de la detección.
-- Falsa alarma para Bayes (sección 11): hay que escribir la regla antes de aplicarla. Opción A: la del verano de prueba (6.17 % al 5 %; 3.40 % al 1 %), porque tiene condiciones de temperatura parecidas a las del daño (agosto y septiembre, 14 a 41.5 °C). Opción B: los dos bloques de prueba juntos (4.63 % al 5 %; 2.31 % al 1 %), porque usa todos los datos que no entraron a ningún ajuste, aunque el invierno es frío y de deshielo. La opción no elegida va a la sensibilidad (sección 12), junto con la del entrenamiento y la supuesta. Decisión pendiente del usuario.
 - Auditoría (Parte 1, secciones 0 a 10): casos encontrados y corrección.
   - Sección 1 (otro notebook): la exclusión de los picos de otro modo (32) y la marca de dudosas (48) se justificaban con z24_reliability_input_data.ipynb. Corrección: nueva Tabla 3, que muestra por modo y etapa la mediana y la desviación estándar de las frecuencias identificadas con el filtro, las recuperadas por encima y por debajo de 3 desviaciones estándar, las excluidas (coinciden con las de "por encima") y las de MAC < 0.5; la regla se escribe antes de la tabla y se quitó la referencia al otro notebook.
   - Sección 1 (nada mostrado antes): la regla de exclusión usaba "el daño baja las frecuencias" antes de mostrarlo (la Tabla 6 y la Figura 2 vienen después). Corrección: la Tabla 3 incluye la mediana del verano sano, y todas las etapas quedan por debajo.
@@ -63,6 +61,16 @@
   - Referencias: los datos se citan como "KU Leuven, grupo de Mecánica Estructural. Monitoreo ambiental (EMS) del puente Z24, del 10.11.1997 al 10.09.1998. Datos del benchmark del Z24", sin URL ni fecha de acceso, porque no se encontró una publicación propia del conjunto EMS; Maeck y De Roeck (2003) describe el benchmark del Z24 y Peeters y De Roeck (2001), el monitoreo de un año.
   - Sección 7.3: la conclusión dice "(a) se cumple, por Anderson–Darling", para que quede claro qué criterio decide.
 - Citas: las cuatro nuevas se confirmaron (revista, volumen y páginas): Maeck y De Roeck (2003), MSSP 17(1), 127–131 (confirmada con registros bibliográficos y trabajos que la citan, no con el texto completo); Dempster, Laird y Rubin (1977), JRSS B 39(1), 1–38; Efron (1979), Annals of Statistics 7(1), 1–26; Clopper y Pearson (1934), Biometrika 26(4), 404–413. No quedó ninguna sin confirmar.
+- Decisiones tomadas sin que se pidieran (sección 11):
+  - Razón del prior de 1 %: un valor bajo, porque el puente empieza a monitorearse en servicio, sin daño conocido; el prompt pedía escribir cada supuesto con su razón.
+  - P[A | D] al 1 % es 99.06 % (635 de 641), el valor medido, porque no es 100 %; el límite inferior de Clopper–Pearson solo se usa al 5 %, donde vale 100 %.
+  - En los días sin medición (24 a 27.07.1998) solo se aplica el paso 1 de la actualización, porque no hay observación con qué hacer Bayes.
+  - La Tabla 42 agrega cuántos días tienen alarma en el verano sano y con daño, para explicar por qué las cuatro falsas alarmas dan la misma curva en el verano.
+  - La lectura de 11.2 explica la velocidad con el cociente P_d / (1 − P_d), que cada día con alarma se multiplica por P[A | D] / P_FA.
+- Resultados de la sección 11 que afectan las secciones 12 y 13:
+  - Con la primera medición de cada día, el verano sano no tiene ningún día con alarma (0 de 17), aunque hubo 20 horas con alarma al 5 % (Tabla 32), varias de día (15.07.1998, de 9:00 a 15:00). Por eso la falsa alarma usada no cambia nada con el puente sano. Conviene una sensibilidad con otra medición del día (por ejemplo, la de mediodía o el peor valor del día), porque la primera suele ser de medianoche, con temperaturas más estables.
+  - Con daño, P_d(D) llega a 50 % en 3 días con todas las falsas alarmas (4 al 1 % con la del verano): la decisión depende poco de la falsa alarma, porque P[A | D] es casi 1.
+  - P[D | A] de una sola alarma sí depende mucho de la falsa alarma al 1 % (de 22.8 a 50.0 %).
 
 ## Limitaciones para la sección 13
 - Temperaturas bajo 0 °C fuera del análisis: la red predice con menos precisión y no hay datos con daño en esa zona; tema de investigación futura.
@@ -80,3 +88,4 @@
 - Efecto del calor en el modo 1: en el verano sano suena más de lo supuesto (4.0 % y 2.5 %); parte de sus alarmas con daño podría deberse a la temperatura, aunque con daño suena mucho más (33 a 93 % por etapa al 5 %).
 - El daño de los ensayos del Z24 es grande frente a los umbrales (detección cercana al 100 %): el análisis no mide la capacidad de detectar daños pequeños; la etapa más difícil es la primera (96.6 % al 1 %).
 - Elección de la regla de alarma con pocos casos de prueba: 2 bloques × 2 niveles, con intervalos anchos (238 y 324 horas); la regla (A) se elige sobre todo porque es la única que suena solo cuando las frecuencias bajan.
+- Actualización diaria con una sola medición por día (la primera, casi siempre a medianoche): no usa las alarmas de las demás horas, como las del 15.07.1998 de 9:00 a 15:00 en el verano sano.
