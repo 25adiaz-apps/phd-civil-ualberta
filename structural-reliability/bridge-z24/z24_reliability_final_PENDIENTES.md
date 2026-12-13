@@ -13,7 +13,6 @@
 - Ninguna por ahora.
 
 ## Secciones por hacer
-- Sección 12. Sensibilidad: prior P[D]; h; falsa alarma supuesta contra observada; con y sin el episodio del 8 al 11.12.1997; con y sin las mediciones dudosas. Además: P[D] = 0.1, 1 y 5 %; h = 0.1, 1 y 10 veces el valor base (0.01/365); el nivel de decisión; y Bayes sin el modo 2 (con el nivel recalculado para dos modos, como está anotado en "Por revisar").
 - Sección 13. Limitaciones e investigación futura (lista de abajo).
 
 ## Por revisar
@@ -43,7 +42,6 @@
   - Sección 8 (decisión sin demostración): la regla de alarma (umbrales por modo) se suponía. Corrección: tres reglas candidatas (secciones 8.2 a 8.4) y elección en 9.3, con una regla escrita antes y solo con el puente sano.
   - Sección 10 (otro notebook): las fechas de las etapas se tomaban de z24_modal_distributions.ipynb. Corrección: se definen en la sección 1 como fechas de los ensayos de daño progresivo del Z24 (dato de entrada).
   - Se mantienen como dato de entrada: la Tabla 7 (descripción de la red del proyecto de Machine Learning, el modelo dado) y las citas de Peeters y De Roeck (2001) y Stefan (1891) en la sección 2, que explican las entradas de ese modelo.
-- Sensibilidad sin el modo 2 (sección 12): hay que recalcular el nivel para la regla con dos modos, de modo que la falsa alarma supuesta siga siendo 5 % y 1 %; con los mismos umbrales la comparación no es justa.
 - Dato de la sección 8 para la discusión: la correlación entre modos casi no cambia los umbrales (0.0003 o menos frente a suponer independencia), porque las correlaciones ρ_Z son pequeñas (0.14 a 0.21).
 - Resultados de la sección 9 que afectan las secciones 10 a 13:
   - Se eligió la regla (A), umbrales por modo: es la única que suena solo cuando las frecuencias bajan, y también la de λ más cercano a 1 en el entrenamiento (distancia 0.67, frente a 0.92 de B y 0.85 de C). Las falsas alarmas reales de abajo son las de la regla (A).
@@ -53,8 +51,8 @@
 - Resultados de la sección 10 que afectan las secciones 11 a 13:
   - Con la regla (A), P[A | D] es 100 % al 5 % y 99.1 % al 1 % (de 96.6 a 100 % por etapa; 100 % sin la primera etapa): en Bayes, P[A | D] queda cerca de 1, así que P[D | A] dependerá sobre todo de la falsa alarma y del prior.
   - Al 1 %, las reglas (B) y (C) detectan menos que (A) en la primera etapa (82.5 y 81.9 % contra 96.6 %).
-  - El modo 2 aporta casi toda la detección (99.7 % de las horas al 5 %; 99.6 % sin la primera etapa), pero f_2 ya había bajado 4.8 % en la preparación del daño (Tabla 1), más que la caída que hace sonar su alarma (3.11 % al 5 % y 4.37 % al 1 %). Conviene una sensibilidad con la detección sin el modo 2 (solo modos 1 y 3).
-  - Las mediciones dudosas casi no cambian la detección (99.0 % sin ellas al 1 %): la sensibilidad con y sin ellas (sección 12) mostrará poco efecto en P[A | D].
+  - El modo 2 aporta casi toda la detección (99.7 % de las horas al 5 %; 99.6 % sin la primera etapa), pero f_2 ya había bajado 4.8 % en la preparación del daño (Tabla 1), más que la caída que hace sonar su alarma (3.11 % al 5 % y 4.37 % al 1 %). La sensibilidad sin el modo 2 ya se hizo en 12.5.
+  - Las mediciones dudosas casi no cambian la detección (99.0 % sin ellas al 1 %); la sensibilidad con y sin ellas ya se hizo en 12.4.
   - El modo 1 suena en el verano sano más de lo supuesto (4.0 % al 5 % y 2.5 % al 1 %), aunque con daño queda muy por encima (33 a 93 % por etapa al 5 %).
 - Decisiones tomadas sin que se pidieran (correcciones de símbolos, regla (a), referencias y título de la sección 9):
   - Sección 1: la fuente de los datos se cita también en el texto (Peeters y De Roeck, 2001; Maeck y De Roeck, 2003), no solo en Referencias, para que el lector vea de dónde salen los datos donde se presentan.
@@ -75,9 +73,19 @@
   - En la Tabla 42, los dos bloques sanos de prueba van como columnas (una fila por separación, nivel y falsa alarma), para que la tabla no ocupe varias páginas.
   - La Figura de los bloques sanos se divide en dos (Figuras 19 y 20, una por nivel), cada una con una fila por separación y una columna por bloque, para que se lea.
 - Resultados de la sección 11 que afectan las secciones 12 y 13:
-  - Separación elegida en 11.2: 4 h (con 1 h, el verano sano llega a casi 100 % sin daño). La sensibilidad con otra medición del día ya quedó cubierta por las separaciones de 1 a 24 h; queda pendiente la del peor valor de cada ventana (en lugar de la primera medición).
+  - Separación elegida en 11.2: 4 h (con 1 h, el verano sano llega a casi 100 % sin daño). La sensibilidad con otra medición del día quedó cubierta por las separaciones de 1 a 24 h, y la del peor valor de cada ventana se hizo en 12.2 (b).
   - Con 4 h y daño, P_k(D) llega a 50 % entre 6 y 14 h después de la primera hora del daño; la falsa alarma usada cambia la decisión en un solo paso, porque P[A | D] es casi 1.
   - P[D | A] de una sola alarma sí depende mucho de la falsa alarma al 1 % (de 22.8 a 50.0 %).
+- Decisiones tomadas sin que se pidieran (sección 12):
+  - La columna "Separación según 11.2" revisa la inspección con las cuatro falsas alarmas, como la regla de 11.2, aunque las tablas muestran solo dos; así la regla es la misma que en 11.2.
+  - Con las ventanas desde las 01:00, 02:00 o 03:00, las horas anteriores al inicio de la primera ventana de cada bloque no se usan, porque no forman una ventana completa.
+  - En 12.3, la falsa alarma real del entrenamiento con el episodio se mide en el entrenamiento con el episodio (3290 horas con T_pav ≥ 0 °C), el mismo con que se ajustó; R_Z también se recalcula con el episodio.
+  - En 12.3, las Tablas 50 y 51 comparan parámetros, umbrales y falsas alarmas sin y con el episodio en la misma fila, para leer el cambio directamente.
+  - En 12.5, la regla de 11.2 con dos modos usa las cuatro falsas alarmas recalculadas con dos modos (supuesta, entrenamiento, verano y bloques de prueba juntos).
+  - En 12.2 (b), la lectura explica por qué la peor medición lleva a inspeccionar (la falsa alarma de una ventana es mayor que la de una medición) y dice que no se calculó una falsa alarma por ventana.
+- Resultados de la sección 12 que afectan la sección 13:
+  - Ningún cambio, salvo la peor medición de cada ventana, lleva a inspeccionar con el puente sano con 4 h.
+  - Sin el modo 2, la detección baja a 76.3 % (5 %) y 51.3 % (1 %), y la decisión llega de 90 a 158 h después del inicio del daño.
 
 ## Limitaciones para la sección 13
 - Temperaturas bajo 0 °C fuera del análisis: la red predice con menos precisión y no hay datos con daño en esa zona; tema de investigación futura.
@@ -96,3 +104,6 @@
 - El daño de los ensayos del Z24 es grande frente a los umbrales (detección cercana al 100 %): el análisis no mide la capacidad de detectar daños pequeños; la etapa más difícil es la primera (96.6 % al 1 %).
 - Elección de la regla de alarma con pocos casos de prueba: 2 bloques × 2 niveles, con intervalos anchos (238 y 324 horas); la regla (A) se elige sobre todo porque es la única que suena solo cuando las frecuencias bajan.
 - Actualización con la primera medición de cada ventana de 4 h: no usa las demás horas de la ventana, y la separación se eligió con solo dos bloques sanos de prueba (238 y 324 horas).
+- Supuestos de Bayes sin base en los datos: el prior P[D] es lo que más cambia P[D | A] de una alarma (de 2.0 a 83.9 % entre 0.1 y 5 %), y ni P[D] ni h se pueden estimar con los datos del Z24.
+- Sin el modo 2, la detección baja a 76.3 % y 51.3 % y la decisión tarda de 4 a 7 días; con estos datos no se puede separar en el modo 2 el efecto de la preparación del efecto del daño, porque no hay mediciones con daño sin la preparación previa.
+- La peor medición de cada ventana no se puede usar con la falsa alarma de una medición (lleva a inspeccionar con el puente sano): haría falta una falsa alarma por ventana.
