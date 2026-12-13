@@ -10,10 +10,14 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
-- Ninguna por ahora.
+1. Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elige la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12.
+2. Sección 12.2 (b), peor medición de cada ventana: no es comparable, porque usa la falsa alarma de una medición con el peor valor de 4 horas. Corrección: calcular la falsa alarma por ventana con el entrenamiento (fracción de ventanas de 4 h cuya peor medición tiene alarma) y P[A | D] por ventana con el bloque con daño, y repetir el caso con esos valores. Si no se hace, quitar el caso y su limitación.
+3. Sección 11, resultado principal: escribir una regla, antes de los resultados, que diga cuál falsa alarma da el resultado principal de P[D | A]. Opción A: la del verano de prueba (condiciones de temperatura parecidas al bloque con daño). Opción B: los dos bloques de prueba juntos (todos los datos que no entraron a ningún ajuste). Las demás quedan como sensibilidad. Decisión pendiente del usuario.
+4. Sección 11.3, redacción: dice que en la preparación "P_k(D) sube hasta cerca de 2 × 10⁻⁴". Comprobar con los números de la Figura 21 si 2 × 10⁻⁴ es el valor que alcanza o lo que aumenta en esa semana, y corregir la frase.
+- Si la corrección 1 o la 2 cambia algún resultado, la sección 13 debe actualizarse después.
 
 ## Secciones por hacer
-- Sección 13. Limitaciones e investigación futura (lista de abajo).
+- Conclusión final: responder la pregunta de la sección 0, P[D | A], con el resultado principal (ver "Correcciones pendientes", punto 3) y los rangos de la sensibilidad. Se hace después de resolver los puntos 1 a 4 de arriba.
 
 ## Por revisar
 - Decisiones tomadas sin que se pidieran:
@@ -86,6 +90,15 @@
 - Resultados de la sección 12 que afectan la sección 13:
   - Ningún cambio, salvo la peor medición de cada ventana, lleva a inspeccionar con el puente sano con 4 h.
   - Sin el modo 2, la detección baja a 76.3 % (5 %) y 51.3 % (1 %), y la decisión llega de 90 a 158 h después del inicio del daño.
+- Decisiones tomadas sin que se pidieran (sección 13):
+  - No entran "Horas aisladas" ni "Actualización con la primera medición de cada ventana" de la lista de abajo, porque no están en la agrupación pedida; la segunda queda cubierta por "Bloques de prueba cortos" y "Peor medición de cada ventana".
+  - Una frase de entrada en la sección 13 dice cómo se lee cada viñeta (qué es, dónde se muestra y efecto).
+  - Cada viñeta de "Investigación futura" indica entre paréntesis la subsección de la que sale, para mostrar que sale de una limitación.
+  - "Investigación futura" agrega, además de los ejemplos pedidos, un criterio de identificación igual en todos los bloques, bloques de prueba más largos, un modelo de temperatura sin el sesgo del verano, marginales y pruebas que consideren la cola extrema y la autocorrelación, y una falsa alarma por ventana: cada una sale de una limitación de 13.1 a 13.4.
+  - En 13.2, el efecto del sesgo del modo 2 se escribe como "una parte de la caída de f_2 podría ser este sesgo", porque el bloque con daño también es de calor; no se calculó cuánto.
+  - En 13.2, el efecto de la autocorrelación en el BIC (favorece candidatas con más parámetros) viene de la lista de abajo; el notebook muestra la autocorrelación (Tabla 19) y el BIC con todas las horas (Tablas 17 y 18), pero no calcula ese efecto.
+  - En 13.4, la detección sin el modo 2 se redondea a 76 y 51 % (como en 12.6).
+  - En "Secciones por hacer", la conclusión final remite a "Correcciones pendientes", punto 3 (el prompt decía "Por revisar", punto 3), porque ahí quedó la regla del resultado principal.
 
 ## Limitaciones para la sección 13
 - Temperaturas bajo 0 °C fuera del análisis: la red predice con menos precisión y no hay datos con daño en esa zona; tema de investigación futura.
