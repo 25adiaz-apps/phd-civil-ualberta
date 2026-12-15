@@ -387,7 +387,11 @@ export async function renderRichPage(view, file, { checklistKey } = {}) {
       cb.checked = !!state[i];
       cb.addEventListener('change', () => { const s = getLocal(checklistKey, {}); s[i] = cb.checked; setLocal(checklistKey, s); });
       li.classList.add('checkable');
-      li.prepend(cb);
+      // keep the text as ONE flex item next to the checkbox (otherwise each bold word/formula becomes a column)
+      const text = document.createElement('span');
+      text.className = 'li-text';
+      while (li.firstChild) text.appendChild(li.firstChild);
+      li.append(cb, text);
     });
   }
 }
