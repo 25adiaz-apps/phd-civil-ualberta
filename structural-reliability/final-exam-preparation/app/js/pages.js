@@ -1,6 +1,6 @@
 // Pages: home, study index/module, traps, bank, exercises list, diagnostics, cheat sheet, glossary, tools, settings.
 import { CONFIG, MODULES, ARCHETYPES } from './config.js';
-import { renderModule, renderRich, mdToHtml, mdInline, escapeHtml, enhance } from './render.js';
+import { renderModule, renderRich, mdToHtml, mdInline, escapeHtml, enhance, groupSections } from './render.js';
 import { getLocal, setLocal, listLocalKeys } from './store.js';
 import * as gh from './github.js';
 import { mountWidget } from './widgets.js';
@@ -198,6 +198,7 @@ export async function renderStudyModule(view, modId, anchor) {
   const heads = body.querySelectorAll('h2');
   heads.forEach((h, i) => { if (!h.id) h.id = `sec-${i}`; });
   toc.innerHTML = Array.from(heads).map(h => `<a href="#/estudio/${m.id}/${h.id}" class="toc-link">${h.innerHTML}</a>`).join('');
+  groupSections(body);
   view.querySelector('#studied').addEventListener('change', (e) => {
     const s = getLocal('studied', {});
     s[m.id] = e.target.checked;
@@ -372,6 +373,7 @@ export async function renderRichPage(view, file, { checklistKey } = {}) {
   view.innerHTML = `<article class="card prose" id="rp">${renderRich(src)}</article>`;
   const host = view.querySelector('#rp');
   enhance(host);
+  groupSections(host);
   if (checklistKey) {
     // turn list items with [ ] into persistent checkboxes
     const state = getLocal(checklistKey, {});

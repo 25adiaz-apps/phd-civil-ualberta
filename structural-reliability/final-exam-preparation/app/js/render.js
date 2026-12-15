@@ -140,10 +140,8 @@ function renderBlock(b) {
     case 'details':
       return `<details class="blk details"${idAttr}><summary>${mdInline(title || 'Ver más')}</summary><div class="blk-body">${mdToHtml(inner)}</div></details>`;
     case 'idea': case 'formula': case 'trap': case 'prof': case 'tip': case 'errata': {
-      const label = title ? mdInline(title) : BLOCK_LABELS[b.type];
-      const head = `<div class="blk-head"><span class="blk-icon">${BLOCK_ICONS[b.type]}</span><span class="blk-label">${b.type === 'idea' || b.type === 'prof' ? BLOCK_LABELS[b.type] : label}</span></div>`;
-      const sub = (b.type === 'formula' || b.type === 'trap' || b.type === 'tip') && title ? '' : '';
-      return `<div class="blk ${b.type}"${idAttr}>${head}${sub}<div class="blk-body">${mdToHtml(inner)}</div></div>`;
+      const head = `<div class="blk-head"><span class="blk-icon">${BLOCK_ICONS[b.type]}</span><span class="blk-type">${BLOCK_LABELS[b.type]}</span>${title ? `<span class="blk-title">${mdInline(title)}</span>` : ''}</div>`;
+      return `<div class="blk ${b.type}"${idAttr}>${head}<div class="blk-body">${mdToHtml(inner)}</div></div>`;
     }
     default:
       return `<div class="blk"${idAttr}><div class="blk-body">${mdToHtml(inner)}</div></div>`;
@@ -173,7 +171,7 @@ function renderCheck(inner, idAttr) {
     body += `<button class="btn btn-ghost check-reveal">Ver respuesta</button>`;
   }
   body += `<div class="check-expl" hidden>${mdToHtml(expl.join('\n'))}</div>`;
-  return `<div class="blk check" data-cid="${cid}"${idAttr}><div class="blk-head"><span class="blk-icon">❓</span><span class="blk-label">Predice y verifica</span></div><div class="blk-body">${body}</div></div>`;
+  return `<div class="blk check" data-cid="${cid}"${idAttr}><div class="blk-head"><span class="blk-icon">❓</span><span class="blk-type">Pregunta rápida</span><span class="blk-title">Predice y verifica</span></div><div class="blk-body">${body}</div></div>`;
 }
 
 // Render a full module file -> {meta, html}
@@ -189,6 +187,38 @@ export function renderModule(src) {
 // Render arbitrary markdown with blocks (used for pages like cheat sheet / strategy)
 export function renderRich(src) {
   return renderModule(src).html;
+}
+
+// Wrap each "##" section (heading + everything until the next h2) in a delimited container
+export function groupSections(root) {
+  if (root.dataset.grouped) return;
+  root.dataset.grouped = '1';
+  const nodes = Array.from(root.childNodes);
+  const frag = document.createDocumentFragment();
+  const intro = document.createElement('div');
+  intro.className = 'mod-intro';
+  let body = null;
+  for (const n of nodes) {
+    if (n.nodeType === 1 && n.tagName === 'H2') {
+      const sec = document.createElement('section');
+      sec.className = 'mod-section';
+      if (n.id) { sec.id = n.id; n.removeAttribute('id'); }
+      const head = document.createElement('div');
+      head.className = 'mod-sec-head';
+      head.appendChild(n);
+      body = document.createElement('div');
+      body.className = 'mod-sec-body';
+      sec.append(head, body);
+      frag.appendChild(sec);
+    } else if (body) {
+      body.appendChild(n);
+    } else {
+      intro.appendChild(n);
+    }
+  }
+  root.innerHTML = '';
+  if (intro.childNodes.length) root.appendChild(intro);
+  root.appendChild(frag);
 }
 
 // ---------- DOM enhancement after insertion ----------
