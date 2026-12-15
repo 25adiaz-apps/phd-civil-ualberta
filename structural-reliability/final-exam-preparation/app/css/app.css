@@ -189,12 +189,19 @@ input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 
 .flash { animation: flash 2s; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: none; } }
 
-/* sections: large title + line, no container */
+/* sections: large title + line, no container (clear hierarchy: h1 2rem > section 1.6rem > concept 1.05rem) */
+.module-head h1 { font-size: 2rem; margin-bottom: .3em; }
 .mod-intro { margin-bottom: 6px; }
-.mod-section { margin: 38px 0 10px; scroll-margin-top: 80px; }
-.mod-sec-head { padding: 0 0 8px; border-bottom: 2px solid var(--text); }
-.mod-sec-head h2 { margin: 0; font-size: 1.3rem; color: var(--text); }
-.mod-sec-body { padding: 6px 0 0; }
+.mod-section { margin: 56px 0 12px; scroll-margin-top: 80px; }
+.mod-sec-head { padding: 0 0 10px; border-bottom: 3px solid var(--accent); }
+.mod-sec-head h2 { margin: 0; font-size: 1.6rem; font-weight: 800; line-height: 1.25; letter-spacing: -.01em; color: var(--text); display: flex; align-items: center; gap: 12px; }
+.sec-num { flex: 0 0 auto; display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 1.25rem; font-weight: 800; }
+.mod-sec-body { padding: 10px 0 0; }
+@media (max-width: 600px) {
+  .module-head h1 { font-size: 1.7rem; }
+  .mod-sec-head h2 { font-size: 1.35rem; }
+  .sec-num { min-width: 34px; height: 34px; font-size: 1.05rem; }
+}
 .prose h2 { scroll-margin-top: 80px; }
 
 /* typed boxes: soft background + small label (icon + text) */
@@ -232,7 +239,7 @@ details.blk.details > .blk-body { padding-top: 0; }
 
 /* theory concepts: plain card */
 section.concept { background: var(--surface); border: 1px solid var(--border-2); border-radius: 10px; padding: 14px 16px; margin: 14px 0; scroll-margin-top: 80px; }
-.concept-title { margin: 0 0 6px; color: var(--text); font-size: 1.1rem; }
+.concept-title { margin: 0 0 6px; color: var(--text); font-size: 1.05rem; }
 .concept-title::before { content: "CONCEPTO"; display: block; font-size: .68rem; letter-spacing: .08em; color: var(--muted); font-weight: 800; margin-bottom: 2px; }
 .concept-sub { font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 700; margin-top: 8px; }
 .concept-open > p:first-child { margin-top: 2px; }

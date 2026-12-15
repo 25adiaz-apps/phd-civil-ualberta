@@ -205,6 +205,8 @@ export function groupSections(root) {
       if (n.id) { sec.id = n.id; n.removeAttribute('id'); }
       const head = document.createElement('div');
       head.className = 'mod-sec-head';
+      // "1. Title" -> numbered badge + title
+      n.innerHTML = n.innerHTML.replace(/^\s*(\d+)\.\s*/, '<span class="sec-num">$1</span><span>') + (/^\s*\d+\.\s*/.test(n.textContent) ? '</span>' : '');
       head.appendChild(n);
       body = document.createElement('div');
       body.className = 'mod-sec-body';
