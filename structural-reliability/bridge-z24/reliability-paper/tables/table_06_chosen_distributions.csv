@@ -1,0 +1,4 @@
+Mode,Candidates that pass Anderson-Darling,Chosen distribution,Parameters,BIC,AD p-value
+1,Student t,Student t,"ν = 5.1, μ = 0.9994, σ = 0.0034",-26398.578,0.343
+2,Student t; Mixture of two normals,Mixture of two normals,"π₁ = 0.76, μ₁ = 1.0012, σ₁ = 0.0068, μ₂ = 0.9937, σ₂ = 0.0170",-20890.941,0.123
+3,Student t; Mixture of two normals,Student t,"ν = 3.4, μ = 1.0010, σ = 0.0059",-22141.374,0.746

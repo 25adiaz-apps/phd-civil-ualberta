@@ -1,0 +1,19 @@
+Rule,Block,Assumed P_FA,Hours,Hours with alarm,Real P_FA (%) (95 % CI),λ (95 % CI),Assumed within the CI
+A,Calibration set,5 %,3257,195,5.99 (5.20 to 6.86),1.20 (1.04 to 1.37),No
+A,Calibration set,1 %,3257,48,1.47 (1.09 to 1.95),1.47 (1.09 to 1.95),No
+A,Winter test block (T_pav ≥ 0 °C),5 %,238,6,2.52 (0.93 to 5.41),0.50 (0.19 to 1.08),Yes
+A,Winter test block (T_pav ≥ 0 °C),1 %,238,2,0.84 (0.10 to 3.00),0.84 (0.10 to 3.00),Yes
+A,Summer test block,5 %,324,20,6.17 (3.81 to 9.37),1.23 (0.76 to 1.87),Yes
+A,Summer test block,1 %,324,11,3.40 (1.71 to 5.99),3.40 (1.71 to 5.99),No
+B,Calibration set,5 %,3257,160,4.91 (4.20 to 5.71),0.98 (0.84 to 1.14),Yes
+B,Calibration set,1 %,3257,62,1.90 (1.46 to 2.43),1.90 (1.46 to 2.43),No
+B,Winter test block (T_pav ≥ 0 °C),5 %,238,10,4.20 (2.03 to 7.59),0.84 (0.41 to 1.52),Yes
+B,Winter test block (T_pav ≥ 0 °C),1 %,238,2,0.84 (0.10 to 3.00),0.84 (0.10 to 3.00),Yes
+B,Summer test block,5 %,324,26,8.02 (5.31 to 11.54),1.60 (1.06 to 2.31),No
+B,Summer test block,1 %,324,11,3.40 (1.71 to 5.99),3.40 (1.71 to 5.99),No
+C,Calibration set,5 %,3257,162,4.97 (4.25 to 5.78),0.99 (0.85 to 1.16),Yes
+C,Calibration set,1 %,3257,60,1.84 (1.41 to 2.36),1.84 (1.41 to 2.36),No
+C,Winter test block (T_pav ≥ 0 °C),5 %,238,12,5.04 (2.63 to 8.64),1.01 (0.53 to 1.73),Yes
+C,Winter test block (T_pav ≥ 0 °C),1 %,238,4,1.68 (0.46 to 4.25),1.68 (0.46 to 4.25),Yes
+C,Summer test block,5 %,324,30,9.26 (6.33 to 12.95),1.85 (1.27 to 2.59),No
+C,Summer test block,1 %,324,12,3.70 (1.93 to 6.38),3.70 (1.93 to 6.38),No

@@ -1,0 +1,7 @@
+Pair of modes,p,ρ_Z,Observed number,Observed (%),Bivariate normal (%),Observed / predicted,Predicted number,95 % binomial interval,Agrees
+1 and 2,0.050,0.206,29,0.890,0.535,1.665,17.412,10 to 26,No
+1 and 2,0.010,0.206,2,0.061,0.035,1.757,1.138,0 to 4,Yes
+1 and 3,0.050,0.138,25,0.768,0.426,1.803,13.868,7 to 22,No
+1 and 3,0.010,0.138,1,0.031,0.024,1.273,0.786,0 to 3,Yes
+2 and 3,0.050,0.167,19,0.583,0.470,1.240,15.322,8 to 23,Yes
+2 and 3,0.010,0.167,1,0.031,0.028,1.081,0.925,0 to 3,Yes

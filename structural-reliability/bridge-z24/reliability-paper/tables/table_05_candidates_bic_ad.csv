@@ -1,0 +1,10 @@
+Mode,Candidate,BIC,AD statistic A²,AD p-value,Daily measurements
+1,Normal,-25745.1,10.823,0.000,161
+1,Student t,-26398.6,0.337,0.343,161
+1,Mixture of two normals,-26298.6,1.704,0.000,161
+2,Normal,-20271.4,5.019,0.000,161
+2,Student t,-20877.7,0.233,0.699,161
+2,Mixture of two normals,-20890.9,0.559,0.123,161
+3,Normal,-21445.9,1.081,0.012,161
+3,Student t,-22141.4,0.209,0.746,161
+3,Mixture of two normals,-22138.5,0.282,0.525,161
