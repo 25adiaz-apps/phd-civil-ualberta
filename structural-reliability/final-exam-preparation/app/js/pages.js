@@ -496,3 +496,118 @@ export function renderSettings(view, { toast, applyTheme }) {
     setTimeout(() => location.reload(), 600);
   });
 }
+
+// ------------------------------------------------------------------ STYLE PREVIEW (#/estilos)
+const PREVIEW_MD = String.raw`
+::: idea
+**Falla** = no cumplir la función deseada. $P_f = P[g(\mathbf{X}) \le 0]$. **No** es el área de traslape.
+:::
+
+## 1. P_f como integral sobre el dominio de falla
+
+::: concept P_f = probabilidad en el dominio de falla
+#### Qué es
+La definición que **siempre** funciona: $P_f = \int_{g(\mathbf{x}) \le 0} f_{\mathbf{X}}(\mathbf{x})\,d\mathbf{x}$.
+#### Para qué sirve
+Es "el camino simple": dibujar la región $g \le 0$ e integrar la conjunta.
+#### Cuándo aplica
+Siempre; es la definición.
+#### Trampa
+Derivar la distribución de $Z$ con el Jacobiano cuando basta integrar.
+#### Lo que dijo el profesor
+"None of you choose the simple way."
+:::
+
+::: formula Índice de Cornell
+$$\beta = \frac{\mu_R - \mu_S}{\sqrt{\sigma_R^2 + \sigma_S^2}}, \qquad P_f = \Phi(-\beta)$$
+Exacto solo si $Z$ es normal.
+:::
+
+::: trap P_f no es el traslape
+Si $R$ y $S$ son idénticas, el traslape vale 1, pero $P_f = 0.5$.
+:::
+
+## 2. Monte Carlo
+
+::: prof
+"This is a very important perspective we need to have when we use Monte Carlo simulation."
+— S12
+:::
+
+::: tip Para el examen
+Deja el resultado como $\Phi(-\beta)$ si te falta tiempo.
+:::
+
+::: check
+¿$\hat P_{failure}$ es una variable aleatoria?
+- [x] Sí: depende de las muestras.
+- [ ] No: $P_f$ es fijo, entonces $\hat P_f$ también.
+>>> $\hat P_f = K/N$ es un estadístico; $P_f$ es determinística.
+:::
+
+::: errata
+La diapositiva 06 p.44 escribe $E[K] = P_f$; lo correcto es $N P_f$.
+:::
+
+::: details Derivación (no memorizar)
+$Var[\hat P_f] = P_f(1-P_f)/N$.
+:::
+`;
+
+export function renderStylePreview(view) {
+  const st = Object.assign({ structure: 'B', accent: 'azul', mode: 'light' }, getLocal('style-preview', {}));
+  view.innerHTML = `
+    <div class="card"><h1>Vista previa de estilos</h1>
+      <p>Mismo contenido, distintas opciones. Todas usan <b>pocos colores</b>: grises neutros, <b>un solo color de acento</b> (enlaces, botones, ideas clave y preguntas), <b>rojo</b> solo para trampas y errores, y <b>verde</b> solo para respuestas correctas. Los conceptos teóricos van en tarjeta blanca.</p>
+      <div class="pv-controls">
+        <span class="lbl-small">Secciones</span><div class="w-seg" id="s-structure"></div>
+        <span class="lbl-small">Acento</span><div class="w-seg" id="s-accent"></div>
+        <span class="lbl-small">Modo</span><div class="w-seg" id="s-mode"></div>
+      </div>
+      <p class="muted small" id="s-desc"></p>
+    </div>
+    <div class="pv prose" id="pv"></div>`;
+  const opts = {
+    structure: [['A', 'A · Títulos'], ['B', 'B · Tarjeta gris'], ['C', 'C · Tarjeta con acento']],
+    accent: [['azul', 'Azul'], ['indigo', 'Índigo'], ['petroleo', 'Petróleo'], ['grafito', 'Grafito']],
+    mode: [['light', 'Claro'], ['dark', 'Oscuro']]
+  };
+  const desc = {
+    A: 'A: cada sección empieza con un título grande y una línea; sin cajas alrededor. Lo más limpio.',
+    B: 'B: cada sección es una tarjeta con borde y una franja gris con el título. Límites muy claros, sin color.',
+    C: 'C: como B, pero la franja del título lleva un tinte del color de acento.'
+  };
+  const pv = view.querySelector('#pv');
+  function apply() {
+    pv.dataset.structure = st.structure;
+    pv.dataset.accent = st.accent;
+    pv.dataset.mode = st.mode;
+    view.querySelector('#s-desc').textContent = desc[st.structure];
+    setLocal('style-preview', st);
+  }
+  for (const k of Object.keys(opts)) {
+    const host = view.querySelector(`#s-${k}`);
+    opts[k].forEach(([v, t]) => {
+      const b = document.createElement('button');
+      b.className = 'w-seg-btn' + (st[k] === v ? ' on' : '');
+      b.textContent = t;
+      b.addEventListener('click', () => {
+        st[k] = v;
+        host.querySelectorAll('.w-seg-btn').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        apply();
+      });
+      host.appendChild(b);
+    });
+  }
+  const { html } = renderModule(PREVIEW_MD);
+  pv.innerHTML = `<div class="pv-eyebrow">M4 · ★★★</div><div class="pv-title">Fundamentos de confiabilidad</div>
+    <div class="pv-btns"><button class="pv-btn">Siguiente →</button><button class="pv-btn ghost">← M3</button></div>
+    <div id="pvbody">${html}</div>
+    <div class="pv-fb ok"><b>✓ Correcto.</b> Por simetría, P[R &lt; S] = 0.5.</div>
+    <div class="pv-fb bad"><b>✗ Incorrecto.</b> El traslape no es P_f.</div>`;
+  const body = pv.querySelector('#pvbody');
+  enhance(body);
+  groupSections(body);
+  apply();
+}
