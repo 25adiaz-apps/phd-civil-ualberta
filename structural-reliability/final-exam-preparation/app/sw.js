@@ -1,9 +1,11 @@
 // Service worker: network-first for app files (always fresh when online), cache fallback offline.
-const CACHE = 'srx-v1';
+const CACHE = 'srx-v2';
 const CDN = ['cdn.jsdelivr.net'];
 
 self.addEventListener('install', (e) => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+});
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
@@ -23,7 +25,8 @@ self.addEventListener('fetch', (e) => {
   }
   if (url.origin !== self.location.origin) return;
   // network-first for the app itself
-  e.respondWith(fetch(e.request).then((res) => {
+  // 'no-cache' revalidates with the server every time, so new versions appear right after publishing
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;
   }).catch(() => caches.match(e.request)));
