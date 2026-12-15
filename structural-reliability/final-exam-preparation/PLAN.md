@@ -13,17 +13,45 @@ Este archivo es la **fuente de verdad** del proyecto. Guarda el contexto, las de
 | Fase | Contenido | Estado |
 |---|---|---|
 | F0 | Análisis de todo el material y este plan | ✅ hecho (15-dic) |
-| F1 | MVP: esqueleto de la app, motor de ejercicios, guardado en GitHub, Set 001 (diagnóstico) | ⏳ pendiente. Repo privado de datos ya creado y clonado en `data/` |
-| F2 | Sección de estudio: módulos prioritarios + widgets clave + página de trampas + **guía de la hoja resumen** | ⏳ |
-| F3 | Ciclo 1: diagnóstico del Set 001 → Set 002 de refuerzo | ⏳ |
-| F4 | Simulacro final cronometrado + ciclo 2 → Set 003 de confirmación | ⏳ |
-| F5 | (Después del examen, opcional) módulos y widgets restantes, pulido | ⏳ |
+| F1 | MVP: esqueleto de la app, motor de ejercicios, guardado en GitHub, Set 001 (diagnóstico) | ✅ hecho (15-dic) |
+| F2 | Sección de estudio: 13 módulos, 15 widgets, trampas, nomenclatura, banco rápido, **guía de la hoja resumen**, página del día del examen | ✅ hecho (15-dic) |
+| F3 | Ciclo 1: diagnóstico del Set 001 → Set 002 de refuerzo | ⏳ espera las respuestas del usuario |
+| F4 | Simulacro final (`sim-001`, ya publicado) + ciclo 2 → Set 003 de confirmación | 🟡 simulacro listo; falta el ciclo 2 |
+| F5 | (Después del examen, opcional) pulido | ⏳ |
+
+**App publicada:** https://25adiaz-apps.github.io/phd-civil-ualberta/structural-reliability/final-exam-preparation/app/
 
 **Decisiones tomadas (15-dic):** ver §13.
 
 **Próximos pasos:**
-- Construir F1.
-- En paralelo, el usuario crea el token fine-grained (§11.6) y lo pega en Ajustes de la app.
+- Usuario:
+  1. Pegar el token en Ajustes (PC y iPad).
+  2. Resolver el **Set 001** en modo examen.
+  3. Usar Estudio, Trampas y Banco rápido.
+  4. Escribir la hoja resumen.
+- Claude, cuando el usuario avise:
+  1. `git -C data pull`.
+  2. `python tools/analyze.py set-001` y `python tools/analyze.py bank`.
+  3. Leer las respuestas abiertas y las imágenes.
+  4. Escribir `data/diagnostics/diag-001.md` y actualizar `data/progress/mastery.json`.
+  5. Generar el Set 002 con `data/generators/set_002.py`, siguiendo el modelo de `set_001.py`.
+  6. Validar con `python tools/verify_set.py set-002` y hacer push (§11.5).
+
+### Cómo está construido (para sesiones futuras)
+- **App** (`app/`): HTML + JS en módulos, sin compilación. Archivos:
+  - `js/main.js`: enrutador;
+  - `js/pages.js`: páginas;
+  - `js/exercises.js`: motor de sets, corrección y subida;
+  - `js/widgets.js`: 15 widgets en SVG;
+  - `js/render.js`: markdown + KaTeX + bloques `:::`;
+  - `js/github.js`: API de contenidos;
+  - `js/canvas.js`: lienzo;
+  - `js/numerics.js`: Φ, Φ⁻¹, lognormal, parser de expresiones;
+  - `sw.js`: PWA, red primero.
+- **Contenido** (`app/content/`): `modules/M00–M12.md` (formato en `tools/content-format.md`, encabezado con `+++` y no `---`, por Jekyll), `concepts.json` (143 conceptos), `bank.json` (169 preguntas), `traps.json` (41), `nomenclature.json`, `cheatsheet.md`, `examday.md`.
+- **Datos privados** (`data/` = repo `structural-reliability-exam-data`): `sets/`, `solutions/`, `answers/<set>/<intento>/answers.json` + `img/`, `answers/bank-log.json`, `diagnostics/`, `progress/mastery.json`, `generators/`. Los generadores calculan y verifican las claves numéricas en Python.
+- **Herramientas** (`tools/`): `verify_set.py` valida un set antes de publicarlo; `analyze.py` resume las respuestas para el diagnóstico.
+- **Prueba automática:** servir `app/` con `python -m http.server` y recorrer las rutas con Playwright (en el `.venv`), inyectando el token de `gh auth token` en `localStorage['srx:token']`. Si una prueba sube respuestas al repo privado, hay que borrarlas después.
 
 ---
 
@@ -687,21 +715,21 @@ final-exam-preparation/
 **Prioridad: que el usuario pueda estudiar y practicar cuanto antes.** El contenido se construye por prioridad (★★★ primero), no por orden de módulos.
 
 ### F1: MVP (15-dic)
-- [ ] Esqueleto de la app:
-  - [ ] navegación por hash;
-  - [ ] diseño adaptable para iPad/PC;
-  - [ ] tema claro y oscuro;
-  - [ ] KaTeX y markdown;
-  - [ ] PWA.
-- [ ] Motor de ejercicios:
-  - [ ] tipos mc, multi, tf, fill, numeric, short/open, method, multipart;
-  - [ ] confianza y tiempo;
-  - [ ] lienzo para el lápiz;
-  - [ ] modos práctica y examen;
-  - [ ] carga de la solución después de enviar.
-- [ ] Guardado: autoguardado local, sincronización con GitHub (token) y exportar/importar JSON.
-- [ ] `content/concepts.json` (catálogo de conceptos).
-- [ ] **Set 001, diagnóstico** (≈22 ítems, ≈60 min, dos partes como el parcial), verificado con Python. Contenido:
+- [x] Esqueleto de la app:
+  - [x] navegación por hash;
+  - [x] diseño adaptable para iPad/PC;
+  - [x] tema claro y oscuro;
+  - [x] KaTeX y markdown;
+  - [x] PWA.
+- [x] Motor de ejercicios:
+  - [x] tipos mc, multi, tf, fill, numeric, short/open, method, multipart;
+  - [x] confianza y tiempo;
+  - [x] lienzo para el lápiz;
+  - [x] modos práctica y examen;
+  - [x] carga de la solución después de enviar.
+- [x] Guardado: autoguardado local, sincronización con GitHub (token) y exportar/importar JSON.
+- [x] `content/concepts.json` (catálogo de conceptos).
+- [x] **Set 001, diagnóstico** (≈22 ítems, ≈60 min, dos partes como el parcial), verificado con Python. Contenido:
   - (A) β ↔ P_f;
   - traslape disfrazado (lognormales idénticas);
   - mínimo de 3 VA iid;
@@ -725,11 +753,11 @@ final-exam-preparation/
   - Bayes discreto con 2 observaciones;
   - demostrar que Φ⁻¹(F_X(X)) ~ N(0,1);
   - caso abierto: puente existente con β < objetivo (¿qué datos pedirías? ¿qué método?).
-- [ ] `tools/analyze.py`, `tools/verify_set.py`.
-- [ ] Publicar y probar en PC y iPad.
+- [x] `tools/analyze.py`, `tools/verify_set.py`.
+- [x] Publicar y probar en PC y iPad.
 
 ### F2: estudio prioritario (15–16 dic)
-- [ ] Módulos en este orden:
+- [x] Módulos en este orden:
   1. M4
   2. M6
   3. M7
@@ -741,18 +769,18 @@ final-exam-preparation/
   9. M0
   10. M1–M3
   11. M8
-- [ ] Widgets clave:
-  - [ ] β ↔ P_f;
-  - [ ] explorador R–S;
-  - [ ] conversor lognormal;
-  - [ ] espacio U con HL-RF;
-  - [ ] Monte Carlo en vivo;
-  - [ ] Bayes discreto;
-  - [ ] β anual ↔ T años;
-  - [ ] árboles "¿qué método?" y "¿qué transformación?".
-- [ ] Página de trampas (§6) y nomenclatura (§8).
-- [ ] Banco rápido con las preguntas de los informes.
-- [ ] **Guía de la hoja resumen** con lista de verificación. Como está permitida, es un entregable central: tiene que estar el 16-dic para que el usuario la escriba a mano con tiempo. Contenido:
+- [x] Widgets clave:
+  - [x] β ↔ P_f;
+  - [x] explorador R–S;
+  - [x] conversor lognormal;
+  - [x] espacio U con HL-RF;
+  - [x] Monte Carlo en vivo;
+  - [x] Bayes discreto;
+  - [x] β anual ↔ T años;
+  - [x] árboles "¿qué método?" y "¿qué transformación?".
+- [x] Página de trampas (§6) y nomenclatura (§8).
+- [x] Banco rápido con las preguntas de los informes.
+- [x] **Guía de la hoja resumen** con lista de verificación. Como está permitida, es un entregable central: tiene que estar el 16-dic para que el usuario la escriba a mano con tiempo. Contenido:
   - tabla β–P_f;
   - λ, ζ;
   - Cornell normal y lognormal;
@@ -810,3 +838,4 @@ Pendientes: ninguna.
 |---|---|
 | 2026-12-15 | Extracción y análisis del material: 12 sesiones (6 agentes en paralelo, informes en `source-analysis/`), 4 tareas y el parcial (corrección incluida). Se confirmó la fecha del final (18-dic). Se escribió este plan. |
 | 2026-12-15 | Se tomaron las decisiones de §13. Se creó el repo privado `structural-reliability-exam-data`, clonado en `data/`. El diagnóstico del parcial se movió a `data/diagnostics/diag-000-midterm.md`. `files/` y `data/` quedaron en el `.gitignore`. |
+| 2026-12-15 | **F1 + F2**: app completa publicada en Pages. Contenido: 13 módulos de estudio (escritos por agentes a partir de `source-analysis`, con números verificados en Python), 15 widgets, 41 trampas, nomenclatura, banco de 169 preguntas, guía de la hoja resumen y página del día del examen. Sets: **Set 001** (diagnóstico, 22 ítems, 100 pts, 70 min) y **sim-001** (simulacro, 14 ítems, 50 min). `mastery.json` inicial desde el parcial. Prueba automática con Playwright: todas las rutas sin errores; flujo completo de entrega y subida verificado (el intento de prueba se borró del repo). |

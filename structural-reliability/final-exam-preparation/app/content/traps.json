@@ -1,0 +1,412 @@
+[
+ {
+  "id": "pf-overlap",
+  "module": "M4",
+  "wrong": "La probabilidad de falla es el área de traslape entre $f_R$ y $f_S$.",
+  "right": "$P_f = P[R \\le S] = \\int F_R(s) f_S(s)\\,ds$: es el contenido de probabilidad de la conjunta en el dominio de falla. El traslape la sobreestima: $A_1A_2 < P_f < A_1 + A_2 - A_1A_2$.",
+  "example": "Si $R$ y $S$ tienen exactamente la misma distribución, el traslape vale 1, pero $P_f = 0.5$ por simetría (salió en el parcial, Q1.4).",
+  "quote": "\"I will show you a very common misconception in reliability… this is wrong. It's completely wrong.\" — S07 ≈2:00",
+  "source": "S07; Parcial Q1.4",
+  "link": "#/estudio/M4/pf-not-overlap"
+ },
+ {
+  "id": "cornell-exact",
+  "module": "M4",
+  "wrong": "$P_f = \\Phi(-\\beta_{Cornell})$ siempre es exacta.",
+  "right": "Es exacta solo si $Z$ es normal: $R, S$ conjuntamente normales con $Z = R - S$, o $R, S$ lognormales con $Z = \\ln(R/S)$. En otro caso es una $P_f$ \"nominal\".",
+  "example": "Lognormales con $\\mu_R=150, \\delta_R=0.10, \\mu_S=100, \\delta_S=0.20$: Cornell con $R-S$ da β = 2.00; el exacto con $\\ln(R/S)$ da β = 1.89.",
+  "quote": "\"I can tell you, it's wrong. It's wrong in most cases.\" — S07 ≈2:25",
+  "source": "S07–S08",
+  "link": "#/estudio/M4/cornell-exactness"
+ },
+ {
+  "id": "rho-indep",
+  "module": "M3",
+  "wrong": "Si $\\rho_{XY} = 0$, entonces $X$ y $Y$ son independientes.",
+  "right": "$\\rho$ mide solo dependencia **lineal**. s.i. ⇒ no correlación, pero no al revés. La excepción: variables **conjuntamente normales**.",
+  "example": "$X \\sim U(0,1)$, $Y = X^2 - X$: $\\rho = 0$, pero $Y$ es función exacta de $X$.",
+  "quote": "\"ρ_XY = 0… does not really mean no [dependence]. That's what I want to emphasize.\" — S06 1:17",
+  "source": "S06",
+  "link": "#/estudio/M3/uncorrelated-vs-independent"
+ },
+ {
+  "id": "marg-normal",
+  "module": "M3",
+  "wrong": "Si $X_1$ y $X_2$ son cada una normales, el vector es conjuntamente normal.",
+  "right": "Marginalmente normal **no** implica conjuntamente normal. Por eso, sin el dato \"jointly normal\", no puedes concluir independencia a partir de ρ = 0.",
+  "example": null,
+  "quote": null,
+  "source": "S07 (03 p.79)",
+  "link": "#/estudio/M3/marg-normal-not-joint"
+ },
+ {
+  "id": "eg-ge",
+  "module": "M2",
+  "wrong": "$E[g(X)] = g(E[X])$: basta con meter las medias en la fórmula.",
+  "right": "Solo si $g$ es lineal. En general es una aproximación de primer orden. Además, el cuadrado medio $E[X^2]$ no es el cuadrado de la media: $E[X^2] = \\sigma^2 + \\mu^2$.",
+  "example": "Lognormal: $E[\\ln X] = \\ln\\mu - \\tfrac12\\zeta^2 \\ne \\ln\\mu$.",
+  "quote": "\"You cannot just plug the mean value… into the function. That's the warning I have.\" — S04",
+  "source": "S04–S05",
+  "link": "#/estudio/M2/expectation-nonlinear"
+ },
+ {
+  "id": "support",
+  "module": "M3",
+  "wrong": "Al derivar $f_Y(y)$ basta con la fórmula; el rango sale solo.",
+  "right": "Siempre hay que **escribir el soporte de Y** y expresar todo en términos de $y$ (usar $x = g^{-1}(y)$ y $|\\det J|$).",
+  "example": "$X\\sim U(0,2)$, $Y = X^2$: $f_Y(y) = \\frac{1}{4\\sqrt{y}}$ para $0 < y \\le 4$.",
+  "quote": "\"Maybe in the exam some students forget about it, and if you forget it, you are going to lose points.\" — S05 1:13",
+  "source": "S05; S07",
+  "link": "#/estudio/M3/func-1rv-support"
+ },
+ {
+  "id": "max-iid",
+  "module": "M3",
+  "wrong": "Para $Y = \\max(X_1, X_2)$ hace falta una fórmula especial que no recuerdo.",
+  "right": "Desde la definición: $F_Y(y) = P[X_1 \\le y \\cap X_2 \\le y] = [F_X(y)]^2$ (iid). Mínimo: $1 - [1 - F_X(y)]^n$.",
+  "example": "Parcial Q1.3. El profesor: \"last year… nobody got it. So this year I reduced the number from 50 to two.\"",
+  "quote": null,
+  "source": "Parcial Q1.3; S09",
+  "link": "#/estudio/M3/maxmin-iid"
+ },
+ {
+  "id": "simple-path",
+  "module": "M3",
+  "wrong": "Para $P[X+Y>10]$ hay que derivar la PDF de $Z = X + Y$ con el Jacobiano.",
+  "right": "El camino simple: integrar la conjunta directamente sobre la región $x + y > 10$ (dibujarla). En confiabilidad casi nunca se deriva la distribución de $Z$.",
+  "example": "Con $f_{XY} = 0.001(x+y)$ en $[0,10]^2$: $P = 2/3$.",
+  "quote": "\"None of you choose the simple way, and you all chose the complex way.\" — S09 24:58",
+  "source": "Parcial Q2(3); S09",
+  "link": "#/estudio/M3/direct-integration-region"
+ },
+ {
+  "id": "exact-word",
+  "module": "M3",
+  "wrong": "Si $P_R = 2tF_y/D$, sus momentos se sacan con la aproximación de primer orden.",
+  "right": "Si dice **exact** y las variables son lognormales independientes: tomar logaritmos. $\\ln P_R$ es suma de normales ⇒ $P_R$ es lognormal con $\\lambda$ y $\\zeta^2$ sumados. Nada de primer orden.",
+  "example": null,
+  "quote": "\"If you see the keyword 'exact', then you cannot do first order approximation.\" — S09 37:20",
+  "source": "Parcial Q3; S09",
+  "link": "#/estudio/M3/lognormal-closure"
+ },
+ {
+  "id": "same-lsf",
+  "module": "M4",
+  "wrong": "Puedo cambiar la función de estado límite que me dan por otra más cómoda.",
+  "right": "La $g$ no es única, pero si el problema te la da, **úsala**. Cambiarla complica (y con MVFOSM cambia el β).",
+  "example": null,
+  "quote": "\"I don't want you to use a different limit state function, which will make your life more complicated.\" — S09",
+  "source": "S09",
+  "link": "#/estudio/M4/lsf-nonunique"
+ },
+ {
+  "id": "failure-phys",
+  "module": "M4",
+  "wrong": "\"Falla\" significa colapso físico.",
+  "right": "Falla = no cumplir la función deseada (agrietamiento, fluencia, deflexión, fuga…). Depende del objetivo.",
+  "example": null,
+  "quote": "\"Failure is not really a physical failure… It really depends on your objective.\" — S07 ≈1:35",
+  "source": "S07",
+  "link": "#/estudio/M4/failure-definition"
+ },
+ {
+  "id": "comp-sys",
+  "module": "M4",
+  "wrong": "Un edificio es un problema de sistema; una viga es un problema de componente.",
+  "right": "Lo que manda es el **número de funciones de estado límite**. Un edificio con una sola $g$ (deriva) es un problema de componente; una viga con flexión y cortante es un sistema (en serie).",
+  "example": null,
+  "quote": "\"I have seen some misconception in the past few years.\" — S07 ≈1:45",
+  "source": "S07",
+  "link": "#/estudio/M4/component-vs-system"
+ },
+ {
+  "id": "theta-1",
+  "module": "M4",
+  "wrong": "Con factor de seguridad central θ = 1, la probabilidad de falla siempre es 0.5.",
+  "right": "Solo si $Z$ es simétrica alrededor de 0 (p. ej. R y S idénticas, o normales con $\\mu_R=\\mu_S$). Con lognormales de distinto ζ, las medianas no coinciden y $P_f \\ne 0.5$.",
+  "example": "Tubería del parcial con θ = 1: $P_f \\approx 0.494$.",
+  "quote": null,
+  "source": "Parcial Q3(5)",
+  "link": "#/estudio/M4/log-formulation"
+ },
+ {
+  "id": "theta-const",
+  "module": "M5",
+  "wrong": "Un factor de seguridad central constante da la misma confiabilidad en todos los diseños.",
+  "right": "β depende de θ **y de los c.o.v.**: $\\beta = (\\theta - 1)/\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2}$. Además, $\\beta_0 \\le 1/\\delta_R$ para cualquier θ.",
+  "example": "θ = 2: con δ_R = 0.1 y δ_S = 0.1, β = 4.47; con δ_R = 0.2, β ≈ 2.2.",
+  "quote": null,
+  "source": "S08",
+  "link": "#/estudio/M5/beta-from-theta"
+ },
+ {
+  "id": "calib-eval",
+  "module": "M5",
+  "wrong": "Calibrar una norma y evaluar su confiabilidad son lo mismo.",
+  "right": "**Calibración** = problema inverso (dado β₀, encontrar θ o φ, γ). **Evaluación** = problema directo (dados los factores, calcular el β implícito).",
+  "example": null,
+  "quote": "\"Sometimes, even in literature, some people confuse these two.\" — S08 1:02",
+  "source": "S08; S13",
+  "link": "#/estudio/M5/calibration-vs-evaluation"
+ },
+ {
+  "id": "mvfosm-inv",
+  "module": "M6",
+  "wrong": "MVFOSM da el mismo β sin importar cómo escriba $g$.",
+  "right": "MVFOSM **no es invariante**: $R - S$, $R^2 - S^2$ o $\\ln(R/S)$ dan β distintos para el mismo evento de falla. Hasofer–Lind sí es invariante.",
+  "example": "Barra de acero: MVFOSM 2.43 vs 2.92 (según la formulación); HL = 2.506 en ambas.",
+  "quote": "\"So be careful if you see one work… using the mean value first order second moment.\" — S09",
+  "source": "S08–S09",
+  "link": "#/estudio/M6/invariance"
+ },
+ {
+  "id": "dp-xspace",
+  "module": "M6",
+  "wrong": "El punto de diseño es el punto de la superficie de falla más cercano a la media en el espacio X.",
+  "right": "Es el más cercano al **origen en el espacio U** (estandarizado). En X, el vector de μ a x* en general **no** es perpendicular a la superficie.",
+  "example": null,
+  "quote": "\"Very important here is the design point… closest to origin in the standardized space, in the U space.\" — S09 1:20",
+  "source": "S09",
+  "link": "#/estudio/M6/design-point"
+ },
+ {
+  "id": "form-moments",
+  "module": "M7",
+  "wrong": "Con solo $\\mu_X$ y $C_X$ puedo calcular $P_f$ con FORM.",
+  "right": "FORM necesita la **distribución completa**. Con segundos momentos solo obtienes β_HL y una $P_f$ \"ad hoc\" $\\Phi(-\\beta_{HL})$, que no es la verdadera.",
+  "example": null,
+  "quote": "\"If I don't give you this one, I say, okay, you do FORM analysis. No, you cannot do it… Don't waste your time.\" — S10 ≈2:28",
+  "source": "S10",
+  "link": "#/estudio/M7/form-needs-distribution"
+ },
+ {
+  "id": "same-beta",
+  "module": "M6",
+  "wrong": "Dos componentes con el mismo β tienen la misma confiabilidad.",
+  "right": "β_HL ignora la curvatura en u* y el tipo de distribución (falta de comparabilidad y de completitud). Una superficie que se curva hacia el origen tiene mayor $P_f$.",
+  "example": null,
+  "quote": "\"Can we confirm they are equally reliable? We cannot.\" — S10 46:24",
+  "source": "S10",
+  "link": "#/estudio/M6/hl-limitations"
+ },
+ {
+  "id": "form-error",
+  "module": "M7",
+  "wrong": "FORM es exacto (es un método analítico).",
+  "right": "Es una aproximación. Su error depende de \"two things\": la no linealidad de $g$ en el espacio original y qué tan no normales son las X. Es exacto solo si $g$ es lineal en U. No hay cota analítica del error: verificar con Monte Carlo.",
+  "example": null,
+  "quote": "\"Using FORM and SORM is still approximation. Very important.\" — S10 1:25",
+  "source": "S10",
+  "link": "#/estudio/M7/form-error-sources"
+ },
+ {
+  "id": "which-sorm",
+  "module": "M7",
+  "wrong": "SORM es un único método.",
+  "right": "Es una familia: Breitung (1984), Hohenbichler–Rackwitz (1988), Tvedt (1990); por ajuste de curvatura o de puntos. κ > 0 (dominio convexo) ⇒ $P_{SORM} < P_{FORM}$.",
+  "example": null,
+  "quote": "\"Which SORM do you use?\" — S10 1:33",
+  "source": "S10",
+  "link": "#/estudio/M7/which-sorm"
+ },
+ {
+  "id": "ordering",
+  "module": "M6",
+  "wrong": "El orden de las variables no cambia nada del análisis.",
+  "right": "u* y α̂ dependen del orden (Cholesky); x*, β_HL y γ no. Rosenblatt también depende del orden.",
+  "example": null,
+  "quote": null,
+  "source": "S10–S11",
+  "link": "#/estudio/M6/ordering-dependence"
+ },
+ {
+  "id": "nataf-exact",
+  "module": "M7",
+  "wrong": "Nataf es exacta si conozco las marginales y la correlación.",
+  "right": "Nataf es **aproximada**: supone una dependencia gaussiana y la correlación en Z ($\\rho_0$) no es la misma que en X. Exactas: Caso I (conjuntamente normal), Caso II (independientes) o Rosenblatt (conjunta completa).",
+  "example": null,
+  "quote": null,
+  "source": "S11",
+  "link": "#/estudio/M7/nataf"
+ },
+ {
+  "id": "pfhat-fixed",
+  "module": "M9",
+  "wrong": "El resultado de Monte Carlo es \"la\" probabilidad de falla.",
+  "right": "$\\hat P_{failure} = K/N$ es un estadístico: una **variable aleatoria**. $P_f$ es determinística. Otra semilla da otro valor; hay que reportar el c.o.v.",
+  "example": "12 estudiantes con semillas distintas: \"None of you got it correct.\"",
+  "quote": "\"This is a very important perspective we need to have when we use Monte Carlo simulation.\" — S12",
+  "source": "S12",
+  "link": "#/estudio/M9/pf-hat-random"
+ },
+ {
+  "id": "more-n",
+  "module": "M9",
+  "wrong": "Con más muestras el resultado siempre mejora.",
+  "right": "La convergencia no es monótona: N+1 puede quedar peor que N. Lo que baja es la dispersión: δ ≈ 1/√(N P_f) ∝ 1/√N.",
+  "example": null,
+  "quote": null,
+  "source": "S12 (pregunta de un estudiante)",
+  "link": "#/estudio/M9/mc-nonmonotone"
+ },
+ {
+  "id": "abs-err",
+  "module": "M9",
+  "wrong": "Un error absoluto de $10^{-5}$ es despreciable.",
+  "right": "Con $P_f \\approx 3\\times10^{-5}$ (β = 4), un error de $10^{-5}$ es ~33% relativo. Se juzga con el error relativo (c.o.v.).",
+  "example": null,
+  "quote": "\"So the error here is very very small… it is not.\" — S12 ≈0:52",
+  "source": "S12",
+  "link": "#/estudio/M9/abs-vs-rel-error"
+ },
+ {
+  "id": "cmc-space",
+  "module": "M9",
+  "wrong": "Para Monte Carlo crudo hay que transformar al espacio normal estándar.",
+  "right": "No: CMC se hace en el espacio original, muestreando de $f_X$. La transformación solo se usa en métodos avanzados (IS alrededor de u*).",
+  "example": null,
+  "quote": "\"If you are going to use a true Monte Carlo, don't bother.\" — S12 ≈0:20",
+  "source": "S12",
+  "link": "#/estudio/M9/mc-original-space"
+ },
+ {
+  "id": "is-weights",
+  "module": "M10",
+  "wrong": "Para estimar una $P_f$ pequeña basta con muestrear solo en el dominio de falla.",
+  "right": "Sin pesos el resultado sale ≈ 1: \"very biased, very wrong\". Importance sampling corrige con $W = I\\,\\varphi/h$; además $h$ debe ser > 0 en todo el dominio de falla.",
+  "example": null,
+  "quote": null,
+  "source": "S12 (pregunta de un estudiante)",
+  "link": "#/estudio/M10/is-weights"
+ },
+ {
+  "id": "target-period",
+  "module": "M12",
+  "wrong": "El β objetivo es un número fijo, sin importar el periodo de referencia.",
+  "right": "Para el **mismo nivel de confiabilidad**, el β anual es **mayor** que el de 50 años (ULS: 4.7 vs 3.8), porque en 50 años hay más oportunidades de falla: $P_{f,T} \\approx 1-(1-P_{f,1})^T$.",
+  "example": null,
+  "quote": "\"In the final exam, I may ask you… which reliability is going to be higher, one year based on annual one or based on [50-]year one.\" — S13 ≈1:52",
+  "source": "S13 (pregunta anunciada)",
+  "link": "#/estudio/M12/target-reference-period"
+ },
+ {
+  "id": "uls-sls",
+  "module": "M12",
+  "wrong": "Para un estado límite de servicio uso el mismo β que para el último (3.5–4).",
+  "right": "El β de ULS es mayor que el de SLS por las consecuencias (decisión basada en riesgo). Usar β de ULS en SLS es \"absolutely wrong\".",
+  "example": null,
+  "quote": "\"You should be able to know [ultimate] one is higher and for [serviceability] one is lower.\" — S13 ≈1:52",
+  "source": "S13",
+  "link": "#/estudio/M12/uls-vs-sls"
+ },
+ {
+  "id": "factored",
+  "module": "M12",
+  "wrong": "Da igual factorizar las cargas o factorizar los efectos de las cargas.",
+  "right": "Es lo mismo solo si el análisis es lineal. El formato correcto es \"effect of factored loads, not factored load effects\".",
+  "example": null,
+  "quote": "\"This is what I want to emphasize.\" — S13 ≈2:12",
+  "source": "S13",
+  "link": "#/estudio/M12/factored-loads-effect"
+ },
+ {
+  "id": "conservative",
+  "module": "M12",
+  "wrong": "Un diseño más conservador siempre es mejor.",
+  "right": "Una buena norma busca **consistencia** de la confiabilidad: β = 7.9 o 9.6 junto a 3.5 es antieconómico e inconsistente.",
+  "example": null,
+  "quote": "\"Conservative design does not really mean good design.\" — S13 ≈2:16",
+  "source": "S13",
+  "link": "#/estudio/M12/reliability-consistency"
+ },
+ {
+  "id": "zero-prior",
+  "module": "M11",
+  "wrong": "Si estoy muy seguro de algo, le doy prior 1 (y 0 a lo demás).",
+  "right": "Un prior cero es irreversible: ningún dato lo cambia. \"We cannot learn what we have ruled out.\" Usa priors abiertos.",
+  "example": null,
+  "quote": null,
+  "source": "S13",
+  "link": "#/estudio/M11/zero-prior"
+ },
+ {
+  "id": "existing",
+  "module": "M11",
+  "wrong": "Para evaluar un puente existente uso las mismas distribuciones de f'c y f_y del diseño.",
+  "right": "En una estructura existente las resistencias ya están fijadas (desconocidas): se ensayan núcleos o probetas y se **actualiza** (Bayes). Así se puede evitar un reemplazo innecesario.",
+  "example": null,
+  "quote": "\"That's a big difference. For design, you don't know… but not for the existing one.\" — S13 ≈1:00",
+  "source": "S13",
+  "link": "#/estudio/M11/existing-structures-updating"
+ },
+ {
+  "id": "ai-r2",
+  "module": "M12",
+  "wrong": "Un sustituto de IA con R² = 0.999 sirve para cualquier análisis de confiabilidad.",
+  "right": "El error del sustituto no está cuantificado y pesa mucho cuando $P_f$ es pequeña (colas). Sirve mejor para probabilidades altas (p. ej. fragilidad), verificando la precisión.",
+  "example": null,
+  "quote": "\"The model accuracy there is really a concern, especially when we try to estimate the low probability.\" — S13 ≈1:20",
+  "source": "S13",
+  "link": "#/estudio/M12/ai-surrogate-critique"
+ },
+ {
+  "id": "pba-pab",
+  "module": "M1",
+  "wrong": "$P[A|B]$ y $P[B|A]$ son prácticamente lo mismo.",
+  "right": "Confundirlos es la falacia del fiscal. Con Bayes: $P[D|T] = P[T|D]P[D]/P[T]$; con una tasa base baja, una prueba \"95% precisa\" da una posterior pequeña.",
+  "example": "Prueba con 1% de prevalencia: $P[D|T] \\approx 0.16$.",
+  "quote": null,
+  "source": "S02–S03",
+  "link": "#/estudio/M1/base-rate"
+ },
+ {
+  "id": "si-me",
+  "module": "M1",
+  "wrong": "Eventos mutuamente excluyentes son independientes.",
+  "right": "Son conceptos \"completely different\". Si $P[A], P[B] > 0$ y son m.e., son **dependientes** (si ocurre A, B no puede ocurrir).",
+  "example": null,
+  "quote": null,
+  "source": "S03",
+  "link": "#/estudio/M1/si-vs-me"
+ },
+ {
+  "id": "notation",
+  "module": "M1",
+  "wrong": "Puedo escribir $E_1 + E_2$ o $E_1 \\times E_2$ para la unión y la intersección.",
+  "right": "Siempre $\\cup$ y $\\cap$, con paréntesis (tienen la misma precedencia). El profesor resta puntos por la notación aunque el concepto esté bien.",
+  "example": null,
+  "quote": "\"Never write E1 plus E2. If I see this one in your homeworks or in your exams… I will [take marks off].\" — S02 ≈45:06",
+  "source": "S02",
+  "link": "#/estudio/M1/events-notation"
+ },
+ {
+  "id": "normal-neg",
+  "module": "M2",
+  "wrong": "Modelar una resistencia con una normal está mal porque puede ser negativa.",
+  "right": "Se justifica si $P[X<0] = \\Phi(-1/\\delta)$ es despreciable. Si no: normal truncada ($f/(1-\\Phi(-\\mu/\\sigma))$) o lognormal. \"This can be a very good exam question.\"",
+  "example": null,
+  "quote": null,
+  "source": "S04",
+  "link": "#/estudio/M2/truncated-normal"
+ },
+ {
+  "id": "p5",
+  "module": "M2",
+  "wrong": "El valor característico (5%) es μ − σ o μ − 2σ.",
+  "right": "Es $\\mu - 1.645\\sigma$ para una normal (y $\\mu + 1.645\\sigma$ para el 95% de cargas).",
+  "example": null,
+  "quote": "\"It's not between one. It's not between two… It's 1.645.\" — S04",
+  "source": "S04",
+  "link": "#/estudio/M2/percentile-1645"
+ },
+ {
+  "id": "ln-stats",
+  "module": "M2",
+  "wrong": "La media de $\\ln X$ es $\\ln \\mu_X$.",
+  "right": "$\\lambda = \\ln\\mu_X - \\tfrac12\\zeta^2$ y $\\zeta^2 = \\ln(1+\\delta^2)$. Primero revisa si el dato dado es de X o de ln X.",
+  "example": null,
+  "quote": "\"Number one, is it the statistic for the normal random variable or is for the log of the random variable?\" — S05",
+  "source": "S05",
+  "link": "#/estudio/M2/lognormal-params"
+ }
+]

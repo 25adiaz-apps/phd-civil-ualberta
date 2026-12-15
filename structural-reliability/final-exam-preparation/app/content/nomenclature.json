@@ -1,0 +1,66 @@
+{
+ "groups": [
+  {"title": "Eventos y probabilidad", "rows": [
+   {"concept": "Probabilidad", "notation": "$P[\\cdot]$ con corchetes; $P[B|A]$", "notes": "\"Convention: P[ ] indicates the probability of the event in [ ]\"."},
+   {"concept": "Unión, intersección, complemento", "notation": "$E_1 \\cup E_2$, $E_1 \\cap E_2$ (abreviada $E_1E_2$), $\\bar E$", "notes": "**Nunca** $E_1 + E_2$ ni $E_1 \\times E_2$: resta puntos. Usar paréntesis."},
+   {"concept": "Abreviaturas", "notation": "s.i., m.e., c.e., m.e.c.e., TPT", "notes": "Estadísticamente independiente; mutuamente excluyentes; colectivamente exhaustivos; partición; teorema de probabilidad total."},
+   {"concept": "Prior / posterior", "notation": "$P[A]$ prior, $P[A|B]$ posterior", "notes": ""}
+  ]},
+  {"title": "Variables aleatorias", "rows": [
+   {"concept": "Variable aleatoria / valor", "notation": "$X$ (mayúscula), $x$ (minúscula); vector $\\mathbf{X}$", "notes": "\"X can be equal to zero… don't write 0 = 1\"."},
+   {"concept": "PMF, PDF, CDF, CCDF", "notation": "$p_X(x)$, $f_X(x)$, $F_X(x)$, $G_X(x) = 1 - F_X(x)$", "notes": "Conjunta: $f_{XY}(x,y)$, $f_{\\mathbf{X}}(\\mathbf{x})$."},
+   {"concept": "Momentos", "notation": "$E[\\cdot]$, $Var[\\cdot]$, $\\mu_X$, $\\sigma_X$, $\\delta_X$ (c.o.v.), $\\gamma_X$, $\\kappa_X$", "notes": "δ = σ/μ."},
+   {"concept": "Dependencia", "notation": "$Cov[X,Y]$, $\\rho_{XY}$, $\\mathbf{C}_X = \\mathbf{D}_X \\mathbf{R}_X \\mathbf{D}_X$, Cholesky $\\mathbf{L}_X$", "notes": "$\\mathbf{D}_X$ = matriz diagonal de σ; $\\mathbf{R}_X$ = matriz de correlación."},
+   {"concept": "Distribuciones", "notation": "$N(\\mu, \\sigma^2)$, $LN(\\lambda, \\zeta^2)$, $B(n,p)$, $Po(\\lambda)$", "notes": "El 2º parámetro es la varianza. $\\lambda = \\mu_{\\ln X}$, $\\zeta = \\sigma_{\\ln X}$."},
+   {"concept": "Normal estándar", "notation": "$\\Phi(\\cdot)$, $\\varphi(\\cdot)$, $\\Phi^{-1}(\\cdot)$", "notes": ""},
+   {"concept": "Jacobiano", "notation": "$\\mathbf{J}_{y,x}$, $\\mathbf{J}_{x,y} = \\mathbf{J}_{y,x}^{-1}$", "notes": "Con valor absoluto del determinante."}
+  ]},
+  {"title": "Confiabilidad básica", "rows": [
+   {"concept": "Función de estado límite", "notation": "$g(\\mathbf{X})$ — limit-state function / performance function", "notes": "Falla: $g \\le 0$; superficie $g = 0$; seguro $g > 0$; $\\Omega_{failure}$."},
+   {"concept": "Probabilidad de falla", "notation": "$P_{failure}$ (diapositivas) / $P_f$", "notes": "Confiabilidad = $1 - P_f$."},
+   {"concept": "Resistencia y efecto de carga", "notation": "$R$, $S$", "notes": ""},
+   {"concept": "Margen de seguridad", "notation": "$Z = R - S$; $Z = \\ln(R/S)$ (\"safety factor formulation\")", "notes": "Usa **Z**, no M. $U = (Z - \\mu_Z)/\\sigma_Z$ estandarizada (no necesariamente normal)."},
+   {"concept": "Índice de confiabilidad", "notation": "$\\beta$; $\\beta_{Cornell} = \\mu_Z/\\sigma_Z$; $\\beta_{MVFOSM}$; $\\beta_{HL}$; $\\beta_{FORM}$; $\\beta_{SORM}$; $\\beta_0$ objetivo", "notes": "$P_f = \\Phi(-\\beta)$, $\\beta = -\\Phi^{-1}(P_f)$."}
+  ]},
+  {"title": "Factores de seguridad y normas", "rows": [
+   {"concept": "Factor de seguridad central", "notation": "$\\theta$ (también $k$ o $r = \\mu_R/\\mu_S$)", "notes": "Formato $\\mu_R \\ge \\theta\\mu_S$."},
+   {"concept": "Factor nominal y valores nominales", "notation": "$\\theta_n$; $R_n = \\mu_R(1 - k_R\\delta_R)$, $S_n = \\mu_S(1 + k_S\\delta_S)$", "notes": "$\\theta_n < \\theta$."},
+   {"concept": "Factores parciales", "notation": "$\\bar\\varphi_R$, $\\bar\\gamma_S$ (sobre medias); $\\varphi_R$, $\\gamma_S$ (sobre nominales)", "notes": "Lind: $\\alpha = 0.75$ (no es $\\hat\\alpha$)."},
+   {"concept": "Formato de diseño", "notation": "$\\varphi R_n \\ge \\sum \\gamma_i S_i$", "notes": "\"Effect of factored loads, not factored load effects\"."},
+   {"concept": "Riesgo", "notation": "$Risk = \\sum P_i C_i$", "notes": "Riesgo ≠ confiabilidad."},
+   {"concept": "Requisito", "notation": "$P_f \\le P_f^{target}$, $\\beta \\ge \\beta_{target}$", "notes": "ULS, SLS; ISO 2394, JCSS, CSA S408."}
+  ]},
+  {"title": "FOSM, HL, FORM, SORM", "rows": [
+   {"concept": "Espacio estándar", "notation": "$\\mathbf{U}$; $\\bar g(\\mathbf{u})$ (\"g bar\")", "notes": "$\\mathbf{U} = \\mathbf{L}^{-1}\\mathbf{D}_X^{-1}(\\mathbf{X} - \\boldsymbol\\mu_X)$ estandarizado."},
+   {"concept": "Punto de diseño", "notation": "$\\mathbf{u}^*$, $\\mathbf{x}^*$", "notes": "No le gusta llamarlo \"MPP\" con solo segundos momentos."},
+   {"concept": "Vector unitario hacia la falla", "notation": "$\\hat{\\boldsymbol\\alpha} = -\\nabla\\bar g/\\|\\nabla\\bar g\\|$; $\\mathbf{u}^* = \\beta\\hat{\\boldsymbol\\alpha}$", "notes": "Signo +: demanda; −: capacidad."},
+   {"concept": "Linealización", "notation": "$\\bar g_L(\\mathbf{u}) = b_0 + \\mathbf{b}^T\\mathbf{u}$; $g_L(\\mathbf{x}) = a_0 + \\mathbf{a}^T\\mathbf{x}$", "notes": "$\\beta_{HL} = b_0/\\|\\mathbf{b}\\|$."},
+   {"concept": "Algoritmo", "notation": "HL-RF; tolerancias $\\varepsilon_1$, $\\varepsilon_2$", "notes": ""},
+   {"concept": "Transformaciones", "notation": "Case I–IV; Rosenblatt; NATAF con $\\mathbf{R}_0$, $\\mathbf{L}_0$, $\\mathbf{Z}$", "notes": "Normal equivalente: $a'$, $b'$ ($\\boldsymbol\\mu'$, $\\mathbf{D}'$)."},
+   {"concept": "SORM", "notation": "$\\kappa_i$ curvaturas principales; Breitung", "notes": "\"Which SORM?\""}
+  ]},
+  {"title": "Simulación", "rows": [
+   {"concept": "Función indicadora", "notation": "$I(\\mathbf{x})$ = 1 si $g \\le 0$, 0 si $g > 0$", "notes": "\"Zero-one indicator function\"."},
+   {"concept": "Estimador de Monte Carlo", "notation": "$\\hat P_{failure} = K/N$", "notes": "$K$ = contador de fallas; $N$ = número de muestras; $p_i = I(\\mathbf{x}_i)$."},
+   {"concept": "c.o.v. del estimador", "notation": "$\\delta[\\hat P_f]$", "notes": "$\\approx 1/\\sqrt{N P_f}$."},
+   {"concept": "Importance sampling", "notation": "$h(\\mathbf{u})$ densidad de muestreo; pesos $\\varphi_U/h$", "notes": "IS, LHS, SS, MCMC, CMC."},
+   {"concept": "Subset simulation", "notation": "$p_s = 0.1$; $F_L \\subset \\dots \\subset F_1$", "notes": ""}
+  ]},
+  {"title": "Inferencia y Bayes", "rows": [
+   {"concept": "Prior / verosimilitud / posterior", "notation": "prior, likelihood, posterior; $\\Theta$, $\\theta$", "notes": "$P[\\Theta = \\theta | E]$."},
+   {"concept": "Densidades bayesianas", "notation": "$f'_\\Theta$ prior; $f''_\\Theta$ posterior (doble prima); predictiva con tilde $\\tilde f$", "notes": "Conjugado: $\\mu'_\\mu, \\sigma'_\\mu \\to \\mu''_\\mu, \\sigma''_\\mu$."},
+   {"concept": "Verosimilitud", "notation": "$L(\\theta; x_1, \\dots, x_n)$", "notes": "MLE: maximizar $\\log L$."},
+   {"concept": "Error de modelo", "notation": "$\\theta = R_{test}/R_{model}$", "notes": "\"Bias factor\"."}
+  ]}
+ ],
+ "clashes": [
+  {"symbol": "θ", "meanings": "factor de seguridad central · error de modelo $R_{test}/R_{model}$ · parámetro bayesiano"},
+  {"symbol": "α", "meanings": "constante de Lind 0.75 · vector $\\hat\\alpha$ · parámetro de Gumbel"},
+  {"symbol": "β", "meanings": "índice de confiabilidad · tasa de una exponencial (ejemplo $M_1 + M_2$) · forma de Weibull"},
+  {"symbol": "R", "meanings": "resistencia · riesgo · matriz de correlación $\\mathbf{R}_X$"},
+  {"symbol": "Ω", "meanings": "dominio de falla · estimador mejorado $\\Omega_n$"},
+  {"symbol": "ρ", "meanings": "coeficiente de correlación · razón de costos en la tabla JCSS"},
+  {"symbol": "λ", "meanings": "parámetro lognormal · tasa de Poisson / exponencial"},
+  {"symbol": "δ", "meanings": "c.o.v. · umbral $\\delta_k$ en subset simulation"}
+ ]
+}

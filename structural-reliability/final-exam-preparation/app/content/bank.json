@@ -1,0 +1,4683 @@
+[
+ {
+  "id": "b-M0-001",
+  "module": "M0",
+  "concepts": [
+   "course-map",
+   "pf-integral"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Cuál es la **definición general** de la probabilidad de falla (probability of failure) para un vector de variables básicas $\\mathbf{X}$ con función de estado límite $g(\\mathbf{X})$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$P_f = \\Phi(-\\beta)$, siempre"
+   },
+   {
+    "id": "b",
+    "text": "$P_f = P[g(\\mathbf{X}) \\le 0] = \\int_{g(\\mathbf{x}) \\le 0} f_{\\mathbf{X}}(\\mathbf{x})\\,d\\mathbf{x}$"
+   },
+   {
+    "id": "c",
+    "text": "El área de traslape entre $f_R$ y $f_S$"
+   },
+   {
+    "id": "d",
+    "text": "$P_f = P[g(\\mathbf{X}) > 0]$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P_f$ es el contenido de probabilidad de la PDF conjunta dentro del dominio de falla $\\{g \\le 0\\}$. $\\Phi(-\\beta)$ es exacto solo si $Z = g(\\mathbf{X})$ es normal; el traslape es un concepto erróneo; $g > 0$ es el dominio seguro.",
+  "trap": "Elegir $\\Phi(-\\beta)$ por costumbre: es un resultado de casos especiales, no la definición.",
+  "source": "S07 (04 p.7–8); S12 (06 p.37)"
+ },
+ {
+  "id": "b-M0-002",
+  "module": "M0",
+  "concepts": [
+   "method-selection",
+   "adhoc-pf",
+   "form-needs-distribution"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Te dan una $g(\\mathbf{X})$ explícita, el vector de medias $\\boldsymbol{\\mu}_X$ y la matriz de covarianza $\\mathbf{C}_X$ (*given only the mean vector and covariance matrix*). Te piden \"la probabilidad de falla\". ¿Qué puedes calcular de verdad?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "La $P_f$ con FORM"
+   },
+   {
+    "id": "b",
+    "text": "La $P_f$ con Monte Carlo crudo (CMC)"
+   },
+   {
+    "id": "c",
+    "text": "Solo índices de segundo momento ($\\beta_{MVFOSM}$, $\\beta_{HL}$); $\\Phi(-\\beta_{HL})$ sería una $P_f$ *ad hoc*, no la verdadera"
+   },
+   {
+    "id": "d",
+    "text": "La $P_f$ con SORM, porque usa curvaturas y no distribuciones"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "FORM, SORM y CMC necesitan la distribución completa de $\\mathbf{X}$. Con solo $(\\boldsymbol{\\mu}_X, \\mathbf{C}_X)$ se obtienen índices FOSM; $\\Phi(-\\beta_{HL})$ es \"ad hoc, not true\".",
+  "trap": "\"If I don't give you this one, I say, okay, you do FORM analysis. No, you cannot do it… Don't waste your time.\"",
+  "source": "S10 ≈2:28"
+ },
+ {
+  "id": "b-M0-003",
+  "module": "M0",
+  "concepts": [
+   "method-families",
+   "method-comparison"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "¿Qué métodos necesitan la **distribución de probabilidad completa** de $\\mathbf{X}$ (no basta con $\\boldsymbol{\\mu}_X$ y $\\mathbf{C}_X$)? Marca todas las correctas.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "MVFOSM"
+   },
+   {
+    "id": "b",
+    "text": "FORM"
+   },
+   {
+    "id": "c",
+    "text": "Hasofer–Lind ($\\beta_{HL}$)"
+   },
+   {
+    "id": "d",
+    "text": "Monte Carlo crudo (CMC)"
+   },
+   {
+    "id": "e",
+    "text": "SORM"
+   },
+   {
+    "id": "f",
+    "text": "Importance sampling (IS)"
+   }
+  ],
+  "answer": [
+   "b",
+   "d",
+   "e",
+   "f"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "MVFOSM y HL son métodos de segundo momento (información incompleta). FORM y SORM usan la transformación isoprobabilística, y todos los métodos de muestreo generan muestras de la distribución, así que necesitan la distribución completa.",
+  "trap": null,
+  "source": "S08 (05a p.4); S12 (06 p.70)"
+ },
+ {
+  "id": "b-M0-004",
+  "module": "M0",
+  "concepts": [
+   "method-selection",
+   "mc-required-n",
+   "method-comparison"
+  ],
+  "archetype": "A6",
+  "difficulty": 3,
+  "type": "short",
+  "prompt": "La deriva entre pisos de un edificio se evalúa con un modelo de EF no lineal ($g$ implícita, ≈10 min por corrida). Se busca $P_f \\approx 10^{-4}$. Compara brevemente CMC, MVFOSM/HL y FORM: ¿qué información pide cada uno, qué cuesta y cuál usarías?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- **CMC:** distribución completa; solo evaluaciones de $g$. Para $\\delta = 0.1$: $N \\approx 100/P_f = 10^6$ corridas ≈ $10^7$ min ≈ 19 años → impracticable sin reducción de varianza.\n- **MVFOSM:** $\\boldsymbol{\\mu}$, $\\mathbf{C}$, $g$ y $\\nabla g$ en la media (barato), pero no es invariante y no se sabe su error.\n- **HL:** segundo momento + búsqueda iterativa del punto de diseño con gradientes (diferencias finitas); invariante, pero la $P_f$ es *ad hoc*.\n- **FORM:** distribución completa + gradientes; pocas iteraciones; da $\\beta$, $P_f$, $\\hat{\\boldsymbol\\alpha}$ y sensibilidades, pero sin cota de error → verificar con IS o subset simulation.",
+  "explanation": "Pregunta de juicio (\"for this problem, we should not use this method\"): el costo está en evaluar $g$, y la información disponible decide el método.",
+  "trap": null,
+  "source": "S08 1:54:55; S12 ≈1:04"
+ },
+ {
+  "id": "b-M1-001",
+  "module": "M1",
+  "concepts": [
+   "inclusion-exclusion",
+   "implicit-conditioning"
+  ],
+  "archetype": "A4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un puente **sometido a un sismo** puede sufrir socavación ($F$) o daño por cortante ($C$). La probabilidad de que ocurra **either** $F$ **or** $C$ es 0.6, y $P[F \\cup \\bar C] = 0.85$. ¿Cuánto vale $P[F]$?",
+  "choices": null,
+  "answer": 0.45,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$(F\\cup C)\\cap(F\\cup\\bar C) = F$ y $(F\\cup C)\\cup(F\\cup\\bar C) = S$. Inclusión–exclusión: $1 = 0.6 + 0.85 - P[F]$ → $P[F] = 0.45$. \"Sometido a un sismo\" condiciona **todo** el problema.",
+  "trap": "Tratar una frase como condicional y la otra no (\"no hay solución\"), o leer *either…or* como o exclusivo.",
+  "source": "Parcial Q1.1(b); S09 0:00–10:32"
+ },
+ {
+  "id": "b-M1-002",
+  "module": "M1",
+  "concepts": [
+   "events-notation"
+  ],
+  "archetype": "A7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Enunciado: *\"the pipe fails if **either** corrosion **or** a dent occurs\"*. Con $C$ = corrosión y $D$ = abolladura, el evento de falla es:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$C \\cap D$"
+   },
+   {
+    "id": "b",
+    "text": "$C \\cup D$"
+   },
+   {
+    "id": "c",
+    "text": "$(C\\cap\\bar D)\\cup(\\bar C\\cap D)$"
+   },
+   {
+    "id": "d",
+    "text": "$C + D$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"When we have A or B here, at least one of them happened\": es la unión. El o exclusivo no es la lectura del profesor, y $C + D$ no es notación de eventos.",
+  "trap": "Usar $+$ en lugar de $\\cup$ resta puntos aunque la idea esté bien.",
+  "source": "S09 ≈5–10 min"
+ },
+ {
+  "id": "b-M1-003",
+  "module": "M1",
+  "concepts": [
+   "events-notation"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Si el concepto está bien, escribir $P[E_1 + E_2]$ en lugar de $P[E_1 \\cup E_2]$ no resta puntos.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El profesor resta puntos por escribir $+$ o $\\times$ en lugar de $\\cup$ y $\\cap$, aunque el concepto esté bien. Usa $P[\\cdot]$, $\\cup$, $\\cap$ y paréntesis.",
+  "trap": null,
+  "source": "S02 ≈45:06"
+ },
+ {
+  "id": "b-M1-004",
+  "module": "M1",
+  "concepts": [
+   "bayes-rule",
+   "base-rate"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un ensayo ultrasónico detecta un pilote defectuoso con $P[T\\mid D] = 0.95$ y da falsa alarma con $P[T\\mid \\bar D] = 0.08$. En el sitio, el 3% de los pilotes es defectuoso. Un pilote da positivo. ¿$P[D \\mid T]$?",
+  "choices": null,
+  "answer": 0.268615,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Bayes con TPT en el denominador: $P[D\\mid T] = \\frac{0.95(0.03)}{0.95(0.03) + 0.08(0.97)} = \\frac{0.0285}{0.1061} \\approx 0.269$. La tasa base (3%) baja mucho el resultado.",
+  "trap": "Responder 0.95: eso es $P[T\\mid D]$, no $P[D\\mid T]$.",
+  "source": "S03 (02a p.48–49), variante"
+ },
+ {
+  "id": "b-M1-005",
+  "module": "M1",
+  "concepts": [
+   "base-rate",
+   "bayes-rule"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un informe dice: *\"el ensayo detecta el 99% de las grietas; por tanto, si da positivo, hay 99% de probabilidad de que haya grieta\"*. ¿Qué está mal?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Nada: es la definición de sensibilidad del ensayo"
+   },
+   {
+    "id": "b",
+    "text": "Confunde $P[T\\mid G]$ con $P[G\\mid T]$ e ignora la tasa base $P[G]$ y las falsas alarmas"
+   },
+   {
+    "id": "c",
+    "text": "Debería decir 1%, el complemento"
+   },
+   {
+    "id": "d",
+    "text": "Solo falta suponer que $T$ y $G$ son s.i."
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P[G\\mid T] = P[T\\mid G]P[G]/P[T]$: hace falta el prior $P[G]$ y $P[T\\mid \\bar G]$. Si $T$ y $G$ fueran s.i., el ensayo no serviría.",
+  "trap": "Falacia del fiscal: invertir el condicional.",
+  "source": "S02–S03 (02a p.47–49)"
+ },
+ {
+  "id": "b-M1-006",
+  "module": "M1",
+  "concepts": [
+   "si-vs-me"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Dos eventos mutuamente excluyentes (m.e.) con $P[A] = 0.2$ y $P[B] = 0.3$ son estadísticamente independientes (s.i.).",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "m.e. exige $P[A\\cap B] = 0$; s.i. exige $P[A\\cap B] = 0.2 \\times 0.3 = 0.06$. Dos eventos m.e. con probabilidad no nula son **dependientes**: si ocurre uno, el otro no puede ocurrir.",
+  "trap": "\"They are completely different\": no confundir m.e. con s.i.",
+  "source": "S03"
+ },
+ {
+  "id": "b-M1-007",
+  "module": "M1",
+  "concepts": [
+   "conditional-prob",
+   "inclusion-exclusion"
+  ],
+  "archetype": "A4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$P[E_1] = 0.3$, $P[E_2] = 0.5$ y $P[E_1 \\cup E_2] = 0.65$. ¿$P[E_1 \\mid E_2]$?",
+  "choices": null,
+  "answer": 0.3,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P[E_1\\cap E_2] = 0.3 + 0.5 - 0.65 = 0.15$; $P[E_1\\mid E_2] = 0.15/0.5 = 0.3$. Como $P[E_1\\mid E_2] = P[E_1]$, además resultan s.i.",
+  "trap": null,
+  "source": "Parcial Q1.1(a), variante"
+ },
+ {
+  "id": "b-M1-008",
+  "module": "M1",
+  "concepts": [
+   "tpt",
+   "bayes-rule"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un puente solo puede dañarse ($D$) por sismo ($E$) o por inundación ($F$), que se suponen m.e.; si no ocurre ninguno ($N$), no hay daño. En un año: $P[E] = 0.10$, $P[F] = 0.05$, $P[D\\mid E] = 0.20$, $P[D\\mid F] = 0.30$. Se observa daño. ¿$P[E \\mid D]$?",
+  "choices": null,
+  "answer": 0.571429,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "TPT: $P[D] = 0.20(0.10) + 0.30(0.05) + 0 = 0.035$. Bayes: $P[E\\mid D] = 0.02/0.035 = 0.571$. TPT va de causas a efecto; Bayes, del efecto observado a la causa.",
+  "trap": "Olvidar que $\\{E, F, N\\}$ debe ser una partición (m.e.c.e.) para sumar en la TPT.",
+  "source": "S03 Ex 6 (02a p.59–62), variante"
+ },
+ {
+  "id": "b-M1-009",
+  "module": "M1",
+  "concepts": [
+   "independence-3events"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Si $A$, $B$, $C$ son s.i. por pares ($P[AB] = P[A]P[B]$, $P[BC] = P[B]P[C]$, $P[AC] = P[A]P[C]$), entonces $P[ABC] = P[A]P[B]P[C]$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La independencia por pares no implica independencia mutua: la cuarta condición $P[ABC] = P[A]P[B]P[C]$ debe comprobarse aparte.",
+  "trap": null,
+  "source": "S03 (02a p.63)"
+ },
+ {
+  "id": "b-M1-010",
+  "module": "M1",
+  "concepts": [
+   "system-events",
+   "demorgan"
+  ],
+  "archetype": "A4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Una ciudad llega al aeropuerto por el camino $A$, que se divide en dos puentes en paralelo $B$ y $C$, y luego un túnel $D$. Las probabilidades de que **funcione** cada uno (s.i.) son $0.99$, $0.9$, $0.9$ y $0.98$. ¿Probabilidad de que el acceso esté abierto?",
+  "choices": null,
+  "answer": 0.960498,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Abierto $= A\\cap(B\\cup C)\\cap D$: $0.99\\,[1 - 0.1^2]\\,0.98 = 0.9605$. Por De Morgan, cerrado $= \\bar A \\cup (\\bar B\\cap\\bar C) \\cup \\bar D$.",
+  "trap": "Multiplicar $0.9 \\times 0.9$ para los puentes en paralelo (eso sería serie).",
+  "source": "S02 Ex 2 (02a p.24–26), variante"
+ },
+ {
+  "id": "b-M2-001",
+  "module": "M2",
+  "concepts": [
+   "recognize-pdf",
+   "normal-dist",
+   "beta-pf"
+  ],
+  "archetype": "A3",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "La función de estado límite de un elemento es una VA $X$ con $f_X(x) = \\frac{1}{5\\sqrt{2\\pi}}\\exp\\left[-\\frac{(x-15)^2}{50}\\right]$. ¿$P_f$? (Puedes escribir el número.)",
+  "choices": null,
+  "answer": 0.0013499,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es $N(15, 5^2)$ ($2\\sigma^2 = 50$). $P_f = P[X \\le 0] = \\Phi\\left(\\frac{0-15}{5}\\right) = \\Phi(-3) \\approx 1.35\\times10^{-3}$, $\\beta = 3$. \"I don't need to see the actual number\": $\\Phi(-3)$ vale.",
+  "trap": "Escribir $\\Phi((x-15)/5)$ (eso es $F_X(x)$, no $P_f$) u olvidar el signo: $\\Phi(3)$.",
+  "source": "Parcial Q1.2(a); S09 12:51"
+ },
+ {
+  "id": "b-M2-002",
+  "module": "M2",
+  "concepts": [
+   "recognize-pdf",
+   "lognormal-params"
+  ],
+  "archetype": "A3",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$f_X(x) = \\frac{1}{0.2\\,x\\sqrt{2\\pi}}\\exp\\left[-\\frac{(\\ln x - 4)^2}{0.08}\\right]$, $x > 0$. ¿Cuál es la **mediana** de $X$?",
+  "choices": null,
+  "answer": 54.5982,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es $LN(\\lambda = 4, \\zeta^2 = 0.2^2)$ ($2\\zeta^2 = 0.08$). Mediana $= e^{\\lambda} = e^4 \\approx 54.60$. La media es mayor: $e^{\\lambda + \\zeta^2/2} \\approx 55.70$.",
+  "trap": "Dar la media $e^{\\lambda+\\zeta^2/2}$ o confundir $\\lambda$ con la media de $X$.",
+  "source": "S05 (lognormal); ideas de examen S04–S05"
+ },
+ {
+  "id": "b-M2-003",
+  "module": "M2",
+  "concepts": [
+   "ccdf-exceedance",
+   "continuous-models"
+  ],
+  "archetype": "A1",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "En una inspección de una soldadura larga de un tanque, la distancia entre fisuras consecutivas sigue una distribución exponencial con media 40 cm. El inspector quiere fijar una longitud $d$ tal que $P[X > d] = 0.25$. ¿Cuánto vale $d$?",
+  "choices": null,
+  "answer": 55.4518,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": "cm",
+  "modelAnswer": null,
+  "explanation": "Solo es la CCDF exponencial: $P[X > d] = e^{-d/40} = 0.25$ → $d = -40\\ln 0.25 \\approx 55.5$ cm. \"What are we testing? Only CDF.\"",
+  "trap": "Pensar de más por el contexto: el tanque y la soldadura son decoración.",
+  "source": "Parcial Q1.2(b); S09 12:51"
+ },
+ {
+  "id": "b-M2-004",
+  "module": "M2",
+  "concepts": [
+   "prob-zero-not-impossible"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Si $X$ es continua, $P[X = x] = 0$ para todo $x$; por lo tanto, el evento $\\{X = x\\}$ es imposible.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Probabilidad cero no significa imposible: algún valor exacto ocurrirá. La densidad $f_X(x)$ no es una probabilidad; $f_X(x)\\,dx$ sí.",
+  "trap": null,
+  "source": "S04 (analogía de la masa)"
+ },
+ {
+  "id": "b-M2-005",
+  "module": "M2",
+  "concepts": [
+   "percentile-1645",
+   "normal-dist"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "$f'_c \\sim N(40, 5^2)$ MPa. ¿Resistencia característica (*specified*, percentil 5%)?",
+  "choices": null,
+  "answer": 31.7757,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": "MPa",
+  "modelAnswer": null,
+  "explanation": "$f'_{c,5\\%} = \\mu - 1.645\\sigma = 40 - 1.645(5) \\approx 31.78$ MPa.",
+  "trap": "\"Not 1, not 2\": no es $\\mu - \\sigma$ ni $\\mu - 2\\sigma$.",
+  "source": "S04 (02c p.35)"
+ },
+ {
+  "id": "b-M2-006",
+  "module": "M2",
+  "concepts": [
+   "lognormal-params"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un informe da para la tasa de corrosión $r$: *lognormal, media 0.3 mm/año, c.o.v. 0.4*. ¿Cuánto vale $\\lambda$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\lambda = \\ln 0.3 \\approx -1.204$"
+   },
+   {
+    "id": "b",
+    "text": "$\\lambda = \\ln 0.3 - \\tfrac12\\ln(1 + 0.4^2) \\approx -1.278$"
+   },
+   {
+    "id": "c",
+    "text": "$\\lambda = 0.3$"
+   },
+   {
+    "id": "d",
+    "text": "$\\lambda = \\ln 0.3 - 0.4^2/2 \\approx -1.284$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El dato es de $X$, no de $\\ln X$: $\\zeta^2 = \\ln(1+\\delta^2) = 0.1484$ y $\\lambda = \\ln\\mu - \\zeta^2/2$. La opción (d) usa $\\zeta^2 \\approx \\delta^2$, que solo vale para $\\delta$ pequeño.",
+  "trap": "Revisar siempre si el dato es de $X$ o de $\\ln X$; $\\lambda \\ne \\ln\\mu$ ($e^{\\ln\\mu}$ es la media, no la mediana).",
+  "source": "S05 (parámetros lognormales)"
+ },
+ {
+  "id": "b-M2-007",
+  "module": "M2",
+  "concepts": [
+   "moments"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "$\\mu_X = 10$ y el cuadrado medio es $E[X^2] = 109$. ¿c.o.v. $\\delta_X$?",
+  "choices": null,
+  "answer": 0.3,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\mathrm{Var}[X] = E[X^2] - \\mu^2 = 9$, $\\sigma = 3$, $\\delta = 3/10 = 0.3$.",
+  "trap": "Confundir el cuadrado medio $E[X^2]$ con el cuadrado de la media $\\mu^2$.",
+  "source": "S04 (momentos)"
+ },
+ {
+  "id": "b-M2-008",
+  "module": "M2",
+  "concepts": [
+   "expectation-nonlinear",
+   "second-order-mean"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "La capacidad a flexión es $M_r = a f_y - b f_y^2$, con $f_y$ de media $\\mu$ y desviación $\\sigma$. ¿$E[M_r]$ **exacto**?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$a\\mu - b\\mu^2$"
+   },
+   {
+    "id": "b",
+    "text": "$a\\mu - b(\\mu^2 + \\sigma^2)$"
+   },
+   {
+    "id": "c",
+    "text": "$a\\mu - b\\sigma^2$"
+   },
+   {
+    "id": "d",
+    "text": "No se puede sin la distribución de $f_y$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$E[\\cdot]$ es lineal y $E[f_y^2] = \\mu^2 + \\sigma^2$. La opción (a) es $g(E[X])$, que solo coincide con $E[g(X)]$ si $g$ es lineal; aquí es la aproximación de primer orden. La media de segundo orden sí es exacta, porque $g$ es cuadrática.",
+  "trap": "$E[g(X)] \\ne g(E[X])$ para $g$ no lineal.",
+  "source": "S04 1:26:14; ideas S04–S05 #4"
+ },
+ {
+  "id": "b-M2-009",
+  "module": "M2",
+  "concepts": [
+   "truncated-normal",
+   "normal-dist"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un colega objeta que modelar $f'_c \\sim N(30, 4.5^2)$ MPa permite resistencias negativas. ¿Cuál es la mejor respuesta?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Tiene razón: la normal nunca puede usarse para variables positivas"
+   },
+   {
+    "id": "b",
+    "text": "Calcular $P[f'_c < 0] = \\Phi(-1/\\delta) = \\Phi(-6.67) \\approx 1.3\\times10^{-11}$: despreciable; si no lo fuera, usar una normal truncada en 0 o una lognormal"
+   },
+   {
+    "id": "c",
+    "text": "Usar $\\sigma = 0$ para evitar el problema"
+   },
+   {
+    "id": "d",
+    "text": "Cambiar a una distribución uniforme"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Hay que **justificar** la normal: o $P[X<0]$ es despreciable, o se usa la normal truncada ($f_X(x)/[1-\\Phi(-\\mu/\\sigma)]$, $x>0$) o la lognormal.",
+  "trap": "\"Can be a very good exam question\" (S04).",
+  "source": "S04"
+ },
+ {
+  "id": "b-M2-010",
+  "module": "M2",
+  "concepts": [
+   "discrete-models"
+  ],
+  "archetype": "A1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Se hincan 16 pilotes en un grupo; cada uno resulta defectuoso con probabilidad 0.05, de forma s.i. ¿Qué modelo describe el **número** de pilotes defectuosos?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Poisson"
+   },
+   {
+    "id": "b",
+    "text": "Binomial $B(16, 0.05)$"
+   },
+   {
+    "id": "c",
+    "text": "Geométrica"
+   },
+   {
+    "id": "d",
+    "text": "Bernoulli"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Número de éxitos en $n$ ensayos s.i. con la misma $p$: Binomial. Bernoulli es un solo pilote; la Geométrica cuenta ensayos hasta el primer defecto; Poisson, eventos en un tiempo o espacio continuo.",
+  "trap": "Si la misma cuadrilla y el mismo suelo crean dependencia, la Binomial deja de valer.",
+  "source": "S03 (02a p.79–80)"
+ },
+ {
+  "id": "b-M2-011",
+  "module": "M2",
+  "concepts": [
+   "discrete-models"
+  ],
+  "archetype": "A1",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Los impactos de vehículos contra la pila de un puente siguen un proceso de Poisson con tasa 0.6 por año. ¿Probabilidad de **al menos un** impacto en los 5 años de vida remanente?",
+  "choices": null,
+  "answer": 0.950213,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "En 5 años, $\\nu t = 3$: $P[N \\ge 1] = 1 - e^{-3} \\approx 0.950$.",
+  "trap": "Usar la tasa anual sin multiplicar por el periodo, o calcular $P[N = 1]$.",
+  "source": "S03 (02a p.81–82), variante"
+ },
+ {
+  "id": "b-M2-012",
+  "module": "M2",
+  "concepts": [
+   "truncated-normal"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Escribe la PDF de $F_y \\sim N(\\mu, \\sigma^2)$ **truncada** a $F_y > 0$, partiendo de la definición de PDF condicional.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "Con $F = \\{F_y > 0\\}$: $f_{F_y\\mid F}(x) = \\dfrac{f_{F_y}(x)}{P[F_y > 0]} = \\dfrac{\\frac{1}{\\sigma}\\varphi\\left(\\frac{x-\\mu}{\\sigma}\\right)}{1 - \\Phi(-\\mu/\\sigma)}$ para $x > 0$, y $0$ en otro caso (indicar el soporte).",
+  "explanation": "Es la PDF condicional: se renormaliza la parte $x > 0$ para que integre 1. Si $\\Phi(-\\mu/\\sigma) \\approx 0$, coincide con la normal.",
+  "trap": "Olvidar el soporte $x > 0$ o el denominador.",
+  "source": "S04–S05 (normal truncada)"
+ },
+ {
+  "id": "b-M3-001",
+  "module": "M3",
+  "concepts": [
+   "maxmin-iid"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$Y = \\max(X_1, X_2, X_3)$ con $X_i$ i.i.d. de CDF $F_X$. ¿$F_Y(y)$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$3F_X(y)$"
+   },
+   {
+    "id": "b",
+    "text": "$1 - [1 - F_X(y)]^3$"
+   },
+   {
+    "id": "c",
+    "text": "$[F_X(y)]^3$"
+   },
+   {
+    "id": "d",
+    "text": "$F_X(y)/3$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Desde la definición: $F_Y(y) = P[Y \\le y] = P[X_1 \\le y \\cap X_2 \\le y \\cap X_3 \\le y] = [F_X(y)]^3$ (s.i.). La opción (b) es la del mínimo.",
+  "trap": "Dejarlo en blanco por no recordar una fórmula: se deriva en una línea traduciendo el evento.",
+  "source": "Parcial Q1.3; S09 12:51"
+ },
+ {
+  "id": "b-M3-002",
+  "module": "M3",
+  "concepts": [
+   "maxmin-iid",
+   "series-system"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Tres pilotes trabajan **en serie** (el sistema falla si falla cualquiera). Sus capacidades son i.i.d. y para la carga actuante $s$, $P[X_i \\le s] = 0.1$. ¿Probabilidad de que falle el sistema, $P[\\min(X_1, X_2, X_3) \\le s]$?",
+  "choices": null,
+  "answer": 0.271,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$F_{\\min}(s) = 1 - P[\\text{todas} > s] = 1 - (1 - 0.1)^3 = 0.271$.",
+  "trap": "Responder $0.1^3$ (eso sería que fallen las tres).",
+  "source": "PLAN §5 (debilidad A5); S07"
+ },
+ {
+  "id": "b-M3-003",
+  "module": "M3",
+  "concepts": [
+   "maxmin-iid",
+   "time-variant"
+  ],
+  "archetype": "A1",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "La velocidad máxima **anual** del viento en un sitio no supera $v_0$ con probabilidad 0.98, y los máximos anuales son i.i.d. ¿Probabilidad de que el máximo en **50 años** no supere $v_0$?",
+  "choices": null,
+  "answer": 0.36417,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$F_{\\max,50}(v_0) = [F_{anual}(v_0)]^{50} = 0.98^{50} \\approx 0.364$. Es la misma idea que modelar la carga por su máximo en el periodo de referencia.",
+  "trap": "Pensar que la probabilidad sigue siendo 0.98 en 50 años.",
+  "source": "Parcial Q1.3 (\"from 50 to two\"); S07 (04 p.12)"
+ },
+ {
+  "id": "b-M3-004",
+  "module": "M3",
+  "concepts": [
+   "func-1rv-support"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "$X \\sim U(0, 2)$ y $Y = X^2$. Encuentra $f_Y(y)$ **con su soporte**.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "$x = \\sqrt y$, $\\left|\\frac{dx}{dy}\\right| = \\frac{1}{2\\sqrt y}$, $f_X = \\tfrac12$: $f_Y(y) = \\dfrac{1}{4\\sqrt y}$ para $0 < y \\le 4$, y $0$ en otro caso. Verificación: $\\int_0^4 \\frac{dy}{4\\sqrt y} = 1$.",
+  "explanation": "Fórmula $f_Y = f_X(x)\\left|1/g'(x)\\right|$ evaluada en $x = g^{-1}(y)$ y escrita en $y$. El soporte sale de $0 < x < 2$.",
+  "trap": "\"You are going to lose points\" si no indicas el soporte.",
+  "source": "S05; S07 07:09"
+ },
+ {
+  "id": "b-M3-005",
+  "module": "M3",
+  "concepts": [
+   "func-nonmonotone",
+   "func-1rv-support"
+  ],
+  "archetype": "A5",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "$X \\sim U(-1, 1)$ y $Y = X^2$. ¿$f_Y(y)$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\frac{1}{4\\sqrt y}$, $0 < y \\le 1$"
+   },
+   {
+    "id": "b",
+    "text": "$\\frac{1}{2\\sqrt y}$, $0 < y \\le 1$"
+   },
+   {
+    "id": "c",
+    "text": "$\\frac{1}{2\\sqrt y}$, $-1 < y < 1$"
+   },
+   {
+    "id": "d",
+    "text": "$\\frac12$, $0 < y \\le 1$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$g$ no es monótona: hay dos raíces $\\pm\\sqrt y$. $f_Y = 2 \\cdot \\tfrac12 \\cdot \\frac{1}{2\\sqrt y} = \\frac{1}{2\\sqrt y}$, con soporte $0 < y \\le 1$.",
+  "trap": "Olvidar sumar sobre todas las raíces (opción a) o poner un soporte imposible (opción c).",
+  "source": "Ideas S04–S05 #3"
+ },
+ {
+  "id": "b-M3-006",
+  "module": "M3",
+  "concepts": [
+   "uncorrelated-vs-independent"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "$X \\sim U(-1, 1)$ y $Y = X^2$. Como $\\rho_{XY} = 0$, $X$ e $Y$ son estadísticamente independientes.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\mathrm{Cov} = E[X^3] - E[X]E[X^2] = 0$, pero $Y$ es función determinística de $X$: $P[Y > 0.25] = 0.5$ y $P[Y > 0.25 \\mid X = 0] = 0$. $\\rho$ mide solo dependencia **lineal**.",
+  "trap": "No correlación ≠ independencia (salvo conjuntamente normales).",
+  "source": "S06 1:17:33 (03 p.47)"
+ },
+ {
+  "id": "b-M3-007",
+  "module": "M3",
+  "concepts": [
+   "marg-normal-not-joint",
+   "uncorrelated-vs-independent"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Si $X$ e $Y$ son **cada una** normal y no están correlacionadas, entonces son independientes.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Hace falta que sean **conjuntamente** normales (*jointly normal*). Marginalmente normal no implica conjuntamente normal.",
+  "trap": "La palabra clave es *jointly normal*: sin ella, $\\rho = 0$ no basta.",
+  "source": "S06; S07 (03 p.79)"
+ },
+ {
+  "id": "b-M3-008",
+  "module": "M3",
+  "concepts": [
+   "linear-function-moments",
+   "covariance-correlation"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "El momento de diseño es $M = 2D + 3L$, con $\\sigma_D = 1$, $\\sigma_L = 2$ (kN·m) y $\\rho_{DL} = 0.3$. ¿$\\sigma_M$?",
+  "choices": null,
+  "answer": 6.87023,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": "kN·m",
+  "modelAnswer": null,
+  "explanation": "$\\sigma_M^2 = 2^2(1)^2 + 3^2(2)^2 + 2(2)(3)(0.3)(1)(2) = 47.2$, $\\sigma_M \\approx 6.87$. Sin el término de correlación saldría 6.32.",
+  "trap": "\"Very important. Don't forget about this term\" (el de correlación).",
+  "source": "S07 38:40 (03 p.82–87)"
+ },
+ {
+  "id": "b-M3-009",
+  "module": "M3",
+  "concepts": [
+   "lognormal-closure",
+   "first-order-approx"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$P_R = 2t f_y/D$ con $t$, $f_y$, $D$ lognormales s.i. Se pide la media y la desviación **exactas** (*exact*) de $P_R$. ¿Cómo se hace?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Primer orden: $\\mu \\approx 2\\mu_t\\mu_{f_y}/\\mu_D$ y $\\sigma^2 \\approx \\nabla g\\,\\mathbf{C}\\,\\nabla g^T$"
+   },
+   {
+    "id": "b",
+    "text": "Tomar logaritmos: $\\ln P_R = \\ln 2 + \\ln t + \\ln f_y - \\ln D$ es normal; $\\lambda_{P_R} = \\ln 2 + \\lambda_t + \\lambda_{f_y} - \\lambda_D$, $\\zeta_{P_R}^2 = \\zeta_t^2 + \\zeta_{f_y}^2 + \\zeta_D^2$, y luego $\\mu = e^{\\lambda + \\zeta^2/2}$"
+   },
+   {
+    "id": "c",
+    "text": "Por el TLC, $P_R$ es normal"
+   },
+   {
+    "id": "d",
+    "text": "Con el Jacobiano y variables auxiliares; no hay otra forma"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Un producto/cociente de lognormales s.i. es lognormal (cerradura bajo productos). Con *exact* no se usa primer orden. Después, las \"cuatro ecuaciones\" lognormales dan $\\mu$ y $\\sigma$.",
+  "trap": "\"If you see the keyword *exact*, then you cannot do first order approximation.\"",
+  "source": "Parcial Q3; S09 37:20"
+ },
+ {
+  "id": "b-M3-010",
+  "module": "M3",
+  "concepts": [
+   "first-order-approx",
+   "linear-function-moments"
+  ],
+  "archetype": "A7",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "$Y = X_1 X_2$ con $X_1$, $X_2$ s.i., ambas con $\\delta = 0.5$. ¿c.o.v. **exacto** de $Y$?",
+  "choices": null,
+  "answer": 0.75,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Para el producto de s.i.: $\\delta_Y^2 = \\delta_1^2 + \\delta_2^2 + \\delta_1^2\\delta_2^2 = 0.5625$, $\\delta_Y = 0.75$. El primer orden da $\\sqrt{0.5} \\approx 0.707$: el atajo \"sumar c.o.v. al cuadrado\" solo vale si $\\delta < 0.3$.",
+  "trap": "\"There's a condition here\" (s.i. y δ pequeños).",
+  "source": "S07 ≈1:23 (03 p.96)"
+ },
+ {
+  "id": "b-M3-011",
+  "module": "M3",
+  "concepts": [
+   "direct-integration-region",
+   "pf-integral"
+  ],
+  "archetype": "A6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Conoces la PDF conjunta $f_{XY}(x, y)$ en un cuadrado y te piden $P[X + Y > 10]$. ¿Cuál es \"the simple way\"?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Derivar la PDF de $Z = X + Y$ con el Jacobiano y una variable auxiliar, y luego integrarla"
+   },
+   {
+    "id": "b",
+    "text": "Integrar $f_{XY}$ directamente sobre la región $\\{x + y > 10\\}$ dentro del cuadrado"
+   },
+   {
+    "id": "c",
+    "text": "Calcular $\\beta = \\mu_Z/\\sigma_Z$ y usar $\\Phi(-\\beta)$"
+   },
+   {
+    "id": "d",
+    "text": "Simular con Monte Carlo"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es el problema R–S: la probabilidad es el contenido de la conjunta en la región. \"None of you choose the simple way\": no hace falta la distribución de $Z$.",
+  "trap": "Derivar la distribución de Z cuando no hace falta.",
+  "source": "Parcial Q2(3); S09 24:58"
+ },
+ {
+  "id": "b-M3-012",
+  "module": "M3",
+  "concepts": [
+   "direct-integration-region"
+  ],
+  "archetype": "A6",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$X$ e $Y$ son s.i. y uniformes en $(0, 10)$, así que $f_{XY} = 1/100$ en el cuadrado. ¿$P[X + Y > 15]$?",
+  "choices": null,
+  "answer": 0.125,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La región es el triángulo de vértices $(5,10)$, $(10,5)$, $(10,10)$, de área $5 \\cdot 5/2 = 12.5$: $P = 12.5/100 = 0.125$.",
+  "trap": null,
+  "source": "Parcial Q2(3), variante"
+ },
+ {
+  "id": "b-M3-013",
+  "module": "M3",
+  "concepts": [
+   "jacobian",
+   "func-1rv-support"
+  ],
+  "archetype": "A2",
+  "difficulty": 3,
+  "type": "tf",
+  "prompt": "Para la suma de momentos $Y_1 = M_1 + M_2$ (exponenciales s.i.), con $Y_2 = M_1 - M_2$ como variable auxiliar, se obtiene $f_{Y_1}$ integrando $f_{\\mathbf Y}(y_1, y_2)$ en $y_2 \\in (-\\infty, \\infty)$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El soporte sale de $m_1 > 0$ y $m_2 > 0$: $y_1 > 0$ y $-y_1 < y_2 < y_1$. Integrar en $(-\\infty,\\infty)$ no da una PDF válida. Además se usa $|\\det \\mathbf{J}| = 1/2$.",
+  "trap": "\"I can tell you this part typically is the most challenging part\" (el soporte).",
+  "source": "S07 07:09 (03 p.72–75)"
+ },
+ {
+  "id": "b-M3-014",
+  "module": "M3",
+  "concepts": [
+   "covariance-correlation"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Si la correlación entre las predicciones de un modelo y los resultados de ensayos es $\\rho = 1$, el modelo es exacto.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$Y = aX + b$ da $\\rho = 1$ aunque haya sesgo ($a \\ne 1$ o $b \\ne 0$). La exactitud exige los puntos sobre la línea 1:1.",
+  "trap": null,
+  "source": "S06 ≈1:07–1:17"
+ },
+ {
+  "id": "b-M3-015",
+  "module": "M3",
+  "concepts": [
+   "maxmin-iid",
+   "series-system"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Deriva la CDF del **mínimo** $Y = \\min(X_1, \\dots, X_n)$ de $n$ VA i.i.d. con CDF $F_X$. ¿En qué problema de confiabilidad aparece?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "$F_Y(y) = P[Y \\le y] = 1 - P[Y > y] = 1 - P[X_1 > y \\cap \\dots \\cap X_n > y] = 1 - [1 - F_X(y)]^n$ (por ser s.i.). Aparece en un sistema **en serie** de elementos i.i.d. (eslabones de una cadena, pilotes en serie): el sistema falla si falla el más débil.",
+  "explanation": "Partir de la definición $F_Y(y) = P[Y \\le y]$ y traducir el evento: para el mínimo conviene el complemento. Para el máximo sale $[F_X(y)]^n$.",
+  "trap": "Dejarlo en blanco por no recordar la fórmula.",
+  "source": "PLAN §5 (debilidad A5); gemela de Parcial Q1.3"
+ },
+ {
+  "id": "b-M4-001",
+  "module": "M4",
+  "concepts": [
+   "pf-not-overlap"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "$R$ y $S$ son s.i. y siguen **exactamente la misma** distribución lognormal, $LN(5.0, 0.1^2)$. El área de traslape entre $f_R$ y $f_S$ es 1. ¿$P_f = P[R \\le S]$?",
+  "choices": null,
+  "answer": 0.5,
+  "tolerance": {
+   "abs": 0.005
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Por simetría $P[R < S] = P[S < R]$ y suman 1 (empates con probabilidad 0): $P_f = 0.5$. También $\\int F(s)f(s)\\,ds = [F^2/2]_0^1 = 1/2$.",
+  "trap": "Responder 1 porque el traslape es 1: \"completely wrong… conceptually wrong\".",
+  "source": "S07 ≈2:06; Parcial Q1.4"
+ },
+ {
+  "id": "b-M4-002",
+  "module": "M4",
+  "concepts": [
+   "pf-not-overlap"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$f_R$ y $f_S$ (s.i.) se cortan en $x^*$, con $A_1 = F_R(x^*) = 0.08$ y $A_2 = 1 - F_S(x^*) = 0.04$. ¿Qué es correcto?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$P_f = A_1 + A_2 = 0.12$, el área de traslape"
+   },
+   {
+    "id": "b",
+    "text": "$0.0032 < P_f < 0.1168$: el traslape sobreestima $P_f$"
+   },
+   {
+    "id": "c",
+    "text": "$P_f = A_1 A_2 = 0.0032$ exactamente"
+   },
+   {
+    "id": "d",
+    "text": "$P_f = \\max(A_1, A_2) = 0.08$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Cotas: $A_1A_2 < P_f < A_1 + A_2 - A_1A_2$. El traslape no es $P_f$; $P_f = \\int F_R(s) f_S(s)\\,ds$.",
+  "trap": "Tomar el área de traslape como probabilidad de falla.",
+  "source": "S07 (04 p.19–21)"
+ },
+ {
+  "id": "b-M4-003",
+  "module": "M4",
+  "concepts": [
+   "cornell-exactness"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Si $R$ y $S$ son s.i., $\\Phi(-\\beta)$ con el índice de Cornell $\\beta = \\mu_Z/\\sigma_Z$ ($Z = R - S$) da la $P_f$ exacta.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Cornell usa solo dos momentos; $P_f = F_U(-\\beta)$ con $F_U$ desconocida. Es exacto solo si $Z$ es normal. \"It's wrong in most cases.\"",
+  "trap": "Creer que la independencia basta.",
+  "source": "S07 2:09:53"
+ },
+ {
+  "id": "b-M4-004",
+  "module": "M4",
+  "concepts": [
+   "cornell-exactness",
+   "log-formulation"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "¿En qué casos $\\Phi(-\\mu_Z/\\sigma_Z)$ es la $P_f$ **exacta**? Marca todas.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$R$, $S$ conjuntamente normales, $Z = R - S$"
+   },
+   {
+    "id": "b",
+    "text": "$R$, $S$ lognormales, $Z = R - S$"
+   },
+   {
+    "id": "c",
+    "text": "$R$, $S$ conjuntamente lognormales, $Z = \\ln(R/S)$"
+   },
+   {
+    "id": "d",
+    "text": "$R$ normal y $S$ lognormal, s.i., $Z = R - S$"
+   },
+   {
+    "id": "e",
+    "text": "Cualquier distribución, siempre que $g$ sea lineal"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Hace falta que $Z$ sea normal: normal + $g$ lineal, o lognormal + formulación logarítmica. Con $g$ lineal y X no normal los momentos son exactos, pero la distribución de $Z$ no es normal.",
+  "trap": null,
+  "source": "S07–S08 (04 p.24–34)"
+ },
+ {
+  "id": "b-M4-005",
+  "module": "M4",
+  "concepts": [
+   "cornell-beta",
+   "safety-margin"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$R$ y $S$ son **conjuntamente normales** (*jointly normal*): $\\mu_R = 300$, $\\sigma_R = 30$, $\\mu_S = 200$, $\\sigma_S = 40$ kN, $\\rho_{RS} = 0.5$. ¿$\\beta$?",
+  "choices": null,
+  "answer": 2.7735,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\sigma_Z^2 = 30^2 + 40^2 - 2(0.5)(30)(40) = 1300$, $\\sigma_Z = 36.06$, $\\beta = 100/36.06 \\approx 2.774$; $P_f = \\Phi(-\\beta) \\approx 2.77\\times10^{-3}$ exacta. La correlación positiva reduce $\\sigma_Z$ y sube $\\beta$.",
+  "trap": "Olvidar el término $-2\\rho\\sigma_R\\sigma_S$ (daría $\\beta = 2.0$).",
+  "source": "S07 (04 p.24); ideas S06–S07 Q5"
+ },
+ {
+  "id": "b-M4-006",
+  "module": "M4",
+  "concepts": [
+   "log-formulation",
+   "lognormal-params"
+  ],
+  "archetype": "A7",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "$R$ y $S$ lognormales s.i.: $\\mu_R = 150$, $\\delta_R = 0.10$; $\\mu_S = 100$, $\\delta_S = 0.20$. ¿$\\beta$ **exacto** con $Z = \\ln(R/S)$?",
+  "choices": null,
+  "answer": 1.89452,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\zeta_R^2 = \\ln 1.01$, $\\zeta_S^2 = \\ln 1.04$; $\\lambda = \\ln\\mu - \\zeta^2/2$. $\\beta = (\\lambda_R - \\lambda_S)/\\sqrt{\\zeta_R^2 + \\zeta_S^2} \\approx 1.895$ y $P_f = \\Phi(-\\beta) \\approx 0.0291$, exacta porque $\\ln(R/S)$ es normal.",
+  "trap": "Usar la aproximación $\\lambda \\approx \\ln\\mu$, $\\zeta \\approx \\delta$ cuando piden el valor exacto.",
+  "source": "S08 (04 p.33–34); ideas S06–S07 Q6"
+ },
+ {
+  "id": "b-M4-007",
+  "module": "M4",
+  "concepts": [
+   "log-formulation",
+   "lsf-nonunique",
+   "cornell-exactness"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$R$ y $S$ lognormales s.i. ($\\mu_R = 150$, $\\delta_R = 0.10$; $\\mu_S = 100$, $\\delta_S = 0.20$). Cornell con $Z = R - S$ da $\\beta = 2.0$ y con $Z = \\ln(R/S)$ da $\\beta = 1.89$. ¿Cuál da la $P_f$ exacta?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\beta = 2.0$, porque $Z = R - S$ es lineal"
+   },
+   {
+    "id": "b",
+    "text": "$\\beta = 1.89$, porque $\\ln(R/S)$ es exactamente normal"
+   },
+   {
+    "id": "c",
+    "text": "Las dos, porque describen el mismo evento de falla"
+   },
+   {
+    "id": "d",
+    "text": "Ninguna; solo Monte Carlo es exacto"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Mismo evento, distinta $g$, distinto $\\beta$ de Cornell. Con $Z = R - S$ y lognormales, $Z$ no es normal: $\\Phi(-2)$ es solo una $P_f$ \"nominal\".",
+  "trap": "La elección de la formulación decide si Cornell es exacto.",
+  "source": "S08 (04 p.30–34)"
+ },
+ {
+  "id": "b-M4-008",
+  "module": "M4",
+  "concepts": [
+   "failure-definition"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "En un análisis de confiabilidad, \"falla\" significa colapso o rotura física del elemento.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Falla es no cumplir la función deseada (fisuración, fluencia, fuga, deflexión excesiva…), según el objetivo. \"Failure is not really a physical failure.\"",
+  "trap": null,
+  "source": "S07 ≈1:35"
+ },
+ {
+  "id": "b-M4-009",
+  "module": "M4",
+  "concepts": [
+   "component-vs-system"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "¿Cuáles son problemas de confiabilidad **de sistema**? Marca todos.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Un edificio de 20 pisos revisado solo por deriva con una única $g$"
+   },
+   {
+    "id": "b",
+    "text": "Una sola viga de concreto revisada a flexión y a cortante"
+   },
+   {
+    "id": "c",
+    "text": "Un tramo de tubería revisado por fuga o por reventón"
+   },
+   {
+    "id": "d",
+    "text": "Una columna revisada con una sola $g$ de interacción P–M"
+   }
+  ],
+  "answer": [
+   "b",
+   "c"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Componente vs sistema depende del **número de funciones de estado límite**, no de si el objeto es una viga o un edificio. (b) y (c) son sistemas en serie (unión de modos).",
+  "trap": "\"I have seen some like a misconception in the past few years.\"",
+  "source": "S07 ≈1:45"
+ },
+ {
+  "id": "b-M4-010",
+  "module": "M4",
+  "concepts": [
+   "limit-state-function",
+   "lsf-nonunique"
+  ],
+  "archetype": "A12",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Un estudiante preguntó: aparte de que $g \\le 0$ sea falla, ¿hay algún otro requisito para la función de estado límite?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sí: $g$ debe ser lineal"
+   },
+   {
+    "id": "b",
+    "text": "Sí: $g$ debe tener unidades de fuerza"
+   },
+   {
+    "id": "c",
+    "text": "No: el único requisito es que $g \\le 0$ defina la falla y $g > 0$ lo seguro; por eso $g$ no es única"
+   },
+   {
+    "id": "d",
+    "text": "Sí: debe escribirse como $R - S$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Por eso $R - S$, $100(R - S)$ y $\\ln(R/S)$ son todas válidas. La no unicidad importa: cambia los índices de segundo momento (MVFOSM).",
+  "trap": null,
+  "source": "S09 1:11:46"
+ },
+ {
+  "id": "b-M4-011",
+  "module": "M4",
+  "concepts": [
+   "lsf-nonunique",
+   "limit-state-function"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "$g = \\mathrm{sign}(R - S)$, que solo toma los valores $-1$, $0$ y $1$, es una función de estado límite válida para el problema R–S.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Define el mismo dominio de falla $\\{R \\le S\\}$. Es válida para definir $P_f$, aunque inútil para métodos con gradientes.",
+  "trap": null,
+  "source": "S07 (04 p.9)"
+ },
+ {
+  "id": "b-M4-012",
+  "module": "M4",
+  "concepts": [
+   "pf-tpt-convolution"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$R$ y $S$ s.i. ¿Cuál es la expresión correcta de $P_f$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\int_0^\\infty f_R(s) f_S(s)\\,ds$"
+   },
+   {
+    "id": "b",
+    "text": "$\\int_0^\\infty F_R(s) f_S(s)\\,ds$"
+   },
+   {
+    "id": "c",
+    "text": "$\\int_0^\\infty \\min[f_R(x), f_S(x)]\\,dx$"
+   },
+   {
+    "id": "d",
+    "text": "$\\int_0^s F_R(s) f_S(s)\\,ds$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "TPT: $F_R(s) = P[\\text{falla}\\mid S = s]$; se pondera con $f_S(s)\\,ds$ y se suma sobre **todos** los $s$. (c) es el traslape; (d) tiene el límite superior mal.",
+  "trap": "El límite superior es $\\infty$, no $s$ (errata de la diapositiva 04 p.16).",
+  "source": "S07 (04 p.15–18)"
+ },
+ {
+  "id": "b-M4-013",
+  "module": "M4",
+  "concepts": [
+   "beta-pf"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "$P_f = 10^{-3}$. ¿$\\beta$?",
+  "choices": null,
+  "answer": 3.09023,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\beta = -\\Phi^{-1}(10^{-3}) \\approx 3.09$.",
+  "trap": "Signo: $\\beta = -\\Phi^{-1}(P_f)$, no $\\Phi^{-1}(P_f)$.",
+  "source": "S12 ≈0:47"
+ },
+ {
+  "id": "b-M4-014",
+  "module": "M4",
+  "concepts": [
+   "reporting-error",
+   "beta-pf"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un método exacto da $\\beta = 3.35$ y una aproximación da $\\beta = 3.24$. ¿Diferencia **relativa** en $P_f$, $(P_{aprox} - P_{exacta})/P_{exacta}$? (Como fracción.)",
+  "choices": null,
+  "answer": 0.479116,
+  "tolerance": {
+   "abs": 0.03
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Phi(-3.35) \\approx 4.04\\times10^{-4}$ y $\\Phi(-3.24) \\approx 5.98\\times10^{-4}$: ≈ 48% en $P_f$, frente a ≈ 3% en $\\beta$. \"There are different ways to tell the story\": reporta los dos.",
+  "trap": "Concluir que \"3% de error\" es pequeño: en la cola, $P_f$ cambia mucho.",
+  "source": "S08 37:42 (04 p.43–46)"
+ },
+ {
+  "id": "b-M4-015",
+  "module": "M4",
+  "concepts": [
+   "tail-effects"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Si dos modelos de $R$ y $S$ tienen las mismas medias y desviaciones (pero uno es normal–normal y el otro lognormal–lognormal), dan la misma $P_f$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P_f$ depende de la cola inferior de $R$ y la superior de $S$. Con $\\delta = 0.3$ y $\\mu_R/\\mu_S = 5$: $\\beta_{NN} \\approx 2.61$ vs $\\beta_{LL} \\approx 3.88$.",
+  "trap": "Mismos momentos no implican misma P_f.",
+  "source": "S08 23:36–29:53 (04 p.40–42)"
+ },
+ {
+  "id": "b-M4-016",
+  "module": "M4",
+  "concepts": [
+   "time-variant"
+  ],
+  "archetype": "A1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "La carga viva sobre un puente varía en el tiempo. ¿Cómo se trata en un análisis de confiabilidad **independiente del tiempo**, y qué significa la $P_f$ resultante?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Con la carga media de un día cualquiera; $P_f$ es diaria"
+   },
+   {
+    "id": "b",
+    "text": "Con el máximo de la carga en el periodo de referencia (p. ej. 50 años); $P_f$ es la probabilidad de falla en ese periodo"
+   },
+   {
+    "id": "c",
+    "text": "Con el valor nominal multiplicado por 1.5; $P_f$ es anual"
+   },
+   {
+    "id": "d",
+    "text": "No se puede: hace falta un análisis dinámico"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Se modela la carga por su máximo en el periodo de referencia, y $P_f$ se refiere a ese periodo. Por eso el periodo importa al comparar con un $\\beta$ objetivo.",
+  "trap": null,
+  "source": "S07 (04 p.12); JCSS paso 2"
+ },
+ {
+  "id": "b-M4-017",
+  "module": "M4",
+  "concepts": [
+   "beta-pf"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "$\\beta = 0$ corresponde a $P_f = 0.5$.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Phi(0) = 0.5$: la media de $Z$ está sobre el estado límite. $\\beta = 1$ da $0.159$, y $\\beta < 0$ significa $P_f > 0.5$.",
+  "trap": "Una frase de la transcripción decía \"β = 1 ↔ 50%\": es incorrecta.",
+  "source": "S07 ≈2:35 (con la corrección)"
+ },
+ {
+  "id": "b-M4-018",
+  "module": "M4",
+  "concepts": [
+   "beta-pf",
+   "reporting-error"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Un artículo reporta $\\beta = 1.0$ para el estado límite último de una viga diseñada con una norma. ¿Qué piensas?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sospechoso: $P_f = \\Phi(-1) \\approx 0.16$, irreal para un ULS (objetivos ≈ 3.5–4.0)"
+   },
+   {
+    "id": "b",
+    "text": "Normal: β = 1 es el valor típico de ULS"
+   },
+   {
+    "id": "c",
+    "text": "Muy conservador: β = 1 significa P_f casi nula"
+   },
+   {
+    "id": "d",
+    "text": "No se puede opinar sin el periodo de referencia"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Saber leer $\\beta$: \"if you read the paper… reliability index equal to… one, then right away you say this paper is not [trustworthy]\".",
+  "trap": null,
+  "source": "S07 ≈2:35"
+ },
+ {
+  "id": "b-M4-019",
+  "module": "M4",
+  "concepts": [
+   "pf-integral",
+   "pf-tpt-convolution",
+   "pf-not-overlap"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Explica en palabras por qué $P_f = \\int F_R(s) f_S(s)\\,ds$ es una aplicación del teorema de probabilidad total y por qué **no** es el área de traslape de $f_R$ y $f_S$.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- $F_R(s) = P[R \\le s]$ es la probabilidad de falla **si conociéramos** la carga $S = s$.\n- Como $S$ es aleatoria, se pondera cada caso por $P[s < S \\le s + ds] = f_S(s)\\,ds$ y se suma sobre todos los $s$ (TPT con densidades).\n- El resultado es un promedio ponderado de áreas de cola de $f_R$, no la intersección geométrica de dos PDF. Contraejemplo: $R$, $S$ idénticas → traslape 1, $P_f = 0.5$.",
+  "explanation": "\"We don't want to memorize this formula without understanding\": es TPT.",
+  "trap": null,
+  "source": "S07 ≈2:15"
+ },
+ {
+  "id": "b-M4-020",
+  "module": "M4",
+  "concepts": [
+   "beta-pf",
+   "limit-state-function"
+  ],
+  "archetype": "A1",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "En la evaluación de una tubería corroída, el espesor remanente menos el espesor crítico es $g = t - t_{crit}$. Tras analizar los registros de inspección, la ingeniera concluye que $g \\sim N(3.0, 1.2^2)$ mm. ¿$P_f$?",
+  "choices": null,
+  "answer": 0.00620967,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Solo hay una normal: $P_f = P[g \\le 0] = \\Phi(-3.0/1.2) = \\Phi(-2.5) \\approx 6.21\\times10^{-3}$.",
+  "trap": "Perderse en el contexto (corrosión, inspección) cuando solo se evalúa una CDF.",
+  "source": "Parcial Q1.2(a), disfraz"
+ },
+ {
+  "id": "b-M4-021",
+  "module": "M4",
+  "concepts": [
+   "pf-tpt-convolution",
+   "cornell-exactness",
+   "method-selection"
+  ],
+  "archetype": "A6",
+  "difficulty": 3,
+  "type": "short",
+  "prompt": "$R \\sim N(\\mu_R, \\sigma_R^2)$ y $S \\sim LN(\\lambda_S, \\zeta_S^2)$, s.i. Se pide la $P_f$ **exacta** (*exact*). ¿Qué camino eliges y por qué no sirven Cornell ni FORM?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- **Integración directa (TPT):** $P_f = \\int_0^\\infty F_R(s) f_S(s)\\,ds = \\int_0^\\infty \\Phi\\left(\\frac{s - \\mu_R}{\\sigma_R}\\right) f_S(s)\\,ds$. Es una integral 1D y es exacta (se evalúa numéricamente si hace falta).\n- **Cornell** con $Z = R - S$: $Z$ no es normal → $\\Phi(-\\beta)$ es solo nominal.\n- **FORM** (Caso II): $g$ es lineal en $\\mathbf X$, pero la transformación de $S$ es no lineal → aproximado.\n- **CMC:** válido, pero con error de muestreo.",
+  "explanation": "\"Choose the simple way\": $P_f$ es el contenido de probabilidad del dominio de falla, y aquí basta una integral.",
+  "trap": "Usar Cornell o FORM por costumbre cuando piden el valor exacto.",
+  "source": "S07 (04 p.15–18); Parcial Q2(3) y Q3"
+ },
+ {
+  "id": "b-M5-001",
+  "module": "M5",
+  "concepts": [
+   "central-safety-factor"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$R$ y $S$ normales s.i., $\\delta_R = 0.10$, $\\delta_S = 0.20$, $\\beta_0 = 3.0$. ¿Factor de seguridad central $\\theta = \\mu_R/\\mu_S$?",
+  "choices": null,
+  "answer": 1.80903,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta = \\frac{1 + \\sqrt{1 - (1 - \\beta_0^2\\delta_R^2)(1 - \\beta_0^2\\delta_S^2)}}{1 - \\beta_0^2\\delta_R^2} \\approx 1.809$. Comprobación: $(\\theta - 1)/\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2} = 3$.",
+  "trap": null,
+  "source": "S08 (04 p.54–62, barra de acero)"
+ },
+ {
+  "id": "b-M5-002",
+  "module": "M5",
+  "concepts": [
+   "lognormal-safety-factor",
+   "central-safety-factor"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Mismos datos ($\\delta_R = 0.10$, $\\delta_S = 0.20$, $\\beta_0 = 3.0$), pero $R$ y $S$ **lognormales**. ¿$\\theta$ con la fórmula lognormal?",
+  "choices": null,
+  "answer": 1.95584,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta = e^{\\beta_0\\sqrt{\\delta_R^2 + \\delta_S^2}} = e^{3\\sqrt{0.05}} \\approx 1.956$, distinto de 1.809 (normal): mismo c.o.v. y mismo objetivo, distinto factor; \"it depends on the distribution type\".",
+  "trap": null,
+  "source": "S08 1:43:21 (04 p.68)"
+ },
+ {
+  "id": "b-M5-003",
+  "module": "M5",
+  "concepts": [
+   "beta-from-theta",
+   "calibration-vs-evaluation"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Una norma usa $\\mu_R \\ge 1.5\\,\\mu_S$. Con $R$, $S$ normales s.i., $\\delta_R = 0.1$ y $\\delta_S = 0.3$, ¿qué $\\beta$ implica?",
+  "choices": null,
+  "answer": 1.49071,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\beta = \\frac{\\theta - 1}{\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2}} = \\frac{0.5}{\\sqrt{0.0225 + 0.09}} \\approx 1.491$. Es una **evaluación** (problema directo).",
+  "trap": null,
+  "source": "S08 (04 p.53); ideas S08–S09 Q-7"
+ },
+ {
+  "id": "b-M5-004",
+  "module": "M5",
+  "concepts": [
+   "calibration-vs-evaluation"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Cuál de estas tareas es una **calibración** de norma (no una evaluación)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Dados los factores de una norma, calcular el $\\beta$ que resulta en varios diseños"
+   },
+   {
+    "id": "b",
+    "text": "Dado $\\beta_0 = 3.5$, encontrar $\\theta$ (o $\\phi$, $\\gamma$) que lo logre"
+   },
+   {
+    "id": "c",
+    "text": "Calcular $P_f$ de un puente existente"
+   },
+   {
+    "id": "d",
+    "text": "Verificar con Monte Carlo un diseño ya hecho"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Calibración = problema inverso ($\\beta_0$ → factores). Evaluación = problema directo (factores → $\\beta$). \"Even in literature, some people confuse these two.\"",
+  "trap": null,
+  "source": "S08 1:02:28; S13 ≈2:22"
+ },
+ {
+  "id": "b-M5-005",
+  "module": "M5",
+  "concepts": [
+   "beta-upper-bound"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Con $\\delta_R = 0.1$ se puede lograr $\\beta_0 = 12$ si se elige un $\\theta$ suficientemente grande.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La fórmula de $\\theta$ exige $1 - \\beta_0^2\\delta_R^2 \\ge 0$, es decir $\\beta_0 \\le 1/\\delta_R = 10$. La incertidumbre de la resistencia limita la confiabilidad alcanzable con cualquier $\\theta$.",
+  "trap": null,
+  "source": "S08 59:18"
+ },
+ {
+  "id": "b-M5-006",
+  "module": "M5",
+  "concepts": [
+   "split-factors-lind"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Formato partido sobre medias, normal, con la aproximación de Lind ($\\alpha = 0.75$): $\\beta_0 = 3.5$, $\\delta_R = 0.12$, $\\delta_S = 0.25$. ¿$\\bar\\phi_R$?",
+  "choices": null,
+  "answer": 0.685,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\bar\\phi_R = 1 - \\beta_0\\alpha\\delta_R = 1 - 3.5(0.75)(0.12) = 0.685$; $\\bar\\gamma_S = 1 + \\beta_0\\alpha\\delta_S \\approx 1.656$.",
+  "trap": "Usar $\\alpha^2$ (eso es para factores de carga partidos) o confundir $\\alpha$ con $\\hat{\\boldsymbol\\alpha}$.",
+  "source": "S08 1:23:29 (04 p.64)"
+ },
+ {
+  "id": "b-M5-007",
+  "module": "M5",
+  "concepts": [
+   "split-factors-lind"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En $\\bar\\phi_R = 1 - \\beta_0\\alpha\\delta_R$, ¿qué es $\\alpha = 0.75$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "La componente del vector unitario $\\hat{\\boldsymbol\\alpha}$ del punto de diseño"
+   },
+   {
+    "id": "b",
+    "text": "La aproximación de Lind (1969): $\\sqrt{\\sigma_R^2 + \\sigma_S^2} \\approx \\alpha(\\sigma_R + \\sigma_S)$, con error ≈ 6% si $\\sigma_R/\\sigma_S \\in [1/3, 3]$"
+   },
+   {
+    "id": "c",
+    "text": "El parámetro de forma de una Gumbel"
+   },
+   {
+    "id": "d",
+    "text": "Un factor de seguridad arbitrario elegido por el comité"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es una aproximación, no el $\\hat{\\boldsymbol\\alpha}$ de HL. Por eso los factores partidos son aproximados.",
+  "trap": "Choque de notación: $\\alpha$ (Lind) vs $\\hat{\\boldsymbol\\alpha}$ (dirección) vs parámetro de Gumbel.",
+  "source": "S08 1:23:29"
+ },
+ {
+  "id": "b-M5-008",
+  "module": "M5",
+  "concepts": [
+   "nominal-safety-factor"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Con $\\theta = 1.809$ ($\\delta_R = 0.1$, $\\delta_S = 0.2$) y valores nominales al 5% y 95% ($k_R = k_S = 1.645$), ¿factor nominal $\\theta_n$?",
+  "choices": null,
+  "answer": 1.13728,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta_n = \\theta\\,\\frac{1 - k_R\\delta_R}{1 + k_S\\delta_S} = 1.809 \\cdot \\frac{0.8355}{1.329} \\approx 1.137 < \\theta$: parte de la seguridad ya está en los valores nominales.",
+  "trap": null,
+  "source": "S08 1:14:56 (04 p.63)"
+ },
+ {
+  "id": "b-M5-009",
+  "module": "M5",
+  "concepts": [
+   "beta-from-theta",
+   "central-safety-factor"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Una regla de diseño $\\mu_R = 1.809\\,\\mu_S$ ($\\delta_R = 0.1$) da $\\beta = 3.0$ cuando $\\delta_S = 0.2$. Si la carga tiene $\\delta_S = 0.3$, la misma regla sigue dando $\\beta = 3.0$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\beta = (\\theta - 1)/\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2}$ depende de los c.o.v.: con $\\delta_S = 0.3$, $\\beta \\approx 2.31$. Un $\\theta$ constante no garantiza confiabilidad constante (sí vale para cualquier $\\mu_S$ si los c.o.v. no cambian).",
+  "trap": null,
+  "source": "S08 (04 p.53); ideas S08–S09 Q-8"
+ },
+ {
+  "id": "b-M5-010",
+  "module": "M5",
+  "concepts": [
+   "split-load-factors"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un estudiante preguntó: ¿por qué se parten los factores (un $\\phi$ para la resistencia y un $\\gamma$ por cada carga) en lugar de usar un solo $\\theta$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Porque así los factores son exactos y no aproximados"
+   },
+   {
+    "id": "b",
+    "text": "Modularidad (una norma de cargas común; cada comité de material calibra su $\\phi$) y confiabilidad más uniforme con varias cargas y combinaciones"
+   },
+   {
+    "id": "c",
+    "text": "Porque $\\theta$ solo vale para R y S lognormales"
+   },
+   {
+    "id": "d",
+    "text": "Por tradición; no cambia nada"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Respuesta del profesor: flexibilidad para desarrollar normas y uniformidad entre combinaciones. Precio: más aproximación (\"nothing's free\").",
+  "trap": null,
+  "source": "S08 1:38:56–1:43:21"
+ },
+ {
+  "id": "b-M5-011",
+  "module": "M5",
+  "concepts": [
+   "central-safety-factor",
+   "beta-from-theta"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "La barra de acero se diseñó con $\\mu_R = 1.809\\,\\mu_S$ para $\\beta_0 = 3$ ($\\delta_R = 0.1$, $\\delta_S = 0.2$). Al verificar con Monte Carlo, $\\beta \\approx 3$ para $\\mu_S = 200$, 500, 800 y 1200 kN. ¿Por qué no depende de $\\mu_S$?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "$\\beta = \\dfrac{\\mu_R - \\mu_S}{\\sqrt{\\sigma_R^2 + \\sigma_S^2}} = \\dfrac{(\\theta - 1)\\mu_S}{\\mu_S\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2}}$: $\\mu_S$ se cancela. $\\beta$ depende solo de $\\theta$, $\\delta_R$ y $\\delta_S$. Las pequeñas diferencias del Monte Carlo son error de muestreo.",
+  "explanation": "\"Everything scales with μ_S and cancels out.\" Si cambian los c.o.v., cambia $\\beta$.",
+  "trap": null,
+  "source": "S08 1:02:28–1:14:56"
+ },
+ {
+  "id": "b-M6-001",
+  "module": "M6",
+  "concepts": [
+   "mvfosm"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Cuál es el índice MVFOSM (*mean-value first-order second-moment*)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\beta = \\dfrac{g(\\boldsymbol\\mu_X)}{\\nabla g(\\boldsymbol\\mu_X)\\,\\mathbf{C}_X\\,\\nabla g(\\boldsymbol\\mu_X)^T}$"
+   },
+   {
+    "id": "b",
+    "text": "$\\beta = \\dfrac{g(\\boldsymbol\\mu_X)}{\\sqrt{\\nabla g(\\boldsymbol\\mu_X)\\,\\mathbf{C}_X\\,\\nabla g(\\boldsymbol\\mu_X)^T}}$"
+   },
+   {
+    "id": "c",
+    "text": "$\\beta = \\|\\mathbf{u}^*\\|$, con $\\mathbf{u}^*$ el punto de diseño"
+   },
+   {
+    "id": "d",
+    "text": "$\\beta = -\\Phi^{-1}(P_f)$ con la $P_f$ de Monte Carlo"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Linealizar $g$ en la **media** y dividir la media aproximada de $Z$ por su desviación (con raíz). Como el punto está fijo, \"you should get the same value\" todos.",
+  "trap": "La diapositiva 05a p.65 omite la raíz: es una errata. (c) es HL.",
+  "source": "S08 2:23:32 (\"remember this name\")"
+ },
+ {
+  "id": "b-M6-002",
+  "module": "M6",
+  "concepts": [
+   "mvfosm",
+   "first-order-approx"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$g(\\mathbf{X}) = \\tfrac12 X_2^2 - X_1$, $\\boldsymbol\\mu_X = (100, 20)$, $\\mathbf{C}_X = \\begin{bmatrix}400 & 50\\\\ 50 & 25\\end{bmatrix}$. ¿$\\beta_{MVFOSM}$?",
+  "choices": null,
+  "answer": 1.09109,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$g(\\boldsymbol\\mu) = 200 - 100 = 100$; $\\nabla g = (-1, \\mu_2) = (-1, 20)$; $\\nabla g\\,\\mathbf{C}\\,\\nabla g^T = 400 - 2(20)(50) + 400(25) = 8400$. $\\beta = 100/\\sqrt{8400} \\approx 1.091$.",
+  "trap": "Olvidar el término cruzado de la covarianza.",
+  "source": "05a p.55–58 (ejemplo HL-RF)"
+ },
+ {
+  "id": "b-M6-003",
+  "module": "M6",
+  "concepts": [
+   "invariance",
+   "lsf-nonunique"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "MVFOSM da el mismo $\\beta$ para $g = R - S$ y para $g = \\ln(R/S)$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Falta de invariancia (Ditlevsen 1973): formulaciones equivalentes de $g$ dan distintos $\\beta_{MVFOSM}$ porque la linealización en la media depende de la forma de $g$.",
+  "trap": "\"Be careful if you see one work… using the mean value first order second moment.\"",
+  "source": "S09 1:02:14"
+ },
+ {
+  "id": "b-M6-004",
+  "module": "M6",
+  "concepts": [
+   "invariance",
+   "hl-index"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Barra de acero, $g_1 = f_u\\pi R^2 - P$ y $g_2 = f_u - P/(\\pi R^2)$ (mismo evento). MVFOSM da $\\beta_1 \\approx 2.43$ y $\\beta_2 \\approx 2.92$. ¿Qué da Hasofer–Lind?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$2.43$: $g_1$ es la formulación \"correcta\""
+   },
+   {
+    "id": "b",
+    "text": "$2.92$"
+   },
+   {
+    "id": "c",
+    "text": "$\\approx 2.51$ para las dos: $\\beta_{HL}$ es invariante"
+   },
+   {
+    "id": "d",
+    "text": "El promedio de las dos MVFOSM"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "HL linealiza en un punto **sobre** la superficie de falla, que es la misma para toda $g$ equivalente: $\\beta_{HL} \\approx 2.506$, $\\mathbf{x}^* \\approx (10.93\\text{ mm}, 168.8\\text{ kN})$.",
+  "trap": "Las diapositivas 05a p.23–25 traen 2.63 y 3.57 por mezclar N y kN; los valores consistentes son estos.",
+  "source": "05a p.22–25 (corregido); S09"
+ },
+ {
+  "id": "b-M6-005",
+  "module": "M6",
+  "concepts": [
+   "design-point"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "El punto de diseño (*design point*) de Hasofer–Lind es:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "El punto de la superficie de falla más cercano a la media en el espacio $\\mathbf{X}$"
+   },
+   {
+    "id": "b",
+    "text": "El punto de la superficie $\\bar g(\\mathbf{u}) = 0$ más cercano al **origen** en el espacio estandarizado $\\mathbf{U}$"
+   },
+   {
+    "id": "c",
+    "text": "El punto donde $f_{\\mathbf X}$ es máxima"
+   },
+   {
+    "id": "d",
+    "text": "El punto donde $g$ alcanza su mínimo"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\mathbf{u}^* = \\arg\\min_{\\bar g(\\mathbf u) = 0}\\|\\mathbf u\\|$ y $\\beta_{HL} = \\|\\mathbf u^*\\|$. En $\\mathbf X$ las escalas y la correlación deforman las distancias.",
+  "trap": "\"Very important here is the design point… closest to the origin in the U space.\"",
+  "source": "S09 1:20:38"
+ },
+ {
+  "id": "b-M6-006",
+  "module": "M6",
+  "concepts": [
+   "linear-lsf-equivalence",
+   "hl-index",
+   "design-point"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$g = R - S$, con $R$: $\\mu = 600$, $\\sigma = 60$; $S$: $\\mu = 300$, $\\sigma = 60$ (no correlacionadas). ¿$\\beta_{HL}$?",
+  "choices": null,
+  "answer": 3.53553,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\bar g = 300 + 60u_1 - 60u_2$: $\\beta_{HL} = b_0/\\|\\mathbf b\\| = 300/84.85 \\approx 3.536$ = Cornell = MVFOSM ($g$ lineal). $\\hat{\\boldsymbol\\alpha} = (-0.707, 0.707)$, $\\mathbf u^* = (-2.5, 2.5)$, $\\mathbf x^* = (450, 450)$, sobre $R = S$.",
+  "trap": null,
+  "source": "S09 2:06:54 (05a p.44)"
+ },
+ {
+  "id": "b-M6-007",
+  "module": "M6",
+  "concepts": [
+   "hlrf-update",
+   "mvfosm"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En el ejemplo $g = \\tfrac12X_2^2 - X_1$, la primera iteración HL-RF desde la media ($\\mathbf u^{(0)} = \\mathbf 0$) da $\\|\\mathbf u^{(1)}\\| = 1.091$, y el algoritmo converge a $\\beta_{HL} = 1.314$. ¿Qué es 1.091?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Un valor sin significado: solo importa el resultado final"
+   },
+   {
+    "id": "b",
+    "text": "$\\beta_{MVFOSM}$: linealizar en la media es la primera iteración de HL-RF"
+   },
+   {
+    "id": "c",
+    "text": "$\\beta$ de FORM"
+   },
+   {
+    "id": "d",
+    "text": "$\\beta$ de Cornell exacto"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\mathbf u^{(0)} = \\mathbf 0$: $\\|\\mathbf u^{(1)}\\| = \\bar g(\\mathbf 0)/\\|\\nabla\\bar g(\\mathbf 0)\\| = g(\\boldsymbol\\mu)/\\sigma_{g_L}$, que es la definición de $\\beta_{MVFOSM}$.",
+  "trap": null,
+  "source": "S10 33:21 (05a p.55–58)"
+ },
+ {
+  "id": "b-M6-008",
+  "module": "M6",
+  "concepts": [
+   "hlrf-update"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Cuál es la regla de actualización HL-RF? ($\\hat{\\boldsymbol\\alpha}^{(i)} = -\\nabla\\bar g(\\mathbf u^{(i)})/\\|\\nabla\\bar g(\\mathbf u^{(i)})\\|$)",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\mathbf u^{(i+1)} = \\left[\\hat{\\boldsymbol\\alpha}^{(i)}\\cdot\\mathbf u^{(i)} + \\dfrac{\\bar g(\\mathbf u^{(i)})}{\\|\\nabla\\bar g(\\mathbf u^{(i)})\\|}\\right]\\hat{\\boldsymbol\\alpha}^{(i)}$"
+   },
+   {
+    "id": "b",
+    "text": "$\\mathbf u^{(i+1)} = \\mathbf u^{(i)} - \\bar g(\\mathbf u^{(i)})\\,\\nabla\\bar g(\\mathbf u^{(i)})$"
+   },
+   {
+    "id": "c",
+    "text": "$\\mathbf u^{(i+1)} = \\left[\\hat{\\boldsymbol\\alpha}^{(i)}\\cdot\\mathbf u^{(i)} - \\dfrac{\\bar g(\\mathbf u^{(i)})}{\\|\\nabla\\bar g(\\mathbf u^{(i)})\\|}\\right]\\hat{\\boldsymbol\\alpha}^{(i)}$"
+   },
+   {
+    "id": "d",
+    "text": "$\\mathbf u^{(i+1)} = \\dfrac{\\bar g(\\mathbf u^{(i)})}{\\|\\nabla\\bar g(\\mathbf u^{(i)})\\|}\\,\\mathbf u^{(i)}$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es la solución exacta del problema linealizado en $\\mathbf u^{(i)}$: proyectar el punto actual sobre $\\hat{\\boldsymbol\\alpha}$ y sumar la corrección para llegar a $\\bar g_L = 0$. \"You just need to know that updating rule.\"",
+  "trap": "El signo: con $\\hat{\\boldsymbol\\alpha}$ apuntando a la falla, el término $\\bar g/\\|\\nabla\\bar g\\|$ se **suma**.",
+  "source": "S10 33:21 (05a p.48–54)"
+ },
+ {
+  "id": "b-M6-009",
+  "module": "M6",
+  "concepts": [
+   "hlrf-convergence"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "¿Cuáles son los criterios de convergencia de HL-RF? Marca todos.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\left|\\bar g(\\mathbf u^{(i)})/\\bar g(\\mathbf u^{(1)})\\right| \\le \\varepsilon_1$ (el punto está sobre la superficie)"
+   },
+   {
+    "id": "b",
+    "text": "$\\left\\|\\mathbf u^{(i)} - (\\mathbf u^{(i)}\\cdot\\hat{\\boldsymbol\\alpha}^{(i)})\\hat{\\boldsymbol\\alpha}^{(i)}\\right\\| \\le \\varepsilon_2$ ($\\mathbf u$ paralelo a $\\hat{\\boldsymbol\\alpha}$)"
+   },
+   {
+    "id": "c",
+    "text": "$\\|\\mathbf u^{(i)}\\| \\le \\varepsilon$"
+   },
+   {
+    "id": "d",
+    "text": "$\\Phi(-\\beta^{(i)})$ ya no cambia en la tercera cifra"
+   }
+  ],
+  "answer": [
+   "a",
+   "b"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Dos condiciones geométricas: (1) sobre la superficie y (2) el vector posición perpendicular al plano tangente.",
+  "trap": null,
+  "source": "S10 33:21"
+ },
+ {
+  "id": "b-M6-010",
+  "module": "M6",
+  "concepts": [
+   "adhoc-pf",
+   "hl-limitations",
+   "fosm"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Solo se conocen $\\boldsymbol\\mu_X$ y $\\mathbf C_X$. HL-RF da $\\beta_{HL} = 1.314$ y $\\Phi(-\\beta_{HL}) = 0.0945$. ¿Qué es 0.0945?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "La probabilidad de falla verdadera"
+   },
+   {
+    "id": "b",
+    "text": "Una cota superior de $P_f$"
+   },
+   {
+    "id": "c",
+    "text": "Una $P_f$ *ad hoc* (\"not true\"): sin distribuciones no se conoce la $P_f$"
+   },
+   {
+    "id": "d",
+    "text": "La $P_f$ de FORM"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "HL usa solo segundos momentos (falta de completitud). Sería la $P_f$ exacta solo si $\\mathbf X$ fuera conjuntamente normal **y** $g$ lineal.",
+  "trap": "\"I cannot give you any answer\" si solo hay media y covarianza.",
+  "source": "S10 33:21 (05a p.58)"
+ },
+ {
+  "id": "b-M6-011",
+  "module": "M6",
+  "concepts": [
+   "ordering-dependence"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Si dos ingenieros ordenan las variables como $\\mathbf X = (R, S)$ y $\\mathbf X = (S, R)$, obtienen distintos $\\mathbf u^*$ y $\\hat{\\boldsymbol\\alpha}$, pero los mismos $\\mathbf x^*$ y $\\beta_{HL}$.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La factorización de Cholesky depende del orden, así que cambia el espacio $\\mathbf U$. El punto físico $\\mathbf x^*$, $\\beta_{HL}$ y $\\boldsymbol\\gamma$ no cambian.",
+  "trap": null,
+  "source": "S10 33:21 (05a p.61)"
+ },
+ {
+  "id": "b-M6-012",
+  "module": "M6",
+  "concepts": [
+   "hl-limitations"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Tres superficies de estado límite A, B y C tienen el **mismo** punto de diseño y el mismo $\\beta_{HL}$. A se curva hacia el origen, B es plana y C se curva alejándose del origen. ¿Cómo se ordenan las $P_f$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$P_{f,A} = P_{f,B} = P_{f,C}$ porque $\\beta$ es igual"
+   },
+   {
+    "id": "b",
+    "text": "$P_{f,A} > P_{f,B} > P_{f,C}$"
+   },
+   {
+    "id": "c",
+    "text": "$P_{f,C} > P_{f,B} > P_{f,A}$"
+   },
+   {
+    "id": "d",
+    "text": "No se puede saber nada"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El dominio de falla de A contiene al de B, que contiene al de C. Falta de comparabilidad: el mismo $\\beta$ no implica la misma confiabilidad, porque $\\beta_{HL}$ ignora la curvatura.",
+  "trap": "\"Can we confirm they… are equally reliable? We cannot.\"",
+  "source": "S10 46:24 (05a p.63)"
+ },
+ {
+  "id": "b-M6-013",
+  "module": "M6",
+  "concepts": [
+   "alpha-hat",
+   "design-point"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "En el espacio estandarizado, $\\bar g(\\mathbf u) = 3 - 0.6u_1 + 0.8u_2$. ¿Componente $u_1^*$ del punto de diseño?",
+  "choices": null,
+  "answer": 1.8,
+  "tolerance": {
+   "abs": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\beta = b_0/\\|\\mathbf b\\| = 3/1 = 3$; $\\hat{\\boldsymbol\\alpha} = -\\mathbf b/\\|\\mathbf b\\| = (0.6, -0.8)$; $\\mathbf u^* = \\beta\\hat{\\boldsymbol\\alpha} = (1.8, -2.4)$. $u_1$ entra como demanda ($\\hat\\alpha_1 > 0$) y $u_2$ como capacidad.",
+  "trap": "Olvidar el signo menos de $\\hat{\\boldsymbol\\alpha} = -\\mathbf b/\\|\\mathbf b\\|$.",
+  "source": "S09 1:39:23 (05a p.33–34)"
+ },
+ {
+  "id": "b-M6-014",
+  "module": "M6",
+  "concepts": [
+   "u-space-standardization"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Al estandarizar con $\\mathbf U = \\mathbf L^{-1}\\mathbf D_X^{-1}(\\mathbf X - \\boldsymbol\\mu_X)$, las $U_i$ siempre son normales estándar $N(0, 1)$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Solo tienen media 0 y covarianza $\\mathbf I$ (\"standardized, not standard normal\"). Son normales estándar solo si $\\mathbf X$ es conjuntamente normal. Por eso la $P_f$ de HL es *ad hoc*.",
+  "trap": "\"No, no… we never use the probability distribution for X\" (respuesta a un estudiante).",
+  "source": "S09 2:30:16"
+ },
+ {
+  "id": "b-M6-015",
+  "module": "M6",
+  "concepts": [
+   "mvfosm",
+   "hl-index"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "$\\beta_{HL}$ siempre es mayor que $\\beta_{MVFOSM}$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "No hay un orden general. Ante esta pregunta de un estudiante: \"We don't know… nobody knows\". Solo la simulación da \"kind of the truth\".",
+  "trap": null,
+  "source": "S09 1:53:49"
+ },
+ {
+  "id": "b-M6-016",
+  "module": "M6",
+  "concepts": [
+   "hl-index",
+   "invariance",
+   "mvfosm"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "¿Qué dos correcciones a MVFOSM llevan al índice de Hasofer–Lind y qué defecto quita cada una?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "1. **Linealizar en un punto sobre la superficie de falla** ($g = 0$), no en la media: la superficie y su plano tangente son los mismos para toda $g$ equivalente → se elimina la dependencia de la formulación (invariancia).\n2. **Elegir el punto más cercano al origen en el espacio estandarizado $\\mathbf U$** (el punto de diseño) → se elimina la arbitrariedad del punto de expansión.\nResultado: $\\beta_{HL} = \\|\\mathbf u^*\\|$, que es el $\\mu_Z/\\sigma_Z$ de la $g$ linealizada en $\\mathbf x^*$.",
+  "explanation": "\"I really like this one\": HL mantiene la forma media/desviación pero corrige la invariancia.",
+  "trap": null,
+  "source": "S09 1:12:20–1:57:24"
+ },
+ {
+  "id": "b-M6-017",
+  "module": "M6",
+  "concepts": [
+   "hlrf-convergence",
+   "linear-lsf-equivalence"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "¿Por qué HL-RF converge en una sola iteración cuando $\\bar g(\\mathbf u)$ es lineal?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "La actualización HL-RF es la solución exacta del problema **linealizado**: $\\mathbf u^* = \\frac{b_0}{\\|\\mathbf b\\|}\\left(-\\frac{\\mathbf b}{\\|\\mathbf b\\|}\\right)$. Si $\\bar g = b_0 + \\mathbf b^T\\mathbf u$ ya es lineal, la linealización es exacta y el primer paso cae en $\\mathbf u^*$, desde cualquier punto inicial.",
+  "explanation": "Con $g$ no lineal se resuelve una sucesión de problemas linealizados, como Newton–Raphson.",
+  "trap": null,
+  "source": "S10 33:21 (05a p.49–50)"
+ },
+ {
+  "id": "b-M7-001",
+  "module": "M7",
+  "concepts": [
+   "form-needs-distribution",
+   "adhoc-pf"
+  ],
+  "archetype": "A7",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Con solo $\\boldsymbol\\mu_X$ y $\\mathbf C_X$ (sin distribuciones) se puede hacer un análisis FORM y obtener $P_f$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "FORM requiere la **distribución completa** para la transformación al espacio normal estándar. Con segundo momento solo hay $\\beta_{HL}$ y una $P_f$ *ad hoc*.",
+  "trap": "\"This is the condition… you need to be given. Otherwise, we cannot use FORM… Don't waste your time.\"",
+  "source": "S10 ≈2:28"
+ },
+ {
+  "id": "b-M7-002",
+  "module": "M7",
+  "concepts": [
+   "transform-cases",
+   "nataf"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Conoces las marginales de $X_1$ (Gumbel) y $X_2$ (lognormal) y su coeficiente de correlación $\\rho$, pero **no** la PDF conjunta. ¿Qué transformación usas para FORM?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Caso I: lineal, igual que en FOSM"
+   },
+   {
+    "id": "b",
+    "text": "Caso II: $U_i = \\Phi^{-1}(F_{X_i}(X_i))$ por separado"
+   },
+   {
+    "id": "c",
+    "text": "Caso III: Rosenblatt"
+   },
+   {
+    "id": "d",
+    "text": "Caso IV: Nataf (aproximada; $\\rho_0 \\neq \\rho$)"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Marginales + correlación → Nataf, que supone una dependencia gaussiana en el espacio $\\mathbf Z$: es aproximada. Rosenblatt necesita la conjunta (condicionales). El Caso II solo sirve si son s.i.",
+  "trap": null,
+  "source": "S11 (05b p.27–28)"
+ },
+ {
+  "id": "b-M7-003",
+  "module": "M7",
+  "concepts": [
+   "transform-cases",
+   "case2-proof"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$X_1$ (Gumbel) y $X_2$ (lognormal) son **estadísticamente independientes** (*s.i.*). ¿Qué transformación al espacio normal estándar corresponde?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$U_i = (X_i - \\mu_i)/\\sigma_i$"
+   },
+   {
+    "id": "b",
+    "text": "$U_i = \\Phi^{-1}(F_{X_i}(X_i))$, exacta"
+   },
+   {
+    "id": "c",
+    "text": "Nataf con $\\rho_0$ resuelto de una integral"
+   },
+   {
+    "id": "d",
+    "text": "No hay transformación exacta para marginales no normales"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Caso II: exacta, con Jacobiano diagonal $\\mathrm{diag}(f_{X_i}/\\varphi(u_i))$, que se recalcula en cada iteración porque es no lineal. (a) solo estandariza.",
+  "trap": "Requiere CDF continuas y estrictamente crecientes.",
+  "source": "S10 2:29:43 (05b p.23)"
+ },
+ {
+  "id": "b-M7-004",
+  "module": "M7",
+  "concepts": [
+   "transform-cases",
+   "form-exact-when"
+  ],
+  "archetype": "A7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$g = \\tfrac12X_2^2 - X_1$, $\\boldsymbol\\mu_X = (100, 20)$, $\\mathbf C_X = \\begin{bmatrix}400 & 50\\\\ 50 & 25\\end{bmatrix}$. Con solo esos momentos, HL-RF da $\\beta_{HL} = 1.314$. Ahora te dicen además que $X_1$, $X_2$ son **conjuntamente normales** (*jointly normal*). ¿Qué da FORM?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\beta = 1.314$ y $P_f = 0.0945$ exacta"
+   },
+   {
+    "id": "b",
+    "text": "$\\beta_{FORM} = \\beta_{HL} = 1.314$ y $P_{FORM} = \\Phi(-\\beta) = 0.0945$: ahora es una estimación FORM legítima, pero no exacta porque $g$ no es lineal"
+   },
+   {
+    "id": "c",
+    "text": "No se puede: hace falta Nataf"
+   },
+   {
+    "id": "d",
+    "text": "Un $\\beta$ distinto de $\\beta_{HL}$, porque la transformación es no lineal"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Caso I: la transformación es la misma lineal que en FOSM, así que el punto de diseño y $\\beta$ coinciden. Lo nuevo es que $\\Phi(-\\beta)$ ya es una estimación FORM; el error viene de la curvatura de $g$.",
+  "trap": null,
+  "source": "S10 ≈2:28 (05b p.21–22)"
+ },
+ {
+  "id": "b-M7-005",
+  "module": "M7",
+  "concepts": [
+   "rosenblatt",
+   "ordering-dependence"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "La transformación de Rosenblatt da el mismo $\\beta_{FORM}$ con cualquier orden de las variables.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Rosenblatt depende del orden: con otro orden cambia el espacio $\\mathbf U$ y, como la transformación es no lineal, también la linealización y posiblemente $\\beta_{FORM}$.",
+  "trap": null,
+  "source": "S11 (05b p.25)"
+ },
+ {
+  "id": "b-M7-006",
+  "module": "M7",
+  "concepts": [
+   "case2-proof"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Demuestra que si $F_X$ es continua y estrictamente creciente, $U = \\Phi^{-1}(F_X(X)) \\sim N(0, 1)$.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "Desde la definición de CDF: $F_U(u) = P[\\Phi^{-1}(F_X(X)) \\le u] = P[F_X(X) \\le \\Phi(u)] = P[X \\le F_X^{-1}(\\Phi(u))] = F_X(F_X^{-1}(\\Phi(u))) = \\Phi(u)$.\nO con la fórmula de una función de VA: $f_U(u) = f_X(x)\\left|\\frac{dx}{du}\\right| = f_X(x)\\frac{\\varphi(u)}{f_X(x)} = \\varphi(u)$.",
+  "explanation": "\"You can prove the PDF of U_i is going to be the same as the PDF for a standard normal\": se usa lo de funciones de una VA.",
+  "trap": null,
+  "source": "S10 2:16:59"
+ },
+ {
+  "id": "b-M7-007",
+  "module": "M7",
+  "concepts": [
+   "nataf"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En Nataf, ¿cómo se define $Z_i$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$Z_i = \\Phi^{-1}(f_{X_i}(X_i))$, con la PDF"
+   },
+   {
+    "id": "b",
+    "text": "$Z_i = \\Phi^{-1}(F_{X_i}(X_i))$, con la CDF"
+   },
+   {
+    "id": "c",
+    "text": "$Z_i = (X_i - \\mu_i)/\\sigma_i$"
+   },
+   {
+    "id": "d",
+    "text": "$Z_i = F_{X_i}(\\Phi^{-1}(X_i))$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con la CDF marginal; luego $\\mathbf R_0 = \\mathbf L_0\\mathbf L_0^T$ y $\\mathbf U = \\mathbf L_0^{-1}\\mathbf Z$. La correlación $\\rho_0$ en $\\mathbf Z$ es distinta de $\\rho$ y se resuelve de una integral (o fórmulas de Liu–Der Kiureghian).",
+  "trap": "La diapositiva 03 p.63 pone la PDF dentro de Φ⁻¹: es una errata.",
+  "source": "S11 (05b p.27–28)"
+ },
+ {
+  "id": "b-M7-008",
+  "module": "M7",
+  "concepts": [
+   "form-error-sources"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "El profesor dijo que el error de FORM depende de \"two things\". ¿Cuáles? Marca todas.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Qué tan no lineal es $g$ en el espacio original $\\mathbf X$"
+   },
+   {
+    "id": "b",
+    "text": "Qué tan no normal es la distribución de $\\mathbf X$ (no linealidad de la transformación)"
+   },
+   {
+    "id": "c",
+    "text": "El número de iteraciones de HL-RF"
+   },
+   {
+    "id": "d",
+    "text": "El punto inicial del algoritmo"
+   }
+  ],
+  "answer": [
+   "a",
+   "b"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Ambas alimentan la no linealidad de $\\bar g$ en $\\mathbf U$. FORM es exacto si $\\bar g$ es lineal en $\\mathbf U$ (p. ej. $g$ lineal y $\\mathbf X$ conjuntamente normal). No hay cota analítica del error → verificar con simulación.",
+  "trap": "\"Many people use FORM, we don't really know this one, but I want you to be aware.\"",
+  "source": "S10 2:04:18"
+ },
+ {
+  "id": "b-M7-009",
+  "module": "M7",
+  "concepts": [
+   "importance-alpha"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "FORM con variables s.i. da $\\hat{\\boldsymbol\\alpha}^* = (-0.6,\\ 0.8)$ para $\\mathbf X = (X_1, X_2)$. Interpreta.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$X_1$ es demanda y $X_2$ capacidad; cada una aporta 50%"
+   },
+   {
+    "id": "b",
+    "text": "$X_1$ es tipo capacidad (signo −) y $X_2$ tipo demanda (signo +); $X_2$ aporta $0.8^2 = 64\\%$ de la varianza de la $g$ linealizada"
+   },
+   {
+    "id": "c",
+    "text": "$X_2$ aporta 80% y $X_1$ 60%"
+   },
+   {
+    "id": "d",
+    "text": "Los signos no significan nada; solo importa $\\|\\hat{\\boldsymbol\\alpha}\\| = 1$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\sum\\hat\\alpha_i^2 = 1$ y $\\hat\\alpha_i^2$ es la fracción de varianza. Signo + = demanda, − = capacidad, porque $\\hat{\\boldsymbol\\alpha}$ apunta hacia la falla. Con variables correlacionadas la lectura se mezcla (se usaría $\\boldsymbol\\gamma$).",
+  "trap": null,
+  "source": "S11 (05b p.34)"
+ },
+ {
+  "id": "b-M7-010",
+  "module": "M7",
+  "concepts": [
+   "sensitivities",
+   "beta-pf"
+  ],
+  "archetype": "A10",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "Barra de acero: $\\beta = 2.506$ y $\\partial\\beta/\\partial f_u = 0.018$ por MPa. Si $f_u$ sube 10 MPa, ¿nuevo $P_f \\approx \\Phi(-\\beta_{nuevo})$?",
+  "choices": null,
+  "answer": 0.00361565,
+  "tolerance": {
+   "rel": 0.03
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Delta\\beta \\approx 0.18$ → $\\beta \\approx 2.686$, $P_f \\approx \\Phi(-2.686) \\approx 3.62\\times10^{-3}$ (antes $6.11\\times10^{-3}$). La estimación lineal $\\Delta P_f \\approx -\\varphi(\\beta)\\Delta\\beta \\approx -3.1\\times10^{-3}$.",
+  "trap": null,
+  "source": "S11 (05b p.35)"
+ },
+ {
+  "id": "b-M7-011",
+  "module": "M7",
+  "concepts": [
+   "sorm-curvature"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "$\\beta_{FORM} = 2.5$ y todas las curvaturas principales en el punto de diseño son positivas ($\\kappa_i > 0$, dominio de falla convexo). Comparado con $\\Phi(-2.5)$, $P_{SORM}$ es:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Mayor"
+   },
+   {
+    "id": "b",
+    "text": "Menor"
+   },
+   {
+    "id": "c",
+    "text": "Igual, porque β es el mismo"
+   },
+   {
+    "id": "d",
+    "text": "No se puede saber sin Monte Carlo"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Breitung: $P \\approx \\Phi(-\\beta)\\prod(1 + \\beta\\kappa_i)^{-1/2}$; con $\\kappa_i > 0$ cada factor es < 1. El dominio convexo tiene menos probabilidad que el semiespacio.",
+  "trap": "Confundir el signo: $\\kappa < 0$ (superficie hacia el origen) da $P_{SORM} > P_{FORM}$.",
+  "source": "S11 (05b p.37–44)"
+ },
+ {
+  "id": "b-M7-012",
+  "module": "M7",
+  "concepts": [
+   "which-sorm"
+  ],
+  "archetype": "A12",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Un colega dice: \"usé SORM\". ¿Qué le preguntas primero?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Cuántas iteraciones de HL-RF hizo"
+   },
+   {
+    "id": "b",
+    "text": "Qué SORM: es una familia (Breitung, Hohenbichler–Rackwitz, Tvedt; ajuste de curvatura o de puntos) — y cómo verificó el error"
+   },
+   {
+    "id": "c",
+    "text": "Si usó Monte Carlo crudo"
+   },
+   {
+    "id": "d",
+    "text": "Nada: SORM es exacto"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"Which SORM do you use?… there exist different versions.\" SORM sigue siendo aproximado.",
+  "trap": null,
+  "source": "S10 1:33:29"
+ },
+ {
+  "id": "b-M7-013",
+  "module": "M7",
+  "concepts": [
+   "std-normal-properties",
+   "series-system"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Por qué se trabaja en el espacio normal estándar? Una de sus propiedades: la probabilidad de un dominio **poligonal** (intersección/unión de semiespacios) se calcula como $1 - \\Phi_m(\\mathbf b, \\boldsymbol\\Gamma)$. ¿De qué es base?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "De FORM"
+   },
+   {
+    "id": "b",
+    "text": "De SORM"
+   },
+   {
+    "id": "c",
+    "text": "De la confiabilidad de sistemas en serie"
+   },
+   {
+    "id": "d",
+    "text": "De la distribución $\\chi^2$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Semiespacio → FORM ($\\Phi(-\\beta)$); paraboloide → SORM; polígono → sistemas (p. ej. viga a flexión **y** cortante); exterior de una esfera → $\\chi^2$. Con $\\Gamma_{ij} = \\hat{\\boldsymbol\\alpha}_i\\cdot\\hat{\\boldsymbol\\alpha}_j$.",
+  "trap": "\"Why? Why standard normal?\" — no es solo un paso del algoritmo.",
+  "source": "S10 1:25:51–2:01:26 (05b p.7–13)"
+ },
+ {
+  "id": "b-M7-014",
+  "module": "M7",
+  "concepts": [
+   "transform-cases",
+   "design-point"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "Con $\\mathbf X$ no normal, el $\\mathbf u^*$ de FORM coincide con el de Hasofer–Lind, porque los dos usan HL-RF.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"Same algorithm, but in a different space\": FORM usa la transformación isoprobabilística; HL, solo la estandarización lineal.",
+  "trap": null,
+  "source": "S10 2:17:56"
+ },
+ {
+  "id": "b-M7-015",
+  "module": "M7",
+  "concepts": [
+   "equivalent-normal"
+  ],
+  "archetype": "A9",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "En la normal equivalente (Rackwitz–Fiessler, Nataf linealizado), en el punto actual $x_i$ se reemplaza la $X_i$ no normal por una normal $N(a'_i, b_i'^2)$ que iguala:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "La media y la desviación de $X_i$"
+   },
+   {
+    "id": "b",
+    "text": "La CDF y la PDF de $X_i$ en $x_i$"
+   },
+   {
+    "id": "c",
+    "text": "La mediana y la moda"
+   },
+   {
+    "id": "d",
+    "text": "La asimetría y la curtosis"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$b'_i = \\varphi(\\Phi^{-1}(F(x_i)))/f(x_i)$ y $a'_i = x_i - b'_i\\Phi^{-1}(F(x_i))$. Depende del punto, así que se actualiza en cada iteración.",
+  "trap": null,
+  "source": "S11 (05b p.29–30)"
+ },
+ {
+  "id": "b-M7-016",
+  "module": "M7",
+  "concepts": [
+   "jcss-5steps",
+   "time-variant"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En el procedimiento JCSS de 5 pasos para confiabilidad de componentes, ¿qué paso fija el periodo de referencia (un año o la vida de diseño)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Paso 1: definir la función de estado límite"
+   },
+   {
+    "id": "b",
+    "text": "Paso 2: especificar la referencia temporal"
+   },
+   {
+    "id": "c",
+    "text": "Paso 4: calcular β o P_f"
+   },
+   {
+    "id": "d",
+    "text": "Paso 5: análisis de sensibilidad"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "(1) $g$; (2) referencia temporal; (3) variables y modelos probabilísticos; (4) $\\beta$/$P_f$ con un método adecuado; (5) sensibilidad. El periodo afecta los modelos de cargas variables y la comparación con el $\\beta$ objetivo.",
+  "trap": null,
+  "source": "S11 (05b p.45)"
+ },
+ {
+  "id": "b-M8-001",
+  "module": "M8",
+  "concepts": [
+   "inverse-transform"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Para muestrear $X \\sim$ exponencial con $F(x) = 1 - e^{-\\lambda x}$ a partir de $U \\sim U(0, 1)$, se usa:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$X = -\\lambda\\ln U$"
+   },
+   {
+    "id": "b",
+    "text": "$X = -\\dfrac{1}{\\lambda}\\ln(1 - U)$"
+   },
+   {
+    "id": "c",
+    "text": "$X = e^{-\\lambda U}$"
+   },
+   {
+    "id": "d",
+    "text": "$X = 1 - e^{-\\lambda U}$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Transformada inversa: $u = 1 - e^{-\\lambda x}$ → $x = -\\ln(1-u)/\\lambda$. También vale $-\\ln(U)/\\lambda$ porque $1 - U \\sim U(0,1)$.",
+  "trap": null,
+  "source": "S11 (06 p.19–21)"
+ },
+ {
+  "id": "b-M8-002",
+  "module": "M8",
+  "concepts": [
+   "inverse-transform"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Weibull con $F(x) = 1 - e^{-(x/\\alpha)^\\beta}$. ¿Muestreador por transformada inversa?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$X = \\alpha(-\\ln(1 - U))^{\\beta}$"
+   },
+   {
+    "id": "b",
+    "text": "$X = \\alpha(-\\ln(1 - U))^{1/\\beta}$"
+   },
+   {
+    "id": "c",
+    "text": "$X = \\beta(-\\ln U)^{1/\\alpha}$"
+   },
+   {
+    "id": "d",
+    "text": "$X = (-\\ln(1 - U)/\\alpha)^\\beta$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$(x/\\alpha)^\\beta = -\\ln(1-u)$ → $x = \\alpha(-\\ln(1-u))^{1/\\beta}$.",
+  "trap": "La diapositiva 06 p.21 pone el exponente β: es una errata.",
+  "source": "S11 (06 p.21)"
+ },
+ {
+  "id": "b-M8-003",
+  "module": "M8",
+  "concepts": [
+   "acceptance-rejection"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Aceptación–rechazo para $f(x) = 3x^2$ en $[0, 1]$ con propuesta uniforme $g(x) = 1$ y $M = 3$. ¿Fracción global de candidatos aceptados?",
+  "choices": null,
+  "answer": 0.333333,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Se acepta con probabilidad $f(x)/(Mg(x)) = x^2$; la eficiencia global es $1/M = 1/3$. Una envolvente holgada desperdicia muestras.",
+  "trap": null,
+  "source": "S11 (06 p.22–23)"
+ },
+ {
+  "id": "b-M8-004",
+  "module": "M8",
+  "concepts": [
+   "prng-lcg"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Un generador pseudoaleatorio con la misma semilla produce la misma secuencia; esa repetibilidad es una ventaja para comparar y depurar resultados.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Pseudoaleatorio: eficiente y repetible, aunque periódico (periodo $p \\le m$) y algo correlacionado. En la práctica, \"ALWAYS use rand()\", no un LCG propio.",
+  "trap": null,
+  "source": "S11 (06 p.11–14)"
+ },
+ {
+  "id": "b-M8-005",
+  "module": "M8",
+  "concepts": [
+   "multinormal-sampling"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Cómo se generan muestras de $\\mathbf X \\sim N(\\boldsymbol\\mu_X, \\mathbf C_X)$ a partir de $\\mathbf Z \\sim N(\\mathbf 0, \\mathbf I)$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\mathbf X = \\mathbf C_X\\mathbf Z + \\boldsymbol\\mu_X$"
+   },
+   {
+    "id": "b",
+    "text": "$\\mathbf X = \\mathbf L\\mathbf Z + \\boldsymbol\\mu_X$ con $\\mathbf C_X = \\mathbf L\\mathbf L^T$ (Cholesky)"
+   },
+   {
+    "id": "c",
+    "text": "Muestreando cada $X_i$ por separado con su $\\sigma_i$"
+   },
+   {
+    "id": "d",
+    "text": "$\\mathbf X = \\mathbf L^{-1}\\mathbf Z + \\boldsymbol\\mu_X$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\mathbf L$ es el factor de Cholesky de la covarianza ($= \\mathbf D_X\\mathbf L_X$ en la notación de FORM); es la inversa de la transformación del Caso I. (c) ignora la correlación.",
+  "trap": "La diapositiva lo llama \"LU decomposition\": es Cholesky.",
+  "source": "S11 (06 p.31)"
+ },
+ {
+  "id": "b-M8-006",
+  "module": "M8",
+  "concepts": [
+   "conditional-sampling",
+   "inverse-transform"
+  ],
+  "archetype": "A5",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "$f_{XY}(x, y) = 8xy$ en $0 < y < x < 1$. ¿Algoritmo de muestreo por condicionales?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$X = U_1$, $Y = U_2$"
+   },
+   {
+    "id": "b",
+    "text": "$X = U_1^{1/4}$, luego $Y = X\\sqrt{U_2}$"
+   },
+   {
+    "id": "c",
+    "text": "$X = U_1^{4}$, $Y = U_2^{2}$"
+   },
+   {
+    "id": "d",
+    "text": "$X = \\sqrt{U_1}$, $Y = \\sqrt{U_2}$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$f_X = 4x^3$, $F_X = x^4$ → $X = U_1^{1/4}$. $f_{Y\\mid X} = 2y/x^2$, $F_{Y\\mid X} = y^2/x^2$ → $Y = x\\sqrt{U_2}$. Es el gemelo de Rosenblatt en muestreo.",
+  "trap": null,
+  "source": "S11 (06 p.33–35)"
+ },
+ {
+  "id": "b-M8-007",
+  "module": "M8",
+  "concepts": [
+   "box-muller"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Box–Muller transforma dos $U(0, 1)$ s.i. en dos $N(0, 1)$ s.i.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$X_1 = \\sqrt{-2\\ln U_1}\\sin(2\\pi U_2)$, $X_2 = \\sqrt{-2\\ln U_1}\\cos(2\\pi U_2)$; con el Jacobiano se obtiene $\\varphi(x_1)\\varphi(x_2)$. Para $N(\\mu, \\sigma^2)$: $\\mu + \\sigma Z$.",
+  "trap": null,
+  "source": "S11 (06 p.25–27)"
+ },
+ {
+  "id": "b-M8-008",
+  "module": "M8",
+  "concepts": [
+   "inverse-transform"
+  ],
+  "archetype": "A5",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Muestra que si $U \\sim U(0, 1)$, $X = F_X^{-1}(U)$ tiene CDF $F_X$. ¿Qué condición necesita $F_X$?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "$P[X \\le x] = P[F_X^{-1}(U) \\le x] = P[U \\le F_X(x)] = F_X(x)$, porque $P[U \\le a] = a$ para $a \\in [0, 1]$. Requiere $F_X$ continua y estrictamente creciente (inversa obtenible). Si no hay inversa cerrada (normal), se usa una aproximación (Abramowitz–Stegun, Acklam), Box–Muller o aceptación–rechazo.",
+  "explanation": "Es la misma derivación desde la definición de CDF que en el Caso II, al revés.",
+  "trap": null,
+  "source": "S11 (06 p.16–17, \"Proof\")"
+ },
+ {
+  "id": "b-M9-001",
+  "module": "M9",
+  "concepts": [
+   "pf-hat-random"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "El $\\hat P_{failure}$ de una corrida de Monte Carlo crudo con $N = 10^6$ es un número determinístico: con otra semilla debe dar exactamente lo mismo.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\hat P_{failure} = K/N$ es un estadístico (función de la muestra), así que es una VA: $K \\sim B(N, P_f)$. Lo determinístico es $P_f$.",
+  "trap": "\"This is a very important perspective… Of course, the probability failure is not a random variable.\"",
+  "source": "S12 29:12 (repetido ≥4 veces)"
+ },
+ {
+  "id": "b-M9-002",
+  "module": "M9",
+  "concepts": [
+   "pf-hat-random",
+   "mc-indicator"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "En Monte Carlo crudo, ¿cuáles son variables aleatorias? Marca todas.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "El contador de fallas $K$"
+   },
+   {
+    "id": "b",
+    "text": "$\\hat P_{failure} = K/N$"
+   },
+   {
+    "id": "c",
+    "text": "$P_f$"
+   },
+   {
+    "id": "d",
+    "text": "El c.o.v. muestral $\\hat\\delta_{\\hat P}(N)$"
+   },
+   {
+    "id": "e",
+    "text": "$E[\\hat P_{failure}]$"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Todo lo que se calcula con la muestra es un estadístico (aleatorio). $P_f$ y $E[\\hat P_{failure}] = P_f$ son números fijos.",
+  "trap": null,
+  "source": "S12 00:00 (06 p.39–46)"
+ },
+ {
+  "id": "b-M9-003",
+  "module": "M9",
+  "concepts": [
+   "mc-required-n",
+   "mc-cov"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "¿Cuántas muestras de CMC hacen falta para estimar $P_f \\approx 10^{-3}$ con $\\delta = 5\\%$?",
+  "choices": null,
+  "answer": 399600.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$N = \\frac{1 - P_f}{P_f\\,\\delta^2} = \\frac{0.999}{10^{-3}(0.0025)} \\approx 4.00\\times10^{5} \\approx 4\\times10^5$. Con $\\delta = 1\\%$ serían ≈ $10^7$.",
+  "trap": null,
+  "source": "S12 ≈0:58 (06 p.47)"
+ },
+ {
+  "id": "b-M9-004",
+  "module": "M9",
+  "concepts": [
+   "mc-required-n",
+   "beta-pf"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Objetivo $\\beta = 4$. Con la regla del profesor para $\\delta = 0.1$, ¿cuántas muestras de CMC hacen falta? (Puedes usar la fórmula exacta.)",
+  "choices": null,
+  "answer": 3157340.0,
+  "tolerance": {
+   "rel": 0.06
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$. $N \\approx 100/P_f \\approx 3.16\\times10^{6}$ (≈ $3\\times10^6$). \"I have this kind of rule of thumb in my head… 100 over probability failure.\"",
+  "trap": null,
+  "source": "S12 ≈1:02"
+ },
+ {
+  "id": "b-M9-005",
+  "module": "M9",
+  "concepts": [
+   "mc-cov",
+   "mc-required-n"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un estudiante reporta $\\hat P_f = 2\\times10^{-4}$ con $N = 10^4$ (es decir, $K = 2$). ¿c.o.v. del estimador?",
+  "choices": null,
+  "answer": 0.707036,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\delta \\approx \\sqrt{\\frac{1 - \\hat P_f}{N\\hat P_f}} = \\sqrt{0.9998/2} \\approx 0.707 \\approx 1/\\sqrt K$. Inaceptable: para $\\delta = 0.1$ harían falta $N \\approx 100/P_f = 5\\times10^{5}$ (\"please go back\").",
+  "trap": null,
+  "source": "S12 (ideas de examen #3)"
+ },
+ {
+  "id": "b-M9-006",
+  "module": "M9",
+  "concepts": [
+   "mc-cov"
+  ],
+  "archetype": "A10",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "Se pasa de $N = 10^4$ a $N = 10^6$ muestras. ¿Por qué factor se divide el c.o.v. de $\\hat P_f$?",
+  "choices": null,
+  "answer": 10.0,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\delta \\propto 1/\\sqrt N$: $\\sqrt{100} = 10$. \"That's what something we need to remember.\"",
+  "trap": "Responder 100: el c.o.v. baja con la raíz de N.",
+  "source": "S12 1:31:02 (≈2:02)"
+ },
+ {
+  "id": "b-M9-007",
+  "module": "M9",
+  "concepts": [
+   "mc-nonmonotone"
+  ],
+  "archetype": "A12",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Al aumentar $N$ de $10^4$ a $10^5$, el $\\hat P_f$ de una corrida queda siempre más cerca del valor verdadero.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La convergencia no es monótona: con $N + 1$ puede empeorar. Lo que baja con $N$ es la **varianza** (la dispersión entre corridas).",
+  "trap": null,
+  "source": "S12 29:08 (pregunta de un estudiante)"
+ },
+ {
+  "id": "b-M9-008",
+  "module": "M9",
+  "concepts": [
+   "abs-vs-rel-error",
+   "beta-pf"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Un artículo propone un método con error absoluto de $10^{-5}$ en $P_f$ y concluye que es \"muy preciso\". Si el caso tiene $\\beta = 4$, ¿error **relativo**? (Como fracción.)",
+  "choices": null,
+  "answer": 0.315744,
+  "tolerance": {
+   "rel": 0.03
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$: $10^{-5}/3.17\\times10^{-5} \\approx 0.32$, es decir ≈ 32%. Con $P_f$ pequeña hay que mirar el error relativo (o el c.o.v.).",
+  "trap": "\"It is not… if we consider the relative error.\"",
+  "source": "S12 ≈0:52"
+ },
+ {
+  "id": "b-M9-009",
+  "module": "M9",
+  "concepts": [
+   "mc-original-space"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Para hacer Monte Carlo crudo, primero hay que transformar las variables al espacio normal estándar.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "CMC muestrea directamente de $f_{\\mathbf X}$ en el espacio original. \"Don't bother.\" El espacio $\\mathbf U$ solo se usa en métodos avanzados (p. ej. IS alrededor de $\\mathbf u^*$).",
+  "trap": null,
+  "source": "S12 ≈0:20"
+ },
+ {
+  "id": "b-M9-010",
+  "module": "M9",
+  "concepts": [
+   "mc-cost-lsf",
+   "mc-required-n"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$P_f \\approx 10^{-4}$ y cada evaluación de $g$ es un modelo de EF de 30 s. Con la regla $N \\approx 100/P_f$, ¿cuántos **días** de cómputo?",
+  "choices": null,
+  "answer": 347.222,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": "días",
+  "modelAnswer": null,
+  "explanation": "$N = 10^6$ → $3\\times10^7$ s ≈ 347 días. El costo está en evaluar $g$, no en generar números aleatorios.",
+  "trap": null,
+  "source": "S12 1:04:01; S13 (08 p.2)"
+ },
+ {
+  "id": "b-M9-011",
+  "module": "M9",
+  "concepts": [
+   "mc-ci"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "CMC con $K = 100$ fallas en $N = 10^6$ muestras. ¿Intervalo de confianza del 95% aproximado para $P_f$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$[0.99, 1.01]\\times10^{-4}$"
+   },
+   {
+    "id": "b",
+    "text": "$[0.80, 1.20]\\times10^{-4}$"
+   },
+   {
+    "id": "c",
+    "text": "$[0, 2]\\times10^{-4}$"
+   },
+   {
+    "id": "d",
+    "text": "$[0.9, 1.1]\\times10^{-3}$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\hat P_f = 10^{-4}$, $\\hat\\delta \\approx 1/\\sqrt{K} = 0.1$; IC $\\approx \\hat P_f(1 \\pm 1.96\\hat\\delta)$. 100 fallas ↔ $\\delta = 0.1$.",
+  "trap": null,
+  "source": "S12 (06 p.50)"
+ },
+ {
+  "id": "b-M9-012",
+  "module": "M9",
+  "concepts": [
+   "method-comparison"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Cuál de estos métodos **no** da sensibilidades como subproducto?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "FOSM"
+   },
+   {
+    "id": "b",
+    "text": "FORM"
+   },
+   {
+    "id": "c",
+    "text": "SORM"
+   },
+   {
+    "id": "d",
+    "text": "Monte Carlo crudo"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "CMC solo cuenta fallas: no tiene gradiente ni punto de diseño. A cambio es \"super robust\", no linealiza ni transforma, y sirve de referencia para los demás.",
+  "trap": null,
+  "source": "S12 2:06:06 (06 p.70)"
+ },
+ {
+  "id": "b-M9-013",
+  "module": "M9",
+  "concepts": [
+   "method-comparison",
+   "mc-cov"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "La tasa de convergencia de CMC ($\\delta \\propto 1/\\sqrt N$) no depende del número de variables aleatorias.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\delta = \\sqrt{(1 - P_f)/(NP_f)}$ solo depende de $N$ y $P_f$. FORM pierde precisión en alta dimensión y SORM necesita $n - 1$ curvaturas.",
+  "trap": null,
+  "source": "S11 (06 p.2); S12"
+ },
+ {
+  "id": "b-M9-014",
+  "module": "M9",
+  "concepts": [
+   "mc-unbiased-consistent"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "12 estudiantes corren CMC con semillas distintas y obtienen 12 valores de $\\hat P_f$. \"None of you got it correct\", pero el promedio de los 12 se acerca a $P_f$. ¿Qué propiedad describe esto?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Insesgadez: $E[\\hat P_f] = P_f$"
+   },
+   {
+    "id": "b",
+    "text": "Consistencia: $\\mathrm{Var}[\\hat P_f] \\to 0$ con $N \\to \\infty$"
+   },
+   {
+    "id": "c",
+    "text": "Invariancia"
+   },
+   {
+    "id": "d",
+    "text": "Convergencia monótona"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Insesgado: en promedio acierta. Consistente: cada corrida se acerca al valor verdadero cuando $N$ crece ($\\mathrm{Var} = P_f(1 - P_f)/N$).",
+  "trap": null,
+  "source": "S12 ≈0:43"
+ },
+ {
+  "id": "b-M9-015",
+  "module": "M9",
+  "concepts": [
+   "method-comparison",
+   "mc-unbiased-consistent"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Un estudiante preguntó: ¿cómo se valida en la práctica un resultado de confiabilidad (p. ej. un $P_f = 10^{-5}$ de FORM)?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- No se puede validar con ensayos físicos: hay una sola realización (una vida de la estructura).\n- La referencia más cercana a la \"verdad\" es la **simulación de Monte Carlo** con $N$ suficiente y su c.o.v. reportado: FORM, SORM, IS y subset se comparan contra ella.\n- Pero es \"verdad\" solo respecto del modelo probabilístico de entrada: si las distribuciones son erróneas, el MCS también.",
+  "explanation": "Respuesta del profesor en el descanso de S12.",
+  "trap": null,
+  "source": "S12 ≈1:12–1:16"
+ },
+ {
+  "id": "b-M9-016",
+  "module": "M9",
+  "concepts": [
+   "mc-indicator"
+  ],
+  "archetype": "A5",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Cuál es el estimador de Monte Carlo crudo?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\hat P_{failure} = \\frac1N\\sum I(\\mathbf x_i)$ con $I = 1$ si $g(\\mathbf x_i) \\le 0$ y $0$ si no; es decir, $K/N$"
+   },
+   {
+    "id": "b",
+    "text": "$\\hat P_{failure} = \\frac1N\\sum I(\\mathbf x_i)$ con $I = 1$ si $g(\\mathbf x_i) > 0$"
+   },
+   {
+    "id": "c",
+    "text": "$\\hat P_{failure} = \\Phi(-\\bar g/s_g)$ con la media y la desviación muestrales de $g$"
+   },
+   {
+    "id": "d",
+    "text": "$\\hat P_{failure} = \\frac1N\\sum f_{\\mathbf X}(\\mathbf x_i)$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La indicadora cambia el dominio de integración a todo el espacio: $P_f = \\int I(\\mathbf x)f_{\\mathbf X}(\\mathbf x)\\,d\\mathbf x = E[I(\\mathbf X)]$, que se estima con la media muestral.",
+  "trap": "(c) es un Cornell muestral, no Monte Carlo.",
+  "source": "S12 (06 p.39–40)"
+ },
+ {
+  "id": "b-M9-017",
+  "module": "M9",
+  "concepts": [
+   "pf-hat-random",
+   "mc-required-n",
+   "mc-cov"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Una estudiante corre CMC con $N = 100$ para un problema con $\\beta \\approx 4$, obtiene $K = 0$ y concluye que $P_f = 0$. Comenta.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- $\\hat P_f = 0$ es una realización del estimador (aleatorio), no la $P_f$ (determinística).\n- Con $P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$, el número esperado de fallas es $NP_f \\approx 0.0032$: lo normal es $K = 0$ ($P[K = 0] \\approx 0.997$).\n- El c.o.v. $\\approx 1/\\sqrt{NP_f}$ es enorme; para $\\delta = 0.1$ harían falta $N \\approx 100/P_f \\approx 3\\times10^6$. Hay que reportar el c.o.v. y la convergencia.",
+  "explanation": "En el ejemplo de clase $P[X \\le -4]$, con $N = 100$ el estimador daba 0 y la convergencia llegaba hacia $10^7$ muestras.",
+  "trap": null,
+  "source": "S12 (06 p.53)"
+ },
+ {
+  "id": "b-M10-001",
+  "module": "M10",
+  "concepts": [
+   "common-antithetic"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Quieres estimar por muestreo la **diferencia** media entre el cortante de un muro según el modelo de norma ($X_1$) y según un modelo de EF ($X_2$): $E[X_1 - X_2]$. ¿Qué técnica reduce la varianza?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Variables antitéticas: $U_2 = 1 - U_1$"
+   },
+   {
+    "id": "b",
+    "text": "Variables comunes: $U_2 = U_1$"
+   },
+   {
+    "id": "c",
+    "text": "Muestrear $U_1$ y $U_2$ independientes"
+   },
+   {
+    "id": "d",
+    "text": "Importance sampling"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\mathrm{Var}[X_1 - X_2] = \\mathrm{Var}_1 + \\mathrm{Var}_2 - 2\\mathrm{Cov}$: con números comunes la covarianza es positiva y la varianza baja; la media no cambia. Las antitéticas ($\\mathrm{Cov} < 0$) son para **sumas**.",
+  "trap": "La diapositiva 06 p.60 asocia las antitéticas a la diferencia: en clase dijo lo contrario.",
+  "source": "S12 (06 p.59–60)"
+ },
+ {
+  "id": "b-M10-002",
+  "module": "M10",
+  "concepts": [
+   "control-variates"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Una variable de control $C$ (modelo barato de norma, con $E[C]$ conocida) tiene $\\rho_{XC} = 0.9$ con el estimador $X$ del modelo de EF. ¿Mínimo $\\mathrm{Var}[X_C]/\\mathrm{Var}[X]$ posible?",
+  "choices": null,
+  "answer": 0.19,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\gamma^* = \\mathrm{Cov}[X, C]/\\mathrm{Var}[C]$: $\\mathrm{Var}[X_C] = (1 - \\rho^2)\\mathrm{Var}[X] = 0.19\\,\\mathrm{Var}[X]$. Es la idea de la confiabilidad bifidelidad.",
+  "trap": null,
+  "source": "S12 (06 p.61)"
+ },
+ {
+  "id": "b-M10-003",
+  "module": "M10",
+  "concepts": [
+   "is-weights",
+   "importance-sampling"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un estudiante propone: \"para ahorrar muestras, genero puntos **solo** dentro del dominio de falla y cuento la fracción que falla\". ¿Qué pasa?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Funciona: es importance sampling"
+   },
+   {
+    "id": "b",
+    "text": "Da $\\hat P_f \\approx 1$, \"very biased, very wrong\": hay que corregir con el peso $\\varphi(\\mathbf u)/h(\\mathbf u)$"
+   },
+   {
+    "id": "c",
+    "text": "Da la $P_f$ exacta con menos muestras"
+   },
+   {
+    "id": "d",
+    "text": "Da $\\hat P_f = 0$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "IS es un promedio **ponderado** de la indicadora: $\\hat P_f = \\frac1N\\sum I(\\mathbf u_i)\\varphi(\\mathbf u_i)/h(\\mathbf u_i)$, con $\\mathbf u_i \\sim h$. Sin pesos, todas las muestras fallan.",
+  "trap": null,
+  "source": "S12 ≈1:09–1:12 (descanso)"
+ },
+ {
+  "id": "b-M10-004",
+  "module": "M10",
+  "concepts": [
+   "importance-sampling",
+   "is-weights"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "En importance sampling, la densidad $h(\\mathbf u)$ puede ser cero en una parte del dominio de falla sin afectar el resultado.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Esa parte nunca se muestrea y $P_f$ se **subestima**. Remedio: mezcla defensiva $h = w\\varphi + (1 - w)h$ (\"always do background MC sampling\").",
+  "trap": null,
+  "source": "S12 (06 p.78–85)"
+ },
+ {
+  "id": "b-M10-005",
+  "module": "M10",
+  "concepts": [
+   "is-hopt"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "La densidad óptima de IS es $h^{opt}(\\mathbf u) = I(\\mathbf u)\\varphi(\\mathbf u)/P_f$. ¿Por qué no se usa?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Porque tiene varianza infinita"
+   },
+   {
+    "id": "b",
+    "text": "Porque necesita $P_f$, que es justo lo que se busca (huevo y gallina)"
+   },
+   {
+    "id": "c",
+    "text": "Porque solo vale en dos dimensiones"
+   },
+   {
+    "id": "d",
+    "text": "Porque es sesgada"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Daría varianza cero, pero es impracticable. En la práctica se aproxima, p. ej. $h = N(\\mathbf u^*, \\mathbf I)$ centrada en el punto de diseño de FORM.",
+  "trap": null,
+  "source": "S12 (06 p.80)"
+ },
+ {
+  "id": "b-M10-006",
+  "module": "M10",
+  "concepts": [
+   "importance-sampling",
+   "design-point"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Dónde conviene centrar la densidad de muestreo $h(\\mathbf u)$ de IS para un problema con $P_f$ pequeña y un solo modo de falla?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "En el origen ($\\boldsymbol\\mu_X$)"
+   },
+   {
+    "id": "b",
+    "text": "En el punto de diseño $\\mathbf u^*$ obtenido con FORM: $h = N(\\mathbf u^*, \\mathbf I)$"
+   },
+   {
+    "id": "c",
+    "text": "Lo más lejos posible del origen"
+   },
+   {
+    "id": "d",
+    "text": "Uniforme en todo el espacio"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La probabilidad se concentra cerca de $\\mathbf u^*$. Elegir $h$ es \"an ART, NO correct answer\"; con varios puntos de diseño o alta dimensión pierde eficiencia.",
+  "trap": null,
+  "source": "S12 (06 p.81–85)"
+ },
+ {
+  "id": "b-M10-007",
+  "module": "M10",
+  "concepts": [
+   "subset-simulation"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Subset simulation con probabilidad de nivel $p_s = 0.1$. ¿Cuántos niveles hacen falta aproximadamente para $P_f = 10^{-5}$?",
+  "choices": null,
+  "answer": 5,
+  "tolerance": {
+   "abs": 0.5
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P_f = P[F_1]\\prod P[F_{k+1}\\mid F_k] \\approx 0.1^5$ → unos $\\log_{10}(1/P_f) = 5$ niveles. Cada probabilidad condicional de 0.1 se estima con pocas muestras.",
+  "trap": null,
+  "source": "S12 (06 p.91–102)"
+ },
+ {
+  "id": "b-M10-008",
+  "module": "M10",
+  "concepts": [
+   "mcmc",
+   "subset-simulation"
+  ],
+  "archetype": "A9",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "¿Para qué se usa MCMC (Metropolis modificado) en subset simulation?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Para calcular el punto de diseño"
+   },
+   {
+    "id": "b",
+    "text": "Para generar muestras condicionadas al evento intermedio $F_k$, es decir de $f_{\\mathbf X}(\\mathbf x \\mid \\Omega_k)$, a partir de las semillas que ya fallaron ese nivel"
+   },
+   {
+    "id": "c",
+    "text": "Para transformar al espacio normal estándar"
+   },
+   {
+    "id": "d",
+    "text": "Para estimar las curvaturas"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Muestrear directamente de la condicional es difícil; la cadena de Markov tiene como distribución estacionaria $f_{\\mathbf X}(\\mathbf x\\mid\\Omega_k)$. Las muestras quedan correlacionadas.",
+  "trap": null,
+  "source": "S12 (06 p.96–102)"
+ },
+ {
+  "id": "b-M10-009",
+  "module": "M10",
+  "concepts": [
+   "stratified-lhs"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "El muestreo por hipercubo latino (LHS) elimina la necesidad de un $N$ grande para estimar $P_f \\approx 10^{-6}$.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "LHS es \"a little better\": reduce algo la varianza y cubre bien el espacio (útil para momentos y datos de entrenamiento), pero para $P_f$ muy pequeña sigue necesitando muchas muestras.",
+  "trap": null,
+  "source": "S12 (06 p.64–68)"
+ },
+ {
+  "id": "b-M10-010",
+  "module": "M10",
+  "concepts": [
+   "subset-simulation",
+   "mc-required-n"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Explica por qué subset simulation es mucho más barato que CMC para $P_f = 10^{-5}$.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- CMC con $\\delta = 0.1$ necesita $N \\approx 100/P_f = 10^7$ evaluaciones de $g$.\n- Subset escribe $P_f$ como producto de probabilidades condicionales de eventos anidados, cada una ≈ $p_s = 0.1$ (unos 5 niveles).\n- Una probabilidad de 0.1 se estima bien con $10^2$–$10^3$ muestras por nivel (generadas con MCMC a partir de las semillas que fallaron), así que el total es del orden de $10^3$–$10^4$ evaluaciones.",
+  "explanation": "Idea de la moneda: 10 caras seguidas = producto de diez probabilidades de 0.5, cada una fácil de estimar.",
+  "trap": null,
+  "source": "S12 (06 p.91–94)"
+ },
+ {
+  "id": "b-M11-001",
+  "module": "M11",
+  "concepts": [
+   "bayes-discrete"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Moneda con $\\theta = P[H] \\in \\{0.7, 0.5, 0.3\\}$, priors iguales (1/3). Se observa $E = \\{H, H, T, H\\}$. ¿$P[\\theta = 0.7 \\mid E]$?",
+  "choices": null,
+  "answer": 0.558329,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Verosimilitud $\\theta^3(1-\\theta)$: $0.1029$, $0.0625$, $0.0189$. Normalizando: 0.5583, 0.3391, 0.1026. Los datos favorecen una moneda cargada a caras.",
+  "trap": null,
+  "source": "S13 (07 p.22–23)"
+ },
+ {
+  "id": "b-M11-002",
+  "module": "M11",
+  "concepts": [
+   "bayes-recursive"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Actualizar con las cuatro observaciones a la vez (lote) o una a una (recursivo, usando cada posterior como nuevo prior) da el mismo posterior, sin importar el orden de las observaciones.",
+  "choices": null,
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con datos s.i. dado $\\theta$, la verosimilitud es un producto. El recursivo permite actualizar en línea, a medida que llegan los datos.",
+  "trap": "La diapositiva 07 p.25 dice 0.5094 tras dos caras: lo correcto es 49/83 = 0.5904.",
+  "source": "S13 (07 p.24–28)"
+ },
+ {
+  "id": "b-M11-003",
+  "module": "M11",
+  "concepts": [
+   "zero-prior"
+  ],
+  "archetype": "A2",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Prior $P[\\theta = 0.5] = 1$ y $0$ para los demás valores. Se observan 10 caras seguidas. ¿Posterior de $\\theta = 0.5$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Baja casi a 0"
+   },
+   {
+    "id": "b",
+    "text": "Queda en 1: un prior cero es irreversible"
+   },
+   {
+    "id": "c",
+    "text": "0.5"
+   },
+   {
+    "id": "d",
+    "text": "No se puede calcular"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Posterior ∝ verosimilitud × prior: lo que tiene prior 0 queda en 0 con cualquier dato. \"We cannot learn what we have ruled out.\" Mejor ser abierto (p. ej. 0.9999 y no 1).",
+  "trap": null,
+  "source": "S13 ≈56 min (07 p.29)"
+ },
+ {
+  "id": "b-M11-004",
+  "module": "M11",
+  "concepts": [
+   "bayes-discrete",
+   "existing-structures-updating"
+  ],
+  "archetype": "A10",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "Grado del acero de unas barras: $f_y \\sim N(\\theta, 20^2)$ MPa con $\\theta \\in \\{300, 350, 400\\}$ y prior $\\{0.3, 0.5, 0.2\\}$. Dos ensayos dan 360 y 370 MPa. ¿$P[\\theta = 350 \\mid \\text{datos}]$?",
+  "choices": null,
+  "answer": 0.968184,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Verosimilitud $\\propto \\exp[-\\sum(x_i - \\theta)^2/800]$ (la constante se cancela). Posterior ≈ $2.6\\times10^{-5}$, 0.968, 0.032: \"only after two testing… you alter your belief completely\".",
+  "trap": "Usar $2\\sigma = 40$ en lugar de $2\\sigma^2 = 800$.",
+  "source": "S13 (07 p.30–31)"
+ },
+ {
+  "id": "b-M11-005",
+  "module": "M11",
+  "concepts": [
+   "conjugate-normal"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Resistencia de un prisma de mampostería: un ensayo da $x = 20$ MPa, con $\\sigma = 4$ MPa conocida. Prior de la media: $N(18, 5^2)$. ¿Media posterior $\\mu''$?",
+  "choices": null,
+  "answer": 19.2195,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": "MPa",
+  "modelAnswer": null,
+  "explanation": "$\\mu'' = \\frac{\\sigma'^2\\bar x + (\\sigma^2/n)\\mu'}{\\sigma'^2 + \\sigma^2/n} = \\frac{25(20) + 16(18)}{41} \\approx 19.22$ MPa; $\\sigma''^2 = \\frac{25 \\cdot 16}{41} \\approx 9.76$. Cada fuente pesa con la varianza de la **otra**.",
+  "trap": "Ponderar al revés (con la propia varianza).",
+  "source": "S13 (07 p.52–54)"
+ },
+ {
+  "id": "b-M11-006",
+  "module": "M11",
+  "concepts": [
+   "predictive",
+   "conjugate-normal"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Prisma de mampostería con $\\sigma = 4$ MPa conocida. Tras un ensayo, el posterior de la media es $N(\\mu'' \\approx 19.22, \\sigma''^2 \\approx 9.76)$ MPa. ¿Desviación estándar de la **predictiva** $\\tilde\\sigma$ para la resistencia de un prisma nuevo?",
+  "choices": null,
+  "answer": 5.07505,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": "MPa",
+  "modelAnswer": null,
+  "explanation": "$\\tilde\\sigma^2 = \\sigma^2 + \\sigma''^2 = 16 + 9.76$ → $\\tilde\\sigma \\approx 5.08$ MPa > 4: la incertidumbre de la media se suma a la variabilidad propia.",
+  "trap": "Dar $\\sigma''$ (incertidumbre de la media) en lugar de la predictiva.",
+  "source": "S13 (07 p.52–55)"
+ },
+ {
+  "id": "b-M11-007",
+  "module": "M11",
+  "concepts": [
+   "qq-plot",
+   "distribution-fitting"
+  ],
+  "archetype": "A12",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Un estudiante preguntó cómo se construye un gráfico Q-Q. ¿Qué es correcto?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Se grafica el histograma contra la PDF ajustada"
+   },
+   {
+    "id": "b",
+    "text": "Se ordenan los datos $x_{(i)}$, se les asigna $p_i \\approx (i - 0.5)/n$, se calcula el cuantil teórico $q_{(i)} = F^{-1}(p_i)$ y se grafican los pares; una línea recta indica buen ajuste"
+   },
+   {
+    "id": "c",
+    "text": "Se grafica $x_i$ contra $i$"
+   },
+   {
+    "id": "d",
+    "text": "Se grafica la CDF empírica contra la PDF"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Para la lognormal se usa $\\ln x$ contra cuantiles normales. \"Don't just… trust your eyes\" con un histograma.",
+  "trap": null,
+  "source": "S13 ≈1:30 (descanso; 07 p.7–10)"
+ },
+ {
+  "id": "b-M11-008",
+  "module": "M11",
+  "concepts": [
+   "mle"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En máxima verosimilitud, $L(\\theta) = \\prod f_X(x_i; \\theta)$. Un estudiante preguntó: ¿la independencia de $x_1, \\dots, x_n$ se supone o se demuestra? ¿Y por qué se usa $\\log L$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Se demuestra con los datos; el log es obligatorio por definición"
+   },
+   {
+    "id": "b",
+    "text": "Se supone por el muestreo aleatorio (i.i.d.: realizaciones independientes de la misma población); el log convierte el producto en suma, más fácil de maximizar"
+   },
+   {
+    "id": "c",
+    "text": "No hace falta independencia; el log es para que L sea positiva"
+   },
+   {
+    "id": "d",
+    "text": "Se supone normalidad; el log linealiza la normal"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"Same distribution\" no es dependencia: cada dato es una realización independiente de la misma $X$. $\\max L \\Leftrightarrow \\max\\sum\\log f$.",
+  "trap": null,
+  "source": "S13 37:23"
+ },
+ {
+  "id": "b-M11-009",
+  "module": "M11",
+  "concepts": [
+   "prob-vs-stats"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Qué distingue probabilidad de estadística, según el curso?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Son lo mismo con otro nombre"
+   },
+   {
+    "id": "b",
+    "text": "Probabilidad: del modelo a los datos (p. ej. simulación); estadística: de los datos al modelo (inferencia)"
+   },
+   {
+    "id": "c",
+    "text": "Probabilidad usa datos; estadística usa modelos"
+   },
+   {
+    "id": "d",
+    "text": "La estadística solo trata variables discretas"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La simulación genera datos desde un modelo; la inferencia (ajuste, MoM, MLE, Bayes) vuelve de los datos al modelo.",
+  "trap": null,
+  "source": "S13 (07 p.2–5)"
+ },
+ {
+  "id": "b-M11-010",
+  "module": "M11",
+  "concepts": [
+   "existing-structures-updating",
+   "bayes-discrete"
+  ],
+  "archetype": "A6",
+  "difficulty": 3,
+  "type": "short",
+  "prompt": "La evaluación de un puente existente con las distribuciones de diseño de $f'_c$ y $f_y$ da $\\beta = 2.8$, por debajo del objetivo 3.0. El profesor diría que eso no justifica todavía reemplazarlo. ¿Por qué y qué harías?",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- En una estructura **existente**, $f'_c$ y $f_y$ ya son fijos (desconocidos pero determinísticos). Las distribuciones de diseño (prior) reflejan la incertidumbre de una estructura aún no construida.\n- Ensayar núcleos y probetas y **actualizar** las distribuciones con Bayes (posterior/predictiva).\n- Recalcular $\\beta$ con los modelos actualizados: la incertidumbre baja y $\\beta$ puede superar el objetivo, evitando un reemplazo innecesario.",
+  "explanation": "\"That's a big difference. For design, you don't know… but not for existing one.\"",
+  "trap": null,
+  "source": "S13 ≈1:00"
+ },
+ {
+  "id": "b-M11-011",
+  "module": "M11",
+  "concepts": [
+   "conjugate-normal",
+   "zero-prior"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un estudiante preguntó: si tenemos muchísimos datos de monitoreo, ¿sigue sirviendo Bayes?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "No: con muchos datos Bayes da resultados erróneos"
+   },
+   {
+    "id": "b",
+    "text": "Sí, pero con muchos datos los datos dominan el posterior; Bayes combina datos y opinión experta, y un prior fuerte necesita más datos para cambiar"
+   },
+   {
+    "id": "c",
+    "text": "Sí, y el prior siempre domina"
+   },
+   {
+    "id": "d",
+    "text": "Solo si los datos son normales"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "En el conjugado normal, $\\sigma''^2 = 1/(1/\\sigma'^2 + n/\\sigma^2)$: al crecer $n$, el peso del prior desaparece. Bayes es fusión de información.",
+  "trap": null,
+  "source": "S13 ≈1:35"
+ },
+ {
+  "id": "b-M11-012",
+  "module": "M11",
+  "concepts": [
+   "gof-aic"
+  ],
+  "archetype": "A9",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "Entre varias distribuciones ajustadas a los mismos datos, se prefiere la de **mayor** AIC.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Menor AIC/BIC es mejor. En el ejemplo de clase, la lognormal tenía el menor AIC y la normal el mayor; KS con p-valor ≈ 0 rechaza la normal.",
+  "trap": null,
+  "source": "S13 (07 p.10)"
+ },
+ {
+  "id": "b-M12-001",
+  "module": "M12",
+  "concepts": [
+   "target-reference-period"
+  ],
+  "archetype": "A11",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Para el **mismo nivel de confiabilidad**, ¿qué $\\beta$ objetivo es mayor: el anual (periodo de referencia de 1 año) o el de 50 años?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "El de 50 años"
+   },
+   {
+    "id": "b",
+    "text": "El anual"
+   },
+   {
+    "id": "c",
+    "text": "Son iguales: la confiabilidad no depende del periodo"
+   },
+   {
+    "id": "d",
+    "text": "Depende del material"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "En 50 años hay más oportunidades de falla: $P_{f,50} \\approx 1 - (1 - P_{f,1})^{50} > P_{f,1}$ → $\\beta_{50} < \\beta_1$. ISO (ULS): 4.7 anual ↔ 3.8 a 50 años.",
+  "trap": "\"This concept we need to be clear… which reliability is going to be higher, one year… or 50 year.\"",
+  "source": "S13 ≈1:52 (pregunta anunciada)"
+ },
+ {
+  "id": "b-M12-002",
+  "module": "M12",
+  "concepts": [
+   "uls-vs-sls"
+  ],
+  "archetype": "A11",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "¿Qué $\\beta$ objetivo es mayor, el de estado límite último (ULS) o el de servicio (SLS)? ¿Por qué?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "SLS, porque se revisa más a menudo"
+   },
+   {
+    "id": "b",
+    "text": "ULS, porque las consecuencias de la falla son mucho mayores (razonamiento basado en riesgo)"
+   },
+   {
+    "id": "c",
+    "text": "Son iguales: 3.5 para ambos"
+   },
+   {
+    "id": "d",
+    "text": "Depende solo del periodo de referencia"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "ISO: ULS 4.7 vs SLS irreversible 2.9 (anuales). Usar $\\beta$ de ULS (3.5–4) para servicio es \"absolutely wrong\".",
+  "trap": null,
+  "source": "S13 ≈1:52; 2:07:22"
+ },
+ {
+  "id": "b-M12-003",
+  "module": "M12",
+  "concepts": [
+   "target-reference-period",
+   "beta-pf"
+  ],
+  "archetype": "A11",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Objetivo anual de ULS $\\beta_1 = 4.7$. Suponiendo años s.i., ¿qué $\\beta_{50}$ (periodo de 50 años) representa el **mismo** nivel? Usa $P_{f,50} = 1 - (1 - \\Phi(-4.7))^{50}$ y $\\beta_{50} = -\\Phi^{-1}(P_{f,50})$.",
+  "choices": null,
+  "answer": 3.82631,
+  "tolerance": {
+   "rel": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Phi(-4.7) \\approx 1.30\\times10^{-6}$ por año; $P_{f,50} \\approx 50P_{f,1} \\approx 6.50\\times10^{-5}$; $\\beta_{50} \\approx 3.83$ ≈ 3.8, el valor de ISO para 50 años. Menor que 4.7, como debe ser. (Para SLS: $\\beta_1 = 2.9$ → $\\beta_{50} \\approx 1.35$; la tabla da 1.5.)",
+  "trap": null,
+  "source": "S13 (09 p.21)"
+ },
+ {
+  "id": "b-M12-004",
+  "module": "M12",
+  "concepts": [
+   "target-reference-period"
+  ],
+  "archetype": "A11",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "La norma A pide $\\beta = 3.8$ para 50 años y la norma B pide $\\beta = 4.7$ anual. Por lo tanto, B exige una confiabilidad mucho mayor que A.",
+  "choices": null,
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Son aproximadamente el mismo nivel: $\\beta_1 = 4.7$ equivale a $\\beta_{50} \\approx 3.83$. Para comparar $\\beta$ hay que usar el mismo periodo de referencia.",
+  "trap": "Comparar índices con periodos de referencia distintos.",
+  "source": "S13 ≈1:52 (disfraz de la pregunta anunciada)"
+ },
+ {
+  "id": "b-M12-005",
+  "module": "M12",
+  "concepts": [
+   "risk-vs-reliability"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Dos escenarios de falla de un puente: colapso con $P_1 = 10^{-3}$ y costo $C_1 = 5\\times10^6$; daño reparable con $P_2 = 10^{-2}$ y costo $C_2 = 2\\times10^5$. ¿Riesgo total?",
+  "choices": null,
+  "answer": 7000.0,
+  "tolerance": {
+   "rel": 0.005
+  },
+  "unit": "unidades monetarias",
+  "modelAnswer": null,
+  "explanation": "Riesgo $= \\sum P_iC_i = 5000 + 2000 = 7000$. El riesgo combina probabilidad **y** consecuencia; la confiabilidad ($1 - P_f$) solo la probabilidad. \"Actually they are different.\"",
+  "trap": null,
+  "source": "S13 ≈1:47 (09 p.10)"
+ },
+ {
+  "id": "b-M12-006",
+  "module": "M12",
+  "concepts": [
+   "factored-loads-effect"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "El formato de diseño debe ser \"resistencia factorizada ≥ ...\". ¿Qué va a la derecha cuando el análisis es **no lineal**?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "El efecto de las cargas factorizadas: $S(\\gamma_1Q_1, \\gamma_2Q_2, \\dots)$"
+   },
+   {
+    "id": "b",
+    "text": "Los efectos de carga factorizados: $\\gamma_1S(Q_1) + \\gamma_2S(Q_2) + \\dots$"
+   },
+   {
+    "id": "c",
+    "text": "Da igual: siempre coinciden"
+   },
+   {
+    "id": "d",
+    "text": "La carga media sin factores"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"Effect of factored loads, not factored load effects.\" Solo coinciden si el análisis es lineal; si no, $S(\\gamma Q) \\ne \\gamma S(Q)$.",
+  "trap": "\"This aspect is not very clear in the design code… this is what I want to emphasize.\"",
+  "source": "S13 2:07:29 (≈2:12)"
+ },
+ {
+  "id": "b-M12-007",
+  "module": "M12",
+  "concepts": [
+   "reliability-consistency",
+   "code-calibration"
+  ],
+  "archetype": "A2",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Una norma calibrada da $\\beta = 3.5$, 4.0, 7.9 y 9.6 en cuatro situaciones de diseño (objetivo 3.5). ¿Es una buena norma?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sí: todos los β cumplen el objetivo"
+   },
+   {
+    "id": "b",
+    "text": "No: la confiabilidad es inconsistente y 7.9–9.6 es antieconómico; \"conservative design does not really mean good design\""
+   },
+   {
+    "id": "c",
+    "text": "Sí, cuanto más alto el β mejor"
+   },
+   {
+    "id": "d",
+    "text": "No, porque 3.5 es demasiado bajo"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Atributos deseables: simplicidad, **consistencia** de la confiabilidad (poca dispersión alrededor del objetivo), optimalidad y adaptabilidad. La calibración minimiza $\\sum w_k(\\beta_k - \\beta_0)^2$.",
+  "trap": null,
+  "source": "S13 2:07:29 (≈2:16)"
+ },
+ {
+  "id": "b-M12-008",
+  "module": "M12",
+  "concepts": [
+   "code-calibration",
+   "calibration-vs-evaluation"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "¿Cuál es la idea del método de optimización para calibrar una norma $\\phi R_n \\ge \\sum\\gamma_iS_i$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Elegir $\\phi$ y $\\gamma_i$ que maximicen $\\beta$"
+   },
+   {
+    "id": "b",
+    "text": "$\\min_{\\phi, \\gamma}\\sum_k w_k\\left(\\beta_k(\\phi, \\gamma) - \\beta_0\\right)^2$ sobre todas las situaciones de diseño, con $\\beta_k \\ge \\beta_{target}$"
+   },
+   {
+    "id": "c",
+    "text": "Hacer un solo análisis de confiabilidad del diseño típico"
+   },
+   {
+    "id": "d",
+    "text": "Copiar los factores de otra norma"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Calibración = problema inverso sobre un rango amplio de situaciones (relaciones viva/muerta, lugares…). Se penaliza más quedar por debajo del objetivo.",
+  "trap": null,
+  "source": "S13 (09 p.22–23, 39–45)"
+ },
+ {
+  "id": "b-M12-009",
+  "module": "M12",
+  "concepts": [
+   "code-calibration",
+   "calibration-vs-evaluation"
+  ],
+  "archetype": "A10",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Para **evaluar** una norma se consideran 4 situaciones de diseño, 3 alternativas de diseño y 2 estados límite. ¿Cuántos análisis de confiabilidad hacen falta?",
+  "choices": null,
+  "answer": 24,
+  "tolerance": {
+   "abs": 0.5
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$k \\times m \\times n = 4 \\times 3 \\times 2 = 24$. Un diseño único requiere un análisis por estado límite; evaluar una norma requiere cubrir todo su alcance.",
+  "trap": null,
+  "source": "S13 ≈2:22 (09 p.47–49)"
+ },
+ {
+  "id": "b-M12-010",
+  "module": "M12",
+  "concepts": [
+   "jcss-targets"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En la tabla de β objetivo de JCSS (ULS, anual), ¿cómo cambia $\\beta$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sube con la consecuencia de la falla y sube con el costo relativo de la medida de seguridad"
+   },
+   {
+    "id": "b",
+    "text": "Sube con la consecuencia de la falla y **baja** cuando la medida de seguridad es relativamente cara"
+   },
+   {
+    "id": "c",
+    "text": "Es 3.8 en todos los casos"
+   },
+   {
+    "id": "d",
+    "text": "Baja con la consecuencia de la falla"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Viene de un análisis costo–beneficio: p. ej. costo normal y consecuencias moderadas → 4.2 ($10^{-5}$). Por eso en sismo (incertidumbre grande, seguridad cara) se usa una clase menor.",
+  "trap": null,
+  "source": "S13 (09 p.26–28)"
+ },
+ {
+  "id": "b-M12-011",
+  "module": "M12",
+  "concepts": [
+   "iso2394-levels",
+   "risk-vs-reliability"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Según ISO 2394, ¿cuándo basta un formato **semi-probabilístico** (factores parciales)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Siempre, para cualquier estructura"
+   },
+   {
+    "id": "b",
+    "text": "Cuando las consecuencias se entienden y están en rangos normales y, además, los modos de falla y la representación de la incertidumbre se pueden estandarizar"
+   },
+   {
+    "id": "c",
+    "text": "Solo para estructuras existentes"
+   },
+   {
+    "id": "d",
+    "text": "Cuando no se conocen las consecuencias"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Informado por riesgo: caso general (maximizar beneficio con restricción de seguridad de vida). Basado en confiabilidad: consecuencias conocidas y normales ($P_f \\le P_f^{target}$). Semi-probabilístico: además, modos e incertidumbre estandarizables (normas típicas).",
+  "trap": null,
+  "source": "S13 1:39:41 (09 p.2–6)"
+ },
+ {
+  "id": "b-M12-012",
+  "module": "M12",
+  "concepts": [
+   "model-uncertainty-theta",
+   "code-calibration"
+  ],
+  "archetype": "A2",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "El modelo de cortante de la norma tiene $\\theta = R_{test}/R_{model}$ con media 1.25 y c.o.v. 0.20. Un modelo nuevo tiene media 1.00 y c.o.v. 0.10. ¿Se puede reemplazar el modelo en la norma manteniendo el mismo $\\phi$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sí: el modelo nuevo es mejor en todo"
+   },
+   {
+    "id": "b",
+    "text": "No sin un análisis de confiabilidad y, si hace falta, recalibrar $\\phi$: el sesgo del modelo viejo es un margen de seguridad oculto y el cambio puede bajar β por debajo del objetivo"
+   },
+   {
+    "id": "c",
+    "text": "Sí, siempre que $\\theta$ sea independiente de X"
+   },
+   {
+    "id": "d",
+    "text": "No, porque el c.o.v. del nuevo es menor"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Un modelo más exacto solo trae beneficio económico después de recalibrar. \"Don't do it without [a] reliability analysis.\"",
+  "trap": null,
+  "source": "S10 01:28–22:58 (proyecto)"
+ },
+ {
+  "id": "b-M12-013",
+  "module": "M12",
+  "concepts": [
+   "ai-surrogate-critique"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un sustituto de IA (regresión) del modelo de EF tiene $R^2 = 0.999$. ¿Por qué el profesor desconfía de usarlo para estimar $P_f \\approx 10^{-5}$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Porque las redes neuronales son lentas"
+   },
+   {
+    "id": "b",
+    "text": "Porque el error del sustituto no está cuantificado y pequeños errores cerca del estado límite dominan una $P_f$ pequeña; además el entrenamiento ya exige muchas corridas caras"
+   },
+   {
+    "id": "c",
+    "text": "Porque R² = 0.999 indica sobreajuste"
+   },
+   {
+    "id": "d",
+    "text": "No desconfía: R² alto basta"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "\"Be critical about what kind of probability levels you are trying to estimate.\" Puede ser aceptable para probabilidades mayores (p. ej. fragilidad) si se verifica la exactitud.",
+  "trap": null,
+  "source": "S13 ≈1:20 (08)"
+ },
+ {
+  "id": "b-M12-014",
+  "module": "M12",
+  "concepts": [
+   "pinn"
+  ],
+  "archetype": "A12",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Un estudiante preguntó si una PINN necesita datos de entrenamiento de simulaciones. ¿Respuesta del profesor?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Sí, millones de corridas de EF"
+   },
+   {
+    "id": "b",
+    "text": "No: se entrena con el residuo de la ecuación gobernante y las condiciones de borde en puntos de colocación; luego evalúa muy rápido y da gradientes (diferenciación automática) útiles para FORM"
+   },
+   {
+    "id": "c",
+    "text": "Sí, pero solo datos de ensayos físicos"
+   },
+   {
+    "id": "d",
+    "text": "No necesita ni ecuaciones ni datos"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Residual = MSE(EDO/EDP) + MSE(CB). Si en otro método se generan datos, deben cubrir el espacio (LHS / diseño de experimentos).",
+  "trap": null,
+  "source": "S13 1:26:38–1:32:27"
+ },
+ {
+  "id": "b-M12-015",
+  "module": "M12",
+  "concepts": [
+   "target-reference-period",
+   "uls-vs-sls"
+  ],
+  "archetype": "A11",
+  "difficulty": 2,
+  "type": "short",
+  "prompt": "Pregunta anunciada: \"Queremos el mismo nivel de confiabilidad. ¿Qué $\\beta$ objetivo es mayor, el anual o el de 50 años? ¿Y el de ULS o el de SLS?\" Responde y justifica en 3–4 líneas.",
+  "choices": null,
+  "answer": null,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": "- **Anual > 50 años.** En 50 años hay más oportunidades de falla: $P_{f,50} \\approx 1 - (1 - P_{f,1})^{50} \\approx 50P_{f,1}$. Ejemplo ISO: $\\beta_1 = 4.7$ ($P_{f,1} \\approx 1.3\\times10^{-6}$) ↔ $P_{f,50} \\approx 6.5\\times10^{-5}$ ↔ $\\beta_{50} \\approx 3.8$.\n- **ULS > SLS**, porque las consecuencias de la falla última son mucho mayores (decisión basada en riesgo). Usar el $\\beta$ de ULS para SLS es \"absolutely wrong\".",
+  "explanation": "\"In the final exam, I may ask you… which reliability is going to be higher, one year based on annual one or based on 50-year one.\"",
+  "trap": null,
+  "source": "S13 1:39:41 (≈1:52)"
+ },
+ {
+  "id": "b-M12-016",
+  "module": "M12",
+  "concepts": [
+   "pbee",
+   "tpt"
+  ],
+  "archetype": "A9",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "En el marco PEER de ingeniería sísmica basada en desempeño (PBEE), $IM \\to EDP \\to DM \\to DV$, ¿qué regla de probabilidad une los eslabones?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "La regla de Bayes"
+   },
+   {
+    "id": "b",
+    "text": "El teorema de probabilidad total (encadenando condicionales)"
+   },
+   {
+    "id": "c",
+    "text": "La inclusión–exclusión"
+   },
+   {
+    "id": "d",
+    "text": "La independencia de todos los eslabones"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P[DV] = \\sum\\sum\\sum P[DV\\mid DM]P[DM\\mid EDP]P[EDP\\mid IM]P[IM]$: TPT en cadena, con lo visto en las primeras semanas.",
+  "trap": null,
+  "source": "S13 (09 p.54–55)"
+ }
+]
