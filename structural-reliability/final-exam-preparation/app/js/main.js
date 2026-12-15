@@ -5,7 +5,7 @@ import * as gh from './github.js';
 import { renderSetRunner, renderResults } from './exercises.js';
 import {
   renderHome, renderExercises, renderDiagnostics, renderDiagnostic, renderStudyIndex, renderStudyModule,
-  renderTraps, renderBank, renderRichPage, renderGlossary, renderTools, renderSettings, renderStylePreview
+  renderTraps, renderBank, renderRichPage, renderGlossary, renderTools, renderSettings
 } from './pages.js';
 
 const view = document.getElementById('view');
@@ -74,7 +74,6 @@ async function route() {
     else if (p0 === 'glosario') await renderGlossary(view);
     else if (p0 === 'herramientas') renderTools(view);
     else if (p0 === 'ajustes') { renderSettings(view, ctx); }
-    else if (p0 === 'estilos') renderStylePreview(view);
     else if (p0 === 'diagnosticos') await renderDiagnostics(view);
     else if (p0 === 'diagnostico') await renderDiagnostic(view, p1);
     else view.innerHTML = '<div class="card"><h1>No encontrado</h1><a href="#/">Ir al inicio</a></div>';

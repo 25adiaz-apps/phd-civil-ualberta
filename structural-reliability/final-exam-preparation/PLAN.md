@@ -826,6 +826,7 @@ final-exam-preparation/
 | 2 | Idioma | **Todo en español**, con la notación y los nombres de métodos del profesor (§10.3). |
 | 3 | Hoja resumen | **Permitida** en el final: la guía es un entregable central (F2). |
 | 4 | Procedimiento | **Las tres opciones**: lienzo, foto del papel y texto (§10.1). |
+| 6 | Diseño visual (15-dic, definitivo) | Fondo blanco (oscuro: #0f1115). **Pocos colores**: grises + **un solo acento azul** (#1f6feb / oscuro #58a6ff) para botones, enlaces, ideas clave, consejos y preguntas; **rojo solo** para trampas, erratas y errores; **verde solo** para aciertos. Secciones: **título grande + línea** (sin bandas de color). Conceptos teóricos: tarjeta blanca con borde. Demás cajas: fondo suave (gris, azul o rojo) + etiqueta de texto con su emoji. Letra igual. Todo está en `app/css/app.css`; no agregar colores nuevos. |
 | 5 | Archivos originales (`files/`) | No se suben: van en el `.gitignore` de la carpeta. sessions.zip pesa 51 MB y el parcial tiene nombre y nota. |
 
 Pendientes: ninguna.
