@@ -12,13 +12,21 @@
 ## Correcciones pendientes en secciones ya hechas
 - Orden de trabajo: primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
 
-1. Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elige la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12.
-2. Sección 12.2 (b), peor medición de cada ventana: no es comparable, porque usa la falsa alarma de una medición con el peor valor de 4 horas. Corrección: calcular la falsa alarma por ventana con el entrenamiento (fracción de ventanas de 4 h cuya peor medición tiene alarma) y P[A | D] por ventana con el bloque con daño, y repetir el caso con esos valores. Si no se hace, quitar el caso y su limitación.
-3. Sección 11, resultado principal. Decisión del usuario: opción A, la falsa alarma real del verano de prueba (6.17 % al 5 %; 3.40 % al 1 %). Agregar al inicio de la sección 11, antes de los resultados, la regla: "el resultado principal de P[D | A] usa la falsa alarma real del bloque de prueba con condiciones parecidas a las del bloque con daño: el verano de prueba (julio y agosto, en calor; el bloque con daño va de 14 a 41.5 °C)".
+1. **Hecha.** Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elegía la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12. Qué cambió:
+   - Regla nueva: la separación más corta (1, 4, 6, 8, 12 o 24 h) con la que la recursión en el entrenamiento sin el episodio (T_pav ≥ 0 °C, desde P_0 = 1 %, del 10.11.1997 al 14.07.1998) nunca llega a P_k(D) ≥ 50 %, con la falsa alarma real del verano (resultado principal) y en los dos niveles. Decisión del usuario: solo con la del verano, porque con las cuatro ninguna separación cumplía (con la supuesta al 1 %, la primera medición del entrenamiento, que tiene alarma, ya da 50.02 %).
+   - Separación elegida: 6 h (antes 4 h). Con 4 h, el entrenamiento llega a 90.8 % al 5 % el 12.12.1997, justo después del episodio; con 6 h, máximo de 38.7 % al 5 % y 22.8 % al 1 % (Tabla 42). Comprobación en el invierno y el verano de prueba: máximo de 0.023 %, sin inspección (Tabla 43, nueva).
+   - Agrupamiento de alarmas (Tabla 44): primero en el entrenamiento (al 5 %, 17.7 % de alarma después de una alarma frente a 6.0 % con 1 h; 12.1 % frente a 6.2 % con 6 h) y los bloques de prueba como comprobación.
+   - Figuras 19 y 20: ahora P_k(D) en el entrenamiento por separación.
+   - 11.3, 11.4, sección 12 y sección 13 con 6 h. Con daño, P_k(D) llega a 50 % a las 16 h (5 %) y 23 h (1 %) con la falsa alarma del verano (antes, con 4 h, 10 y 14 h).
+   - Sección 12: la columna "Separación según 11.2" aplica la regla nueva con el entrenamiento de cada caso (con el episodio, el entrenamiento con el episodio). Da 4 h con 0.1 veces h; 8 h con 10 veces h o ventanas desde las 05:00; 24 h con el episodio; ninguna con P[D] = 5 %, nivel de 10 % o la peor medición. La columna (2) agrega el máximo en el entrenamiento.
+   - Desde la Tabla 43, las tablas se renumeran (+1).
+2. Sección 12.2 (b), peor medición de cada ventana: no es comparable, porque usa la falsa alarma de una medición con el peor valor de 4 horas. Corrección: calcular la falsa alarma por ventana con el entrenamiento (fracción de ventanas de 6 h cuya peor medición tiene alarma) y P[A | D] por ventana con el bloque con daño, y repetir el caso con esos valores. Si no se hace, quitar el caso y su limitación.
+3. **Hecha.** Sección 11, resultado principal. Decisión del usuario: opción A, la falsa alarma real del verano de prueba (6.17 % al 5 %; 3.40 % al 1 %). Agregar al inicio de la sección 11, antes de los resultados, la regla: "el resultado principal de P[D | A] usa la falsa alarma real del bloque de prueba con condiciones parecidas a las del bloque con daño: el verano de prueba (julio y agosto, en calor; el bloque con daño va de 14 a 41.5 °C)".
    - Razones, en dos viñetas: (a) es la falsa alarma que tendría la alarma en las condiciones del daño; (b) es mayor que la de los bloques de prueba juntos, así que P[D | A] queda del lado conservador; las horas frías y de deshielo del invierno bajarían la falsa alarma y harían ver cada alarma más convincente de lo que sería en verano.
    - Desventaja, en una línea: tiene menos horas (324), y su intervalo es más ancho (3.81 a 9.37 % al 5 %).
    - Las otras tres falsas alarmas (supuesta, entrenamiento y bloques de prueba juntos) quedan como sensibilidad.
    - En la sección 12, las tablas que muestran dos falsas alarmas deben mostrar la supuesta y la del verano (no la de los bloques de prueba juntos), y las lecturas y conclusiones de 11 y 12 deben usar el verano como resultado principal.
+   - Qué cambió: regla, razones (a) y (b) y desventaja al inicio de la sección 11; las otras tres falsas alarmas pasan a "comparación". Resultado principal: P[D | A] = 14.0 % al 5 % y 22.8 % al 1 % (Tabla 41). Las tablas de la sección 12 muestran la supuesta y la del verano; las lecturas y conclusiones de 11, 12 y 13 usan el verano (por ejemplo, con el episodio P[D | A] sube de 14.0 a 16.9 % al 5 % y de 22.8 a 26.3 % al 1 %; sin el modo 2, 8.2 y 14.4 %).
 4. Sección 11.3, redacción: dice que en la preparación "P_k(D) sube hasta cerca de 2 × 10⁻⁴". Comprobar con los números de la Figura 21 si 2 × 10⁻⁴ es el valor que alcanza o lo que aumenta en esa semana, y corregir la frase.
 5. Sección 13.2, sesgo del modo 2: la frase "una parte de la caída de f_2 podría ser este sesgo" no está demostrada. Reemplazarla por los números ya mostrados: el sesgo del verano baja Θ_2 un 1.3 % (media de 0.987, Tabla 12), y la alarma del modo 2 necesita una caída de 3.11 % al 5 % y de 4.37 % al 1 % (Tabla 31). Es decir, el sesgo solo no hace sonar la alarma, pero acerca el modo 2 a su umbral en cerca de un tercio al 5 %.
 6. Sección 13.2, autocorrelación y BIC: quitar que el BIC "favorece candidatas con más parámetros", porque no se calcula. Escribir solo lo demostrado: el BIC supone mediciones independientes y la Tabla 19 muestra que las horas están autocorrelacionadas; su efecto en la elección de la distribución no se midió.
@@ -28,7 +36,7 @@
    - Conclusión de la sección 6: actualizada (régimen bajo 0 °C y candidatas descartadas: la t en dos casos y la mezcla en cuatro).
    - Sección 6.2 sin cambios: con la regla nueva, el BIC total del corte en 0 °C sube 0.2 (de −79 791.7 a −79 791.5) y el del índice de congelamiento solo puede subir o quedar igual (la regla elige dentro de un subconjunto); el corte en 0 °C sigue con el menor BIC, con una diferencia de unos 133.
    - Secciones 7 a 13: solo usan T_pav ≥ 0 °C, cuyas distribuciones no cambian. Todas las salidas (tablas, textos y figuras) son idénticas antes y después; ningún texto repetía la regla vieja.
-- Si la corrección 1 o la 2 cambia algún resultado, la sección 13 debe actualizarse después.
+- La corrección 1 cambió resultados y la sección 13 ya se actualizó con ellos (incluida una limitación nueva en 13.4, "Separación sensible a los supuestos"); si la corrección 2 cambia algo, hay que repetirlo.
 
 ## Secciones por hacer
 - Conclusión final: responder la pregunta de la sección 0, P[D | A], con la falsa alarma real del verano de prueba (corrección 3) y los rangos de la sensibilidad. Se hace después de resolver las correcciones 1 a 6 y actualizar la sección 13 (ver el orden de trabajo).
@@ -87,23 +95,24 @@
   - El máximo de P_k(D) se toma después de cada paso (no incluye el valor inicial P_0 = 1 %), porque interesa si las mediciones llevan a inspeccionar.
   - El tiempo hasta la decisión se cuenta desde la primera hora del daño (11.08.1998 14:00), igual que en la sección 10; los pasos se cuentan desde la ventana que contiene esa hora.
   - La verificación con daño de 11.2 usa la misma secuencia de 11.3 (verano, preparación sin mediciones y daño, desde P_0 = 1 %), para que sus números coincidan con los de 11.3.
-  - En la Tabla 43, "paso anterior con alarma" es la ventana inmediatamente anterior, con medición y con alarma; se juntan los dos bloques sanos de prueba para tener más pares.
-  - En la Tabla 42, los dos bloques sanos de prueba van como columnas (una fila por separación, nivel y falsa alarma), para que la tabla no ocupe varias páginas.
-  - La Figura de los bloques sanos se divide en dos (Figuras 19 y 20, una por nivel), cada una con una fila por separación y una columna por bloque, para que se lea.
+  - En la Tabla 44, "paso anterior con alarma" es la ventana inmediatamente anterior, con medición y con alarma; en la comprobación se juntan los dos bloques sanos de prueba para tener más pares.
+  - En las Tablas 42 y 43, las cuatro falsas alarmas van como columnas (una fila por separación o bloque y nivel), para que las tablas no ocupen varias páginas.
+  - Las Figuras 19 y 20 (una por nivel) muestran el entrenamiento con un panel por separación; la falsa alarma del verano va en línea gruesa, encima de las demás.
 - Resultados de la sección 11 que afectan las secciones 12 y 13:
-  - Separación elegida en 11.2: 4 h (con 1 h, el verano sano llega a casi 100 % sin daño). La sensibilidad con otra medición del día quedó cubierta por las separaciones de 1 a 24 h, y la del peor valor de cada ventana se hizo en 12.2 (b).
-  - Con 4 h y daño, P_k(D) llega a 50 % entre 6 y 14 h después de la primera hora del daño; la falsa alarma usada cambia la decisión en un solo paso, porque P[A | D] es casi 1.
+  - Separación elegida en 11.2: 6 h (con 1 y 4 h, el entrenamiento llega a 100 y 90.8 % sin daño). La sensibilidad con otra medición del día quedó cubierta por las separaciones de 1 a 24 h, y la del peor valor de cada ventana se hizo en 12.2 (b).
+  - Con 6 h y daño, P_k(D) llega a 50 % entre 10 y 23 h después de la primera hora del daño (16 y 23 h con la falsa alarma del verano); la falsa alarma usada cambia la decisión en un solo paso, porque P[A | D] es casi 1.
   - P[D | A] de una sola alarma sí depende mucho de la falsa alarma al 1 % (de 22.8 a 50.0 %).
 - Decisiones tomadas sin que se pidieran (sección 12):
-  - La columna "Separación según 11.2" revisa la inspección con las cuatro falsas alarmas, como la regla de 11.2, aunque las tablas muestran solo dos; así la regla es la misma que en 11.2.
-  - Con las ventanas desde las 01:00, 02:00 o 03:00, las horas anteriores al inicio de la primera ventana de cada bloque no se usan, porque no forman una ventana completa.
+  - La columna "Separación según 11.2" aplica la misma regla de 11.2 (entrenamiento, falsa alarma real del verano). La columna "Inspección" de cada fila revisa el entrenamiento y los dos bloques sanos de prueba con la falsa alarma de esa fila; por eso, con la supuesta, el caso base dice "Sí" (el entrenamiento llega a 54.3 % al 5 %).
+  - En 12.2 (a), las ventanas empiezan a las 00:00 y a cada hora hasta las 05:00 (todos los inicios posibles con 6 h; antes, de 00:00 a 03:00 con 4 h).
+  - Con las ventanas que no empiezan a las 00:00, las horas anteriores al inicio de la primera ventana de cada bloque no se usan, porque no forman una ventana completa.
   - En 12.3, la falsa alarma real del entrenamiento con el episodio se mide en el entrenamiento con el episodio (3290 horas con T_pav ≥ 0 °C), el mismo con que se ajustó; R_Z también se recalcula con el episodio.
-  - En 12.3, las Tablas 50 y 51 comparan parámetros, umbrales y falsas alarmas sin y con el episodio en la misma fila, para leer el cambio directamente.
-  - En 12.5, la regla de 11.2 con dos modos usa las cuatro falsas alarmas recalculadas con dos modos (supuesta, entrenamiento, verano y bloques de prueba juntos).
+  - En 12.3, las Tablas 51 y 52 comparan parámetros, umbrales y falsas alarmas sin y con el episodio en la misma fila, para leer el cambio directamente.
+  - En 12.5, la regla de 11.2 con dos modos usa la falsa alarma real del verano recalculada con dos modos.
   - En 12.2 (b), la lectura explica por qué la peor medición lleva a inspeccionar (la falsa alarma de una ventana es mayor que la de una medición) y dice que no se calculó una falsa alarma por ventana.
 - Resultados de la sección 12 que afectan la sección 13:
-  - Ningún cambio, salvo la peor medición de cada ventana, lleva a inspeccionar con el puente sano con 4 h.
-  - Sin el modo 2, la detección baja a 76.3 % (5 %) y 51.3 % (1 %), y la decisión llega de 90 a 158 h después del inicio del daño.
+  - Con 6 h y la falsa alarma del verano, llevan a inspeccionar con el puente sano: en los bloques de prueba, solo la peor medición de cada ventana; en el entrenamiento, además, P[D] = 5 %, 10 veces h, nivel de 10 %, ventanas desde las 05:00 y el episodio.
+  - Sin el modo 2, la detección baja a 76.3 % (5 %) y 51.3 % (1 %), y la decisión llega 124 h (5 %) y 160 h (1 %) después del inicio del daño con la falsa alarma del verano.
 - Decisiones tomadas sin que se pidieran (sección 13):
   - No entran "Horas aisladas" ni "Actualización con la primera medición de cada ventana" de la lista de abajo, porque no están en la agrupación pedida; la segunda queda cubierta por "Bloques de prueba cortos" y "Peor medición de cada ventana".
   - Una frase de entrada en la sección 13 dice cómo se lee cada viñeta (qué es, dónde se muestra y efecto).
@@ -130,7 +139,7 @@
 - Efecto del calor en el modo 1: en el verano sano suena más de lo supuesto (4.0 % y 2.5 %); parte de sus alarmas con daño podría deberse a la temperatura, aunque con daño suena mucho más (33 a 93 % por etapa al 5 %).
 - El daño de los ensayos del Z24 es grande frente a los umbrales (detección cercana al 100 %): el análisis no mide la capacidad de detectar daños pequeños; la etapa más difícil es la primera (96.6 % al 1 %).
 - Elección de la regla de alarma con pocos casos de prueba: 2 bloques × 2 niveles, con intervalos anchos (238 y 324 horas); la regla (A) se elige sobre todo porque es la única que suena solo cuando las frecuencias bajan.
-- Actualización con la primera medición de cada ventana de 4 h: no usa las demás horas de la ventana, y la separación se eligió con solo dos bloques sanos de prueba (238 y 324 horas).
-- Supuestos de Bayes sin base en los datos: el prior P[D] es lo que más cambia P[D | A] de una alarma (de 2.0 a 83.9 % entre 0.1 y 5 %), y ni P[D] ni h se pueden estimar con los datos del Z24.
-- Sin el modo 2, la detección baja a 76.3 % y 51.3 % y la decisión tarda de 4 a 7 días; con estos datos no se puede separar en el modo 2 el efecto de la preparación del efecto del daño, porque no hay mediciones con daño sin la preparación previa.
+- Actualización con la primera medición de cada ventana de 6 h: no usa las demás horas de la ventana, y la separación elegida con el entrenamiento cambia con h, el inicio de las ventanas y el episodio.
+- Supuestos de Bayes sin base en los datos: el prior P[D] es lo que más cambia P[D | A] de una alarma (de 1.6 a 60.6 % entre 0.1 y 5 % con la falsa alarma del verano), y ni P[D] ni h se pueden estimar con los datos del Z24.
+- Sin el modo 2, la detección baja a 76.3 % y 51.3 % y la decisión tarda de 5 a 7 días; con estos datos no se puede separar en el modo 2 el efecto de la preparación del efecto del daño, porque no hay mediciones con daño sin la preparación previa.
 - La peor medición de cada ventana no se puede usar con la falsa alarma de una medición (lleva a inspeccionar con el puente sano): haría falta una falsa alarma por ventana.
