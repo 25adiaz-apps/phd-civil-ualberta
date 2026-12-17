@@ -1,0 +1,10 @@
+Block,Mode,n,Mean of θ_i,Standard deviation of θ_i,"Hours with θ_i ≤ q_i, P_FA 5 % (%)","Hours with θ_i ≤ q_i, P_FA 1 % (%)"
+Calibration set,1,3257,0.9993,0.0046,2.06,0.46
+Calibration set,2,3257,0.9994,0.0107,1.44,0.46
+Calibration set,3,3257,1.0003,0.0090,3.10,0.58
+Winter test block (T_pav ≥ 0 °C),1,238,1.0028,0.0034,0.00,0.00
+Winter test block (T_pav ≥ 0 °C),2,238,1.0043,0.0071,0.00,0.00
+Winter test block (T_pav ≥ 0 °C),3,238,1.0017,0.0092,2.52,0.84
+Summer test block,1,324,0.9976,0.0103,4.01,2.47
+Summer test block,2,324,0.9870,0.0067,0.62,0.31
+Summer test block,3,324,1.0028,0.0085,1.54,0.62
