@@ -1,11 +1,11 @@
 Case,"P[D | A], 5 % (%)","P[D | A], 1 % (%)",Inspection with the healthy bridge,"Hours to the decision, 5 %","Hours to the decision, 1 %",Separation by the selection rule
-"Base case (P[D] = 1 %, decision level 50 %, s = 24 h)",13.993,22.764,No,10,34,24 h (unchanged)
-P[D] = 0.1 % (prior and floor),1.587,2.838,No,34,58,8 h
-P[D] = 5 % (prior and floor),45.880,60.564,Yes: calibration set at 1 %,10,10,None of 1 to 24 h
-Decision level 10 %,13.993,22.764,Yes: calibration set at 5 % and 1 %,0,10,None of 1 to 24 h
-Decision level 90 %,13.993,22.764,No,34,58,8 h
-"Start of the windows (24 starts, 00:00 to 23:00)",13.993,22.764,Calibration set: 14 of 24 starts; summer test: 2 of 24 starts,0 to 24,25 to 75,24 h: 7 starts; None of 1 to 24 h: 13 starts; 8 h: 3 starts; 12 h: 1 starts
-Worst measurement of each window (values per window),2.131,3.671,Yes: calibration set at 5 %,84,56,4 h
-With the episode 08-12 to 11-12-1997,16.900,26.330,Yes: calibration set at 5 % and 1 %,10,34,None of 1 to 24 h
-Without the doubtful measurements,13.987,22.751,No,10,34,24 h (unchanged)
+"Base case (P[D] = 1 %, decision level 50 %, s = 24 h)",14.062,22.764,No,10,34,24 h (unchanged)
+P[D] = 0.1 % (prior and floor),1.596,2.838,No,34,58,8 h
+P[D] = 5 % (prior and floor),46.023,60.564,Yes: calibration set at 1 %,10,10,None of 1 to 24 h
+Decision level 10 %,14.062,22.764,Yes: calibration set at 5 % and 1 %,0,10,None of 1 to 24 h
+Decision level 90 %,14.062,22.764,No,34,58,8 h
+"Start of the windows (24 starts, 00:00 to 23:00)",14.062,22.764,Calibration set: 14 of 24 starts; summer test: 2 of 24 starts,0 to 24,25 to 75,24 h: 7 starts; None of 1 to 24 h: 13 starts; 8 h: 3 starts; 12 h: 1 starts
+Worst measurement of each window (values per window),2.394,4.116,Yes: calibration set at 5 %,84,56,4 h
+With the episode 08-12 to 11-12-1997,16.981,26.330,Yes: calibration set at 5 % and 1 %,10,34,None of 1 to 24 h
+Without the doubtful measurements,14.062,22.751,No,10,34,24 h (unchanged)
 Without mode 2 (modes 1 and 3),8.187,14.382,No,154,178,24 h (unchanged)
