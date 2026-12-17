@@ -10,7 +10,7 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
-- Correcciones 1 a 10 hechas; queda la conclusión final (ver "Secciones por hacer").
+- Correcciones 1 a 11 hechas; queda la conclusión final (ver "Secciones por hacer").
 - Orden de trabajo (original): primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
 
 1. **Hecha.** Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elegía la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12. Qué cambió:
@@ -72,6 +72,13 @@
    - Tablas: se quitó la tabla de $h$ (Tabla 48 vieja); las Tablas 49 a 59 pasan a 48 a 58. Figuras 19 a 22 con el eje de $P_k(D)$ desde 0.5 % (el piso es 1 %). Título de 12.2: "ventana de 24 h".
    - Lecturas y conclusiones de 11.2, 11.3, 11.4, 12.1 a 12.6 actualizadas; sección 13: episodio (13.1), modo 2, "$P[D]$ es un supuesto" (antes "$P[D]$ y $h$"), peor medición y separación sensible (13.4); investigación futura: "Estimar $P[D]$" (sin $h$).
    - Las salidas de las secciones 0 a 10 no cambian. El notebook del paper usa solo tablas hasta la 40, así que no cambia; no se editó el documento del paper (Claude Docs).
+11. **Hecha.** Quitar la comprobación de los umbrales con la segunda muestra de Monte Carlo, escribir Bayes de 11.1 con la nomenclatura de clase y generar las tablas y la figura de Bayes y sensibilidad del paper. Qué cambió:
+   - Sección 8.2: se quitó la frase de la segunda muestra ($N = 10^6$), su ecuación ($K = \sum I_j$, $\hat P_{FA} = K/N$, $\delta[\hat P_{FA}]$, antes Ec. 28) y la viñeta de sus símbolos. Se queda el Monte Carlo con el que se obtiene $k_2$ (la muestra de $k_2$ se toma antes que la que se quitó, así que $k_2$ no cambia). Código: sin `Z_check`.
+   - Sección 8.4: la Tabla 30 queda con Regla, $P_{FA}$ supuesta, Nivel, Valor y Cálculo (sin las columnas "P̂_FA por Monte Carlo (%)" y "δ[P̂_FA] (%)"; $k_2$ dice "Monte Carlo (Ec. 26)"); su título ya no menciona la comprobación, y la lectura de las Tablas 30 y 31 ya no la menciona. La Tabla 31 no tenía filas de Monte Carlo y no cambia.
+   - Ecuaciones renumeradas: las Ecs. 29 a 36 pasan a 28 a 35 (texto, código y títulos de tablas).
+   - Sección 11.1 (Ec. 32): $P[D \mid A] = P[A \mid D]\,P[D] / (P[A \mid D]\,P[D] + P[A \mid \bar D]\,P[\bar D])$, con $P[A \mid \bar D] = P_{FA}$ y $P[\bar D] = 1 - P[D]$.
+   - Comprobación (salidas antes y después, ejecución completa): solo cambia la Tabla 30. En las secciones 9 a 13 cambia únicamente el número de ecuación en los títulos de las Tablas 32, 37, 41 y 54 (por la renumeración); todos los valores, tablas, figuras y textos impresos son idénticos.
+   - Paper (reliability-paper/): table_08_levels_thresholds.csv sin las columnas de Monte Carlo ($\hat P_{FA}$ y $\delta$ de las tres reglas). Tablas nuevas (sección 4.6, Bayes, y 4.7, sensibilidad), leídas del notebook final y recalculadas en el notebook del paper: Tabla 13 (table_13_one_alarm.csv, $P[D \mid A]$ de una alarma con las cuatro falsas alarmas, Tabla 41), Tabla 14 (table_14_separation_choice.csv, elección de la separación, Tabla 42), Tabla 15 (table_15_recursive_update.csv, resultado de la recursión con 24 h, Tabla 46) y Tabla 16 (table_16_sensitivity_summary.csv, resumen de la sensibilidad con la falsa alarma del verano, Tablas 47 a 49, 52, 53 y 58; los 24 inicios de las ventanas en una fila). Figura nueva: Figura 12 (figure_12_damage_probability, $P_k(D)$ en la secuencia verano sano, preparación y daño, al 5 % y al 1 %, con el nivel de 50 %). Todas las comparaciones coinciden; la peor medición, el episodio, las dudosas y el caso sin el modo 2 se copian sin recalcular. Las demás figuras y tablas del paper no cambian. No se editó el documento del paper (Claude Docs).
 - La corrección 1 cambió resultados y la sección 13 ya se actualizó con ellos (incluida una limitación nueva en 13.4, "Separación sensible a los supuestos"); si la corrección 2 cambia algo, hay que repetirlo.
 
 ## Secciones por hacer
