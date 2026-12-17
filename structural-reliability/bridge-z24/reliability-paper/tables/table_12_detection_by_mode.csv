@@ -1,43 +1,43 @@
-Assumed P_FA,Mode,Stage,Damaged (%),Healthy summer (%) (95 % CI),Detects
-5 %,1,Sc. 03–06,33.3,4.0 (2.2 to 6.8),Yes
-5 %,1,Sc. 07–08,33.6,4.0 (2.2 to 6.8),Yes
-5 %,1,Sc. 09–11,76.4,4.0 (2.2 to 6.8),Yes
-5 %,1,Sc. 12–14,92.9,4.0 (2.2 to 6.8),Yes
-5 %,1,Sc. 15–17,92.3,4.0 (2.2 to 6.8),Yes
-5 %,1,Whole block,60.8,4.0 (2.2 to 6.8),Yes
-5 %,1,Without the first stage,71.3,4.0 (2.2 to 6.8),Yes
-5 %,2,Sc. 03–06,100.0,0.6 (0.1 to 2.2),Yes
-5 %,2,Sc. 07–08,100.0,0.6 (0.1 to 2.2),Yes
-5 %,2,Sc. 09–11,99.3,0.6 (0.1 to 2.2),Yes
-5 %,2,Sc. 12–14,100.0,0.6 (0.1 to 2.2),Yes
-5 %,2,Sc. 15–17,98.1,0.6 (0.1 to 2.2),Yes
-5 %,2,Whole block,99.7,0.6 (0.1 to 2.2),Yes
-5 %,2,Without the first stage,99.6,0.6 (0.1 to 2.2),Yes
-5 %,3,Sc. 03–06,48.0,1.5 (0.5 to 3.6),Yes
-5 %,3,Sc. 07–08,23.4,1.5 (0.5 to 3.6),Yes
-5 %,3,Sc. 09–11,31.2,1.5 (0.5 to 3.6),Yes
-5 %,3,Sc. 12–14,67.9,1.5 (0.5 to 3.6),Yes
-5 %,3,Sc. 15–17,61.5,1.5 (0.5 to 3.6),Yes
-5 %,3,Whole block,44.8,1.5 (0.5 to 3.6),Yes
-5 %,3,Without the first stage,43.5,1.5 (0.5 to 3.6),Yes
-1 %,1,Sc. 03–06,26.6,2.5 (1.1 to 4.8),Yes
-1 %,1,Sc. 07–08,11.7,2.5 (1.1 to 4.8),Yes
-1 %,1,Sc. 09–11,36.1,2.5 (1.1 to 4.8),Yes
-1 %,1,Sc. 12–14,72.1,2.5 (1.1 to 4.8),Yes
-1 %,1,Sc. 15–17,90.4,2.5 (1.1 to 4.8),Yes
-1 %,1,Whole block,40.9,2.5 (1.1 to 4.8),Yes
-1 %,1,Without the first stage,46.3,2.5 (1.1 to 4.8),Yes
-1 %,2,Sc. 03–06,96.0,0.3 (0.0 to 1.7),Yes
-1 %,2,Sc. 07–08,100.0,0.3 (0.0 to 1.7),Yes
-1 %,2,Sc. 09–11,99.3,0.3 (0.0 to 1.7),Yes
-1 %,2,Sc. 12–14,99.3,0.3 (0.0 to 1.7),Yes
-1 %,2,Sc. 15–17,98.1,0.3 (0.0 to 1.7),Yes
-1 %,2,Whole block,98.4,0.3 (0.0 to 1.7),Yes
-1 %,2,Without the first stage,99.4,0.3 (0.0 to 1.7),Yes
-1 %,3,Sc. 03–06,27.1,0.6 (0.1 to 2.2),Yes
-1 %,3,Sc. 07–08,7.0,0.6 (0.1 to 2.2),Yes
-1 %,3,Sc. 09–11,6.9,0.6 (0.1 to 2.2),Yes
-1 %,3,Sc. 12–14,12.9,0.6 (0.1 to 2.2),Yes
-1 %,3,Sc. 15–17,7.7,0.6 (0.1 to 2.2),Yes
-1 %,3,Whole block,13.9,0.6 (0.1 to 2.2),Yes
-1 %,3,Without the first stage,8.8,0.6 (0.1 to 2.2),Yes
+Assumed P_FA,Mode,Stage,Damaged (%),Healthy summer (%),Detects
+5 %,1,Sc. 03–06,33.3,4.0,Yes
+5 %,1,Sc. 07–08,33.6,4.0,Yes
+5 %,1,Sc. 09–11,76.4,4.0,Yes
+5 %,1,Sc. 12–14,92.9,4.0,Yes
+5 %,1,Sc. 15–17,92.3,4.0,Yes
+5 %,1,Whole block,60.8,4.0,Yes
+5 %,1,Without the first stage,71.3,4.0,Yes
+5 %,2,Sc. 03–06,100.0,0.6,Yes
+5 %,2,Sc. 07–08,100.0,0.6,Yes
+5 %,2,Sc. 09–11,99.3,0.6,Yes
+5 %,2,Sc. 12–14,100.0,0.6,Yes
+5 %,2,Sc. 15–17,98.1,0.6,Yes
+5 %,2,Whole block,99.7,0.6,Yes
+5 %,2,Without the first stage,99.6,0.6,Yes
+5 %,3,Sc. 03–06,48.0,1.5,Yes
+5 %,3,Sc. 07–08,23.4,1.5,Yes
+5 %,3,Sc. 09–11,31.2,1.5,Yes
+5 %,3,Sc. 12–14,67.9,1.5,Yes
+5 %,3,Sc. 15–17,61.5,1.5,Yes
+5 %,3,Whole block,44.8,1.5,Yes
+5 %,3,Without the first stage,43.5,1.5,Yes
+1 %,1,Sc. 03–06,26.6,2.5,Yes
+1 %,1,Sc. 07–08,11.7,2.5,Yes
+1 %,1,Sc. 09–11,36.1,2.5,Yes
+1 %,1,Sc. 12–14,72.1,2.5,Yes
+1 %,1,Sc. 15–17,90.4,2.5,Yes
+1 %,1,Whole block,40.9,2.5,Yes
+1 %,1,Without the first stage,46.3,2.5,Yes
+1 %,2,Sc. 03–06,96.0,0.3,Yes
+1 %,2,Sc. 07–08,100.0,0.3,Yes
+1 %,2,Sc. 09–11,99.3,0.3,Yes
+1 %,2,Sc. 12–14,99.3,0.3,Yes
+1 %,2,Sc. 15–17,98.1,0.3,Yes
+1 %,2,Whole block,98.4,0.3,Yes
+1 %,2,Without the first stage,99.4,0.3,Yes
+1 %,3,Sc. 03–06,27.1,0.6,Yes
+1 %,3,Sc. 07–08,7.0,0.6,Yes
+1 %,3,Sc. 09–11,6.9,0.6,Yes
+1 %,3,Sc. 12–14,12.9,0.6,Yes
+1 %,3,Sc. 15–17,7.7,0.6,Yes
+1 %,3,Whole block,13.9,0.6,Yes
+1 %,3,Without the first stage,8.8,0.6,Yes
