@@ -47,6 +47,7 @@ async function syncAll() {
       bank = true;
     }
     if (n || bank) toast(`✅ Sincronizado al volver la conexión${n ? `: ${n} intento(s)` : ''}${bank ? (n ? ' y' : ':') + ' registro del banco' : ''}.`);
+    buildNav();
     await prefetchForOffline();
   } catch (e) { console.warn('sync', e); }
   syncing = false;
