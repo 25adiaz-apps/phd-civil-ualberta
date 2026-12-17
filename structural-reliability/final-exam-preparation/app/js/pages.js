@@ -280,8 +280,8 @@ export async function renderBank(view, query, { toast }) {
       <button class="btn btn-ghost btn-small" id="banksync">☁️ Subir registro</button>`;
     view.querySelector('#banksync').addEventListener('click', async () => {
       if (!gh.hasToken()) { toast('Configura el token en Ajustes.'); return; }
-      try { await gh.putJson('answers/bank-log.json', { updated: new Date().toISOString(), boxes, log }, 'Bank practice log'); toast('✅ Registro del banco subido.'); }
-      catch (e) { toast('No se pudo subir: ' + e.message); }
+      try { await gh.putJson('answers/bank-log.json', { updated: new Date().toISOString(), boxes, log }, 'Bank practice log'); setLocal('bank-dirty', false); toast('✅ Registro del banco subido.'); }
+      catch (e) { toast(navigator.onLine ? 'No se pudo subir: ' + e.message : 'Sin conexión: se sube solo al volver internet.'); }
     });
   }
 
@@ -357,6 +357,7 @@ export async function renderBank(view, query, { toast }) {
         log.push({ id: q.id, module: q.module, concepts: q.concepts, archetype: q.archetype, correct, confidence: conf, resp: state[q.id] ?? null, at: b.last });
         setLocal('bank-boxes', boxes);
         setLocal('bank-log', log);
+        setLocal('bank-dirty', true);
         drawStats();
       };
       if (!showSelf) record(r);

@@ -617,6 +617,14 @@ function renderFeedback(host, item, att, sol) {
 // ------------------------------------------------------------------ grading + upload
 async function gradeAndUpload(set, att, toast) {
   const sol = await loadSolutions(set.id);
+  gradeAttempt(set, att, sol);
+  saveAttempt(att);
+  await uploadAttempt(set, att, toast);
+}
+
+// Auto-grade every part; without the key (offline, never downloaded) grading waits for the next sync
+function gradeAttempt(set, att, sol) {
+  att.needsGrade = !sol;
   att.results = {};
   let autoPts = 0, autoMax = 0, pendingMax = 0;
   for (const it of set.items) {
@@ -629,8 +637,6 @@ async function gradeAndUpload(set, att, toast) {
     }
   }
   att.score = { autoPts, autoMax, pendingMax };
-  saveAttempt(att);
-  await uploadAttempt(set, att, toast);
 }
 
 export function buildAnswerJson(set, att) {
@@ -670,8 +676,19 @@ export async function uploadAttempt(set, att, toast) {
     if (toast) toast('Guardado en este dispositivo. Falta configurar el token para subirlo.');
     return false;
   }
+  if (!navigator.onLine) {
+    att.uploaded = false;
+    att.uploadError = 'Sin conexión: se sube solo cuando vuelva internet.';
+    saveAttempt(att);
+    if (toast) toast('Sin conexión: guardado en este dispositivo; se sube solo al volver internet.');
+    return false;
+  }
   try {
     const base = `answers/${set.id}/${att.attemptId}`;
+    if (att.needsGrade) {
+      const sol = await loadSolutions(set.id);
+      if (sol) { gradeAttempt(set, att, sol); saveAttempt(att); }
+    }
     if (toast) toast('Subiendo respuestas…');
     for (const it of set.items) {
       const meta = att.items[it.id] || {};
@@ -722,6 +739,7 @@ export async function renderResults(view, setId, { navigate, toast }) {
         <div class="w-stat ${att.uploaded ? 'good' : 'bad'}"><span>Subida al repo</span><b>${att.uploaded ? '✅ Subido' : '⏳ Pendiente'}</b></div>
       </div>
       ${att.uploaded ? '' : `<p class="warn-box">${escapeHtml(att.uploadError || 'No subido todavía.')} <button class="btn btn-small" id="retry">Subir de nuevo</button></p>`}
+      ${att.needsGrade ? '<p class="warn-box">Entregaste sin conexión y este dispositivo aún no tenía la clave de respuestas: la corrección automática se hace sola al volver internet.</p>' : ''}
       <p class="muted small">En las respuestas abiertas, marca tu autoevaluación (✔ / ~ / ✘): también la uso en el diagnóstico.</p>
       <div class="row-btns"><button class="btn btn-ghost btn-small" id="export">⬇️ Exportar JSON</button><button class="btn btn-ghost btn-small" id="redo">↺ Hacer otro intento</button></div>
     </div>
@@ -798,7 +816,13 @@ export async function renderResults(view, setId, { navigate, toast }) {
       try {
         await gh.putJson(`answers/${set.id}/${att.attemptId}/answers.json`, buildAnswerJson(set, att), `Self-assessment ${set.id}`);
         toast('Autoevaluación guardada.');
-      } catch (e) { toast('No se pudo guardar la autoevaluación: ' + e.message); }
+      } catch (e) {
+        // keep it pending so the next sync uploads it
+        att.uploaded = false;
+        att.uploadError = 'Autoevaluación sin subir: se sube sola al volver internet.';
+        saveAttempt(att);
+        toast('Sin conexión: la autoevaluación queda guardada y se sube sola después.');
+      }
     }, 1500);
   }
   const retry = view.querySelector('#retry');
@@ -833,7 +857,7 @@ export function downloadJson(obj, name) {
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
-// Upload all pending attempts (called by "Sincronizar")
+// Upload all pending attempts (called by "Sincronizar" and automatically when the connection returns)
 export async function syncPending(toast) {
   const sets = await loadSetsList(true);
   let n = 0;
@@ -845,4 +869,24 @@ export async function syncPending(toast) {
     }
   }
   return n;
+}
+
+// Number of submitted attempts not yet in the repo
+export function pendingCount() {
+  return getLocal('cache:sets', []).filter(s => {
+    const att = getAttempt(s.id);
+    return att && att.submittedAt && !att.uploaded;
+  }).length;
+}
+
+// Download sets and answer keys while online, so sets can be solved and graded offline
+export async function prefetchForOffline() {
+  if (!gh.hasToken() || !navigator.onLine) return;
+  const sets = await loadSetsList(true);
+  for (const s of sets) {
+    try {
+      const sol = await gh.readJson(`solutions/${s.id}.json`);
+      if (sol) { memo.solutions[s.id] = sol; setLocal(`cache:sol:${s.id}`, sol); }
+    } catch (e) { console.warn(e); }
+  }
 }

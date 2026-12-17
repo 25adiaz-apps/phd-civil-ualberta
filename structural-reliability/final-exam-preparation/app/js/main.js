@@ -1,8 +1,8 @@
 // App shell: router, navigation, theme, toasts, service worker.
 import { CONFIG } from './config.js';
-import { getLocal } from './store.js';
+import { getLocal, setLocal } from './store.js';
 import * as gh from './github.js';
-import { renderSetRunner, renderResults } from './exercises.js';
+import { renderSetRunner, renderResults, syncPending, pendingCount, prefetchForOffline } from './exercises.js';
 import {
   renderHome, renderExercises, renderDiagnostics, renderDiagnostic, renderStudyIndex, renderStudyModule,
   renderTraps, renderBank, renderRichPage, renderGlossary, renderTools, renderSettings
@@ -25,8 +25,32 @@ const NAV = [
 ];
 
 function buildNav() {
+  const online = navigator.onLine;
+  const pending = pendingCount() + (getLocal('bank-dirty', false) ? 1 : 0);
+  let status = !gh.hasToken() ? 'Sin token' : online ? 'Conectado a GitHub' : 'Sin conexión: todo se guarda aquí';
+  if (pending) status += ` · ${pending} por subir`;
   nav.innerHTML = NAV.map(([h, i, t]) => `<a href="${h}" class="nav-link" data-h="${h}"><span class="nav-ico">${i}</span><span>${t}</span></a>`).join('') +
-    `<div class="nav-foot"><span class="dot ${gh.hasToken() ? 'on' : 'off'}"></span>${gh.hasToken() ? 'Conectado a GitHub' : 'Sin token'}</div>`;
+    `<div class="nav-foot"><span class="dot ${gh.hasToken() && online ? 'on' : 'off'}"></span>${status}</div>`;
+}
+
+// Upload whatever was saved offline: submitted attempts, self-assessments and the bank log
+let syncing = false;
+async function syncAll() {
+  if (syncing || !gh.hasToken() || !navigator.onLine) return;
+  syncing = true;
+  try {
+    const n = await syncPending(null);
+    let bank = false;
+    if (getLocal('bank-dirty', false)) {
+      await gh.putJson('answers/bank-log.json', { updated: new Date().toISOString(), boxes: getLocal('bank-boxes', {}), log: getLocal('bank-log', []) }, 'Bank practice log');
+      setLocal('bank-dirty', false);
+      bank = true;
+    }
+    if (n || bank) toast(`✅ Sincronizado al volver la conexión${n ? `: ${n} intento(s)` : ''}${bank ? (n ? ' y' : ':') + ' registro del banco' : ''}.`);
+    await prefetchForOffline();
+  } catch (e) { console.warn('sync', e); }
+  syncing = false;
+  buildNav();
 }
 
 export function toast(msg) {
@@ -79,7 +103,7 @@ async function route() {
     else view.innerHTML = '<div class="card"><h1>No encontrado</h1><a href="#/">Ir al inicio</a></div>';
   } catch (e) {
     console.error(e);
-    view.innerHTML = `<div class="card"><h1>Algo salió mal</h1><p>${e.message}</p><p class="muted">Si estás sin conexión, algunas secciones necesitan internet la primera vez.</p></div>`;
+    view.innerHTML = `<div class="card"><h1>Algo salió mal</h1><p>${e.message}</p><p class="muted">${navigator.onLine ? '' : 'Sin conexión: los diagnósticos necesitan internet; el resto de la app funciona igual.'}</p></div>`;
   }
   view.classList.remove('loading');
   buildNav();
@@ -89,9 +113,12 @@ async function route() {
 document.getElementById('menu').addEventListener('click', () => document.body.classList.toggle('nav-open'));
 document.getElementById('scrim').addEventListener('click', () => document.body.classList.remove('nav-open'));
 window.addEventListener('hashchange', route);
+window.addEventListener('online', () => { buildNav(); toast('Conexión recuperada: sincronizando…'); syncAll(); });
+window.addEventListener('offline', () => { buildNav(); toast('Sin conexión: puedes seguir; todo se guarda en este dispositivo.'); });
 applyTheme();
 buildNav();
 route();
+syncAll();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(e => console.warn('SW', e));
