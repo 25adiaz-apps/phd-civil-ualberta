@@ -95,6 +95,20 @@ BROWSER = None              # None = autodetectar Chrome/Edge; o ruta al .exe
 WAIT_MS = 10000             # ms de espera para que se rendericen fórmulas (MathJax)
 KEEP_HTML = False           # True = guardar también el HTML intermedio
 
+# --- Formato del paper (para unir el PDF al informe como apéndice) ---
+PAPER_FORMAT = False        # True = mismo formato que el paper (también con --paper en la consola):
+                            # Letter, márgenes de 2.5 cm, texto y títulos en Times New Roman 11 pt
+                            # negro (títulos en negrita), pies de tabla y figura a 10 pt, código y
+                            # salidas a 8.5 pt, y pie de página con FOOTER_LEFT y el número de página.
+                            # Las fórmulas (MathJax) no cambian.
+FOOTER_LEFT = "CIV E 779 Structural Reliability – Final Project Report – University of Alberta"
+FOOTER_FONT_SIZE = 9        # pt, pie de página del formato del paper
+START_PAGE = 1              # número de la primera página (--start-page). Con el formato del paper el
+                            # pie se estampa después con pypdf + reportlab, porque Chrome siempre
+                            # empieza en 1. Ej.: 40 para que el notebook siga a un paper de 39 páginas.
+TITLE_ABOVE = None          # línea encima del título, solo en el PDF (--title-above), con el estilo
+                            # de los títulos de sección. Ej.: "Appendix A. Calculation notebook"
+
 # =============================================================================
 
 import base64
@@ -174,6 +188,34 @@ PROMPT_CSS = {
     .jp-InputArea-editor, .jp-OutputArea-output, .jp-RenderedMarkdown { margin-left: 0 !important; }
     """,
 }
+
+
+def apply_paper_format():
+    """Cambia la configuración de página y de letra a la del paper (PAPER_FORMAT)."""
+    global PAGE_SIZE, LANDSCAPE, MARGIN, PAGE_NUMBERS, FONT_SIZE, H1_SIZE, FONT_FAMILY
+    global CODE_FONT_SIZE, OUTPUT_FONT_SIZE, CAPTION_FONT_SIZE
+    PAGE_SIZE = "Letter"
+    LANDSCAPE = False
+    MARGIN = "2.5cm"
+    PAGE_NUMBERS = False            # el pie de página se estampa después (stamp_footer)
+    FONT_FAMILY = "'Times New Roman', Times, serif"
+    FONT_SIZE = "11pt"
+    H1_SIZE = "11pt"
+    CODE_FONT_SIZE = "8.5pt"
+    OUTPUT_FONT_SIZE = "8.5pt"
+    CAPTION_FONT_SIZE = "10pt"
+
+
+# Texto y títulos negros, todos los títulos al tamaño del texto y en negrita (formato del paper)
+PAPER_CSS = """
+    .jp-RenderedMarkdown, .jp-RenderedHTMLCommon, .jp-RenderedHTMLCommon p,
+    .jp-RenderedHTMLCommon li { color: #000 !important; }
+    .jp-RenderedHTMLCommon h1, .jp-RenderedHTMLCommon h2, .jp-RenderedHTMLCommon h3,
+    .jp-RenderedHTMLCommon h4, .jp-RenderedHTMLCommon h5, .jp-RenderedHTMLCommon h6 {
+        font-family: %(font)s !important; font-size: %(size)s !important;
+        font-weight: bold !important; color: #000 !important;
+    }
+"""
 
 
 def build_css():
@@ -367,6 +409,7 @@ def build_css():
     }}
     {".jp-CodeCell { break-inside: avoid; page-break-inside: avoid; }" if AVOID_CELL_BREAKS else ""}
     {PROMPT_CSS.get(PROMPT_STYLE, "")}
+    {PAPER_CSS % {"font": FONT_FAMILY, "size": FONT_SIZE} if PAPER_FORMAT else ""}
     {EXTRA_CSS}
     """
 
@@ -698,6 +741,10 @@ def merge_notebooks(nb_paths):
 
 def notebook_to_html(nb_paths):
     nb = merge_notebooks(nb_paths)
+    if TITLE_ABOVE:
+        # Solo en el PDF: el notebook en memoria lleva una celda más al principio
+        title = TITLE_ABOVE.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        nb.cells.insert(0, nbformat.v4.new_markdown_cell(f"<h2>{title}</h2>"))
 
     # Las etiquetas de celda deciden qué se queda fuera. El preprocesador de nbconvert
     # trabaja sobre el cuaderno en memoria, así que el archivo no se toca.
@@ -752,6 +799,57 @@ def html_to_pdf(html_path, pdf_path, browser):
         subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def stamp_footer(pdf_path):
+    """Estampa el pie de página del paper: FOOTER_LEFT a la izquierda y el número a la derecha.
+
+    La página i del PDF (desde 0) lleva el número START_PAGE + i. El pie va centrado en el
+    margen inferior y alineado con los márgenes laterales del texto.
+    """
+    try:
+        from pypdf import PdfReader, PdfWriter
+        from reportlab.pdfbase import pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont
+        from reportlab.pdfgen import canvas
+    except ImportError:
+        sys.exit(f'Faltan pypdf o reportlab para el pie de página: "{sys.executable}" -m pip install pypdf reportlab')
+
+    # Times New Roman de Windows si está; si no, la Times de PDF
+    font = "Times-Roman"
+    for ttf in (Path(r"C:\Windows\Fonts\times.ttf"), Path("/Library/Fonts/Times New Roman.ttf")):
+        if ttf.is_file():
+            pdfmetrics.registerFont(TTFont("TimesNewRoman", str(ttf)))
+            font = "TimesNewRoman"
+            break
+
+    cm = 72 / 2.54
+    margin = 2.5 * cm
+    reader = PdfReader(str(pdf_path))
+    writer = PdfWriter(clone_from=reader)
+
+    # Un solo PDF con todos los pies, una página por página: así la fuente se incrusta una vez
+    buffer = io.BytesIO()
+    overlay = canvas.Canvas(buffer)
+    for i, page in enumerate(writer.pages):
+        width = float(page.mediabox.width)
+        overlay.setPageSize((width, float(page.mediabox.height)))
+        overlay.setFont(font, FOOTER_FONT_SIZE)
+        overlay.setFillColorRGB(0, 0, 0)
+        y = margin / 2 - FOOTER_FONT_SIZE / 3     # línea base, en el centro del margen inferior
+        overlay.drawString(margin, y, FOOTER_LEFT)
+        overlay.drawRightString(width - margin, y, str(START_PAGE + i))
+        overlay.showPage()
+    overlay.save()
+    buffer.seek(0)
+    footers = PdfReader(buffer)
+
+    for i, page in enumerate(writer.pages):
+        page.merge_page(footers.pages[i])
+        page.compress_content_streams()     # al fusionar, pypdf deja el contenido sin comprimir
+    with open(pdf_path, "wb") as file:
+        writer.write(file)
+    print(f"  Pie de página: páginas {START_PAGE} a {START_PAGE + len(reader.pages) - 1}")
+
+
 def choose_notebook(base):
     """Abre un diálogo para elegir el notebook; si no hay entorno gráfico, menú en consola."""
     try:
@@ -795,6 +893,10 @@ def main():
             sys.exit(f"No existe: {nb_path}")
     pdf_path = (base / OUTPUT) if OUTPUT else nb_paths[0].with_suffix(".pdf")
     browser = find_browser(BROWSER)
+    if PAPER_FORMAT:
+        apply_paper_format()
+    elif START_PAGE != 1:
+        print("  Aviso: START_PAGE solo se usa con el formato del paper (--paper); se ignora.")
 
     print(f"Python: {sys.executable}")
     print(f"Convirtiendo {', '.join(nb.name for nb in nb_paths)} a HTML...")
@@ -824,8 +926,40 @@ def main():
             "No se escribió el PDF. La causa más común es que el archivo esté abierto en "
             "un visor: Chrome no puede sobrescribirlo. Ciérralo y vuelve a ejecutar."
         )
+    if PAPER_FORMAT:
+        stamp_footer(pdf_path)
     print(f"Listo: {pdf_path}")
 
 
+def read_arguments():
+    """Opciones de la consola; las que no se dan dejan la CONFIGURACIÓN de arriba.
+
+    Ej.: python export_pdf.py z24_reliability_final_en.ipynb --paper --start-page 40
+             --title-above "Appendix A. Calculation notebook"
+    """
+    global NOTEBOOK, OUTPUT, PAPER_FORMAT, START_PAGE, TITLE_ABOVE
+    import argparse
+    parser = argparse.ArgumentParser(description="Exporta notebooks de Jupyter a PDF.")
+    parser.add_argument("notebooks", nargs="*", help="notebook(s) a exportar (NOTEBOOK)")
+    parser.add_argument("--output", help="PDF de salida (OUTPUT)")
+    parser.add_argument("--paper", action="store_true", help="formato del paper (PAPER_FORMAT)")
+    parser.add_argument("--start-page", type=int, default=None,
+                        help="número de la primera página (START_PAGE, por defecto 1)")
+    parser.add_argument("--title-above", default=None,
+                        help="línea encima del título, solo en el PDF (TITLE_ABOVE)")
+    args = parser.parse_args()
+    if args.notebooks:
+        NOTEBOOK = args.notebooks[0] if len(args.notebooks) == 1 else args.notebooks
+    if args.output:
+        OUTPUT = args.output
+    if args.paper:
+        PAPER_FORMAT = True
+    if args.start_page is not None:
+        START_PAGE = args.start_page
+    if args.title_above is not None:
+        TITLE_ABOVE = args.title_above
+
+
 if __name__ == "__main__":
+    read_arguments()
     main()

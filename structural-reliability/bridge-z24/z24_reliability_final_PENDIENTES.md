@@ -10,7 +10,7 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
-- Correcciones 1 a 17 hechas.
+- Correcciones 1 a 18 hechas.
 - Orden de trabajo (original): primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
 
 1. **Hecha.** Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elegía la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12. Qué cambió:
@@ -220,6 +220,12 @@
    - Decisiones tomadas sin que se pidieran:
      - En el código solo se cambiaron las cadenas que se muestran; los comentarios y docstrings conservan $P_k(D)$, porque no se muestran ni estaban en la lista de lugares del cambio.
      - El commit incluye el cambio del título del notebook en español a "Reliability of frequency-based alarms on the Z24 bridge" que el usuario había hecho sin commit, porque el archivo se tenía que guardar con la notación nueva.
+18. **Hecha.** PDF del notebook en inglés con el formato del paper, para unirlo al final como Apéndice A (el paper tiene 39 páginas). Qué se cambió:
+   - export_pdf.py: nuevo modo `--paper` (PAPER_FORMAT): tamaño Letter, márgenes de 2.5 cm, texto y títulos en Times New Roman 11 pt negro, títulos en negrita, pies de tablas y figuras en Times New Roman 10 pt, código y salidas de texto en Consolas 8.5 pt, MathJax sin cambios. Pie de página del paper ("CIV E 779 Structural Reliability – Final Project Report – University of Alberta" a la izquierda y el número a la derecha, Times New Roman 9 pt), sin el formato "n / total". Chrome siempre numera desde 1, así que el PDF se genera sin pie y luego el pie se estampa con pypdf + reportlab. Opciones nuevas: `--start-page` (por defecto 1) y `--title-above` (línea encima del título, solo en el PDF). Sin `--paper`, el script exporta igual que antes.
+   - Comentarios y docstrings del código: P_k(D), P_0(D) → P_k[D], P_0[D] en los dos notebooks; en el notebook en inglés, "training block" / "in the training" → "calibration set". TRAIN_BLOCK, su valor, la lógica y los textos que se muestran no cambiaron. Los notebooks no se volvieron a correr: las salidas son las mismas.
+   - z24_reliability_final_en.pdf: `python export_pdf.py z24_reliability_final_en.ipynb --paper --start-page 40 --title-above "Appendix A. Calculation notebook"`. 83 páginas, de la 40 a la 122.
+   - z24_reliability_final.pdf: `python export_pdf.py z24_reliability_final.ipynb --paper`. 84 páginas, de la 1 a la 84, sin la línea del apéndice.
+   - Comprobación (los dos PDF): todas las páginas son Letter (612 × 792 pt); el pie de cada página tiene el texto y el número correctos; ningún texto, imagen o tabla pasa del margen derecho (las líneas largas de código siguen en la línea de abajo) y ninguna tabla perdió columnas; no aparece "P_k(D)" (pdftotext).
 - La corrección 1 cambió resultados y la sección 13 ya se actualizó con ellos (incluida una limitación nueva en 13.4, "Separación sensible a los supuestos"); si la corrección 2 cambia algo, hay que repetirlo.
 
 ## Secciones por hacer
