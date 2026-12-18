@@ -10,7 +10,7 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
-- Correcciones 1 a 14 hechas; queda la conclusión final (ver "Secciones por hacer").
+- Correcciones 1 a 15 hechas.
 - Orden de trabajo (original): primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
 
 1. **Hecha.** Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elegía la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12. Qué cambió:
@@ -114,10 +114,91 @@
      - Figuras 19 y 20: una marca cada 2 meses, para que las fechas completas quepan en cada panel (son seis paneles en dos columnas).
      - matplotlib.dates se importa en la primera celda, porque las Figuras 2 y 4 ya lo usan.
      - En la lista de limitaciones también se quitó lo que quedó viejo por las correcciones 9 y 10: los intervalos de Clopper–Pearson, $h$, las ventanas de 6 h y los promedios diarios en Bayes; la decisión sin el modo 2 tarda "de 6 a 7 días" (154 y 178 h).
+15. **Hecha.** Notebook solo con los cálculos, con la forma, la voz, los nombres y las ecuaciones del paper (documento "Z24 structural reliability paper" de Claude Docs, leído sin editarlo). Ningún cálculo cambió. Qué se hizo:
+   - Todo el markdown en párrafos, en pasado, sin viñetas, listas, negritas ni etiquetas. Antes de cada cálculo, un párrafo dice qué se calcula, para qué y con qué criterio se decide; las lecturas empiezan citando la tabla o figura y dicen lo que muestra y la decisión que sale de ella. La sección 0 es un solo párrafo. El índice es una línea de enlaces.
+   - Se quitaron: 8.5, la conclusión de 10.4 (la Figura 18, ahora 17, se queda), 11.4, 12.4, la sección 13 y Referencias; la Tabla 28 (correlación de $U$) y la Figura 15 (pares en el espacio $U$), con el cálculo de $U$; la Tabla 29 (dos mediciones de ejemplo); la Tabla 44 (alarma después de una alarma); y el texto que solo explicaba esas tablas.
+   - Nombres del paper en el texto, en los títulos de tablas y figuras, en las etiquetas y leyendas y también en los textos de las tablas: conjunto de ajuste (antes entrenamiento), regla (A), (B) y (C), invierno de prueba, verano de prueba, bloque con daño, preparación del daño y "episodio del 08-12 al 11-12-1997" siempre completo. Los nombres de las variables del código y los valores del archivo de entrada no cambian.
+   - Ecuaciones con el número y la notación del paper (1 a 33); las que no están en el paper llevan letra (3a, 3b, 8a, 8b y 21a). Se agregaron con su número del paper la Ec. 14 ($P_{ij}$), la Ec. 19 (complemento de la unión) y la Ec. 28 ($D_\lambda$), que antes estaban solo en palabras o en una línea de texto. Se actualizaron los "Ec. N" del texto, de los títulos y de los textos de las tablas y los "Eq. N" de los comentarios.
+   - Paper (reliability-paper/paper_figures.ipynb): lecturas `final_table(N)`, referencias a tablas, ecuaciones y secciones del notebook final y claves en español actualizadas. Todas las comparaciones coinciden y los CSV de las tablas 05 a 17 no cambiaron.
+   - Comprobación (ejecución completa de los dos notebooks, sin errores): las 52 tablas que se quedan tienen los mismos valores que antes, con su número nuevo; solo cambian los nombres de los textos de las tablas (por ejemplo, "Conjunto de ajuste sin el episodio del 08-12 al 11-12-1997", "Real, conjunto de ajuste", "Separación según 10.2", "Bloque con daño (%)"). Las figuras del notebook final cambian solo en leyendas y etiquetas con los nombres nuevos (2, 3, 5, 6 y las antiguas 17 a 21); las demás son idénticas. Las 13 figuras del paper cambiaron solo por el entorno de dibujo y se restauraron con git checkout.
+   - z24_reliability_final.pdf regenerado con export_pdf.py.
+   - Equivalencias de numeración (antes → ahora):
+
+     | Secciones | Antes | Ahora |
+     | --- | --- | --- |
+     | Datos | 1 (datos y MAC) | 1 Datos |
+     | Limpieza | 1 (preparación, frecuencias recuperadas, excluidas) | 2 Limpieza de datos |
+     | División | 1 (bloques, Figuras 2 y 3) | 3 División de los datos |
+     | Modelo y error | 1 (Tabla 6), 2 y 3 | 4 Modelo frecuencia–temperatura y error del modelo Θ |
+     | Inspección | 4 y 5 (5.1 a 5.3) | 5 (5.1 a 5.3) |
+     | Distribuciones | 6 (6.1 a 6.4 y "Alcance del análisis") | 6 (6.1 a 6.4 y 6.5 Alcance del análisis) |
+     | Nataf | 7 (7.1 a 7.3; 7.4) | 7 (7.1 a 7.3); la descomposición de Cholesky pasa a 8.2 |
+     | Regla de alarma | 8 (8.1 y 8.2; 8.3 regiones; 8.4 umbrales; 8.5) | 8 (8.1 Regla (A), 8.2 Regla (B), 8.3 Regla (C), 8.4 Umbrales de las reglas); 8.5 quitada |
+     | Falsa alarma y detección | 9 (9.1 a 9.3) y 10 (10.1 a 10.4) | 9 (9.1 a 9.3; 10.1 → 9.4, 10.2 → 9.5, 10.3 y 10.4 → 9.6) |
+     | Bayes | 11 (11.1 a 11.4) | 10 (10.1 a 10.3); 11.4 quitada |
+     | Sensibilidad | 12 (12.1 a 12.4) | 11 (11.1 a 11.3); 12.4 quitada |
+     | Limitaciones y Referencias | 13 y Referencias | quitadas |
+
+     | Tablas antes | Tablas ahora |
+     | --- | --- |
+     | 1 | 2 |
+     | 2 | 1 |
+     | 3 a 27 | 3 a 27 |
+     | 28 y 29 | quitadas |
+     | 30 a 43 | 28 a 41 |
+     | 44 | quitada |
+     | 45 a 55 | 42 a 52 |
+
+     | Figuras antes | Figuras ahora |
+     | --- | --- |
+     | 1 a 14 | 1 a 14 |
+     | 15 | quitada |
+     | 16 a 22 | 15 a 21 |
+
+     | Ecuación | Antes | Ahora |
+     | --- | --- | --- |
+     | $\bar T_w$, $I$, $\Theta$ | 1, 2, 3 | 1, 2, 3 |
+     | Media, desviación estándar y CV de $\Theta$ | 4 | 3a |
+     | $e_i$ | 5 | 3b |
+     | Normal, t de Student, mezcla | 6, 7, 8 | 4, 5, 6 |
+     | $\ln L$ | 9 | 7 |
+     | BIC (antes AIC y BIC) | 10 | 8 |
+     | Kolmogorov–Smirnov, Anderson–Darling | 11, 12 | 8a, 8b |
+     | Pearson | 13 | 9 |
+     | $z_i$, $\mathbf{R}_Z$ | 14, 15 | 10, 11 |
+     | PDF conjunta de Nataf, integral de Nataf | 16, 17 | 13, 12 |
+     | $P_{ij}$ | (en palabras) | 14 |
+     | $d^2$ | 18 | 15 |
+     | Cholesky | 19 | 24 |
+     | $g_i$, $P_{FA}$ | 20, 21 | 17, 16 |
+     | Unión $A$ | 22 | 18 |
+     | Complemento de la unión | — | 19 |
+     | $q_i$ | 23 | 21 |
+     | $1 - \Phi_3$ | 24 | 20 |
+     | $d^2_{ij}$, $\max d^2_{ij}$ | 25, 26 | 22, 23 |
+     | $1 - \chi^2_3(k_3)$ | 27 | 25 |
+     | Modos independientes | 28 | 21a |
+     | $\hat P_{FA}$, $\lambda$ | 29, 30 | 26, 27 |
+     | $D_\lambda$ | (en el texto) | 28 |
+     | $P[A \mid D]$, Bayes | 31, 32 | 29, 30 |
+     | Recursión, límite inferior | 33, 34 | 31, 32 |
+     | Dos modos | 35 | 33 |
+
+   - Decisiones tomadas sin que se pidieran:
+     - Se leyó el paper en Claude Docs (sin editarlo) para tomar sus títulos, su voz, su notación y el lugar de cada tema.
+     - Solo se movieron dos cosas: la tabla del MAC sube a la sección 1 (el paper describe el criterio de MAC en Datos), por lo que las Tablas 1 y 2 intercambian número, y la descomposición de Cholesky (Tabla 27) pasa a la regla (B), donde el paper pone la Ec. 24. La figura de frecuencias frente a $T_{pav}$ se queda en la sección 3, y la tabla del efecto de la temperatura frente al daño (Tabla 6) abre la sección 4.
+     - Subsecciones con título propio que el prompt no listaba: 5.1 a 5.3, 6.1 a 6.5, 7.1 a 7.3, 8.4 Umbrales de las reglas, 9.1 a 9.6, 10.1 a 10.3 y 11.1 a 11.3.
+     - La Ec. 8 queda solo con el BIC, como en el paper (el AIC se sigue calculando en el código, pero no se usa en ninguna tabla).
+     - Los nombres del paper también se aplicaron a los textos y encabezados de las tablas; las claves del notebook del paper se actualizaron para leerlas.
+     - Las citas en el texto (Peeters y De Roeck, Stefan, Dempster et al., Efron, Maeck y De Roeck) se mantienen aunque se quitó la sección Referencias.
+     - En el texto se habla de "ventanas" (como el paper); las columnas de las tablas siguen diciendo "Pasos".
+     - Después de la Figura 17 (menor $z_i$) se dejó un párrafo corto de lectura, como el del paper.
+     - "Secciones por hacer" ya no pide la conclusión final.
+     - Para revisar: el encabezado de table_06_correlations.csv del paper dice "(Eq. 17)", que era el número del notebook final; en el paper la integral de Nataf es la Ec. 12. No se cambió, porque los CSV no debían cambiar.
 - La corrección 1 cambió resultados y la sección 13 ya se actualizó con ellos (incluida una limitación nueva en 13.4, "Separación sensible a los supuestos"); si la corrección 2 cambia algo, hay que repetirlo.
 
 ## Secciones por hacer
-- Conclusión final: responder la pregunta de la sección 0, P[D | A], con la falsa alarma real del verano de prueba (corrección 3) y los rangos de la sensibilidad. Se hace después de resolver las correcciones 1 a 6 y actualizar la sección 13 (ver el orden de trabajo).
+- Ninguna. Desde la corrección 15 el notebook termina con el último cálculo (caso sin el modo 2), sin conclusión final, sin la sección 13 y sin Referencias.
 
 ## Por revisar
 - Decisiones tomadas sin que se pidieran:
