@@ -14,8 +14,6 @@
 | `requirements.txt` | Python packages needed to run the notebook. |
 | `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_en.ipynb` | Calculation notebook (English). |
 | `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_en.pdf` | PDF of the English notebook (Appendix A). |
-| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_es.ipynb` | Same notebook in Spanish. |
-| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_es.pdf` | PDF of the Spanish notebook. |
 | `notebook/reliability-final-data/` | Input data of the notebook (see its README). |
 
 ## How to run the notebook
