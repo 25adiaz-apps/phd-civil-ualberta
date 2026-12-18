@@ -1,7 +1,7 @@
 {
  "course-map": {
   "module": "M0",
-  "name": "El problema central: P_f = ∫ f_X sobre g ≤ 0"
+  "name": "El problema central: $P_f = \\int f_X$ sobre $g \\le 0$"
  },
  "method-families": {
   "module": "M0",
@@ -13,7 +13,7 @@
  },
  "events-notation": {
   "module": "M1",
-  "name": "Eventos y notación (∪, ∩, Ē, P[·])"
+  "name": "Eventos y notación ($\\cup$, $\\cap$, $\\bar{E}$, $P[\\cdot]$)"
  },
  "demorgan": {
   "module": "M1",
@@ -65,7 +65,7 @@
  },
  "prob-zero-not-impossible": {
   "module": "M2",
-  "name": "P[X=x]=0 no es imposible"
+  "name": "$P[X=x]=0$ no es imposible"
  },
  "moments": {
   "module": "M2",
@@ -73,7 +73,7 @@
  },
  "expectation-nonlinear": {
   "module": "M2",
-  "name": "E[g(X)] ≠ g(E[X])"
+  "name": "$E[g(X)] \\neq g(E[X])$"
  },
  "discrete-models": {
   "module": "M2",
@@ -97,7 +97,7 @@
  },
  "lognormal-params": {
   "module": "M2",
-  "name": "Parámetros lognormales λ, ζ"
+  "name": "Parámetros lognormales $\\lambda$, $\\zeta$"
  },
  "truncated-normal": {
   "module": "M2",
@@ -109,7 +109,7 @@
  },
  "func-1rv-support": {
   "module": "M3",
-  "name": "PDF de Y = g(X) y su soporte"
+  "name": "PDF de $Y = g(X)$ y su soporte"
  },
  "func-nonmonotone": {
   "module": "M3",
@@ -117,7 +117,7 @@
  },
  "maxmin-iid": {
   "module": "M3",
-  "name": "Máximo y mínimo de n VA iid"
+  "name": "Máximo y mínimo de $n$ VA iid"
  },
  "joint-marginal-conditional": {
   "module": "M3",
@@ -129,15 +129,15 @@
  },
  "covariance-correlation": {
   "module": "M3",
-  "name": "Covarianza y ρ"
+  "name": "Covarianza y $\\rho$"
  },
  "uncorrelated-vs-independent": {
   "module": "M3",
-  "name": "No correlación ≠ independencia"
+  "name": "No correlación $\\neq$ independencia"
  },
  "marg-normal-not-joint": {
   "module": "M3",
-  "name": "Marginalmente normal ≠ conjuntamente normal"
+  "name": "Marginalmente normal $\\neq$ conjuntamente normal"
  },
  "bivariate-normal": {
   "module": "M3",
@@ -169,39 +169,39 @@
  },
  "failure-definition": {
   "module": "M4",
-  "name": "Falla ≠ falla física"
+  "name": "Falla $\\neq$ falla física"
  },
  "limit-state-function": {
   "module": "M4",
-  "name": "Función de estado límite g(X)"
+  "name": "Función de estado límite $g(X)$"
  },
  "lsf-nonunique": {
   "module": "M4",
-  "name": "La g no es única"
+  "name": "La $g$ no es única"
  },
  "component-vs-system": {
   "module": "M4",
-  "name": "Componente vs sistema (número de g)"
+  "name": "Componente vs sistema (número de $g$)"
  },
  "pf-integral": {
   "module": "M4",
-  "name": "P_f como integral sobre el dominio de falla"
+  "name": "$P_f$ como integral sobre el dominio de falla"
  },
  "pf-tpt-convolution": {
   "module": "M4",
-  "name": "P_f = ∫ F_R(s) f_S(s) ds (TPT)"
+  "name": "$P_f = \\int F_R(s) f_S(s)\\,ds$ (TPT)"
  },
  "pf-not-overlap": {
   "module": "M4",
-  "name": "P_f no es el área de traslape"
+  "name": "$P_f$ no es el área de traslape"
  },
  "safety-margin": {
   "module": "M4",
-  "name": "Margen de seguridad Z = R − S"
+  "name": "Margen de seguridad $Z = R - S$"
  },
  "cornell-beta": {
   "module": "M4",
-  "name": "Índice de Cornell β = μ_Z/σ_Z"
+  "name": "Índice de Cornell $\\beta = \\mu_Z/\\sigma_Z$"
  },
  "cornell-exactness": {
   "module": "M4",
@@ -209,11 +209,11 @@
  },
  "beta-pf": {
   "module": "M4",
-  "name": "Relación β ↔ P_f"
+  "name": "Relación $\\beta \\leftrightarrow P_f$"
  },
  "log-formulation": {
   "module": "M4",
-  "name": "Formulación ln(R/S) para lognormales"
+  "name": "Formulación $\\ln(R/S)$ para lognormales"
  },
  "tail-effects": {
   "module": "M4",
@@ -221,7 +221,7 @@
  },
  "reporting-error": {
   "module": "M4",
-  "name": "Error en β vs error en P_f"
+  "name": "Error en $\\beta$ vs error en $P_f$"
  },
  "time-variant": {
   "module": "M4",
@@ -229,23 +229,23 @@
  },
  "central-safety-factor": {
   "module": "M5",
-  "name": "Factor de seguridad central θ"
+  "name": "Factor de seguridad central $\\theta$"
  },
  "beta-from-theta": {
   "module": "M5",
-  "name": "β implícito de un θ dado"
+  "name": "$\\beta$ implícito de un $\\theta$ dado"
  },
  "beta-upper-bound": {
   "module": "M5",
-  "name": "Cota β₀ ≤ 1/δ_R"
+  "name": "Cota $\\beta_0 \\le 1/\\delta_R$"
  },
  "nominal-safety-factor": {
   "module": "M5",
-  "name": "Factor nominal θ_n y valores nominales"
+  "name": "Factor nominal $\\theta_n$ y valores nominales"
  },
  "split-factors-lind": {
   "module": "M5",
-  "name": "Factores parciales y α = 0.75 de Lind"
+  "name": "Factores parciales y $\\alpha = 0.75$ de Lind"
  },
  "split-load-factors": {
   "module": "M5",
@@ -277,15 +277,15 @@
  },
  "design-point": {
   "module": "M6",
-  "name": "Punto de diseño u*, x*"
+  "name": "Punto de diseño $u^*$, $x^*$"
  },
  "u-space-standardization": {
   "module": "M6",
-  "name": "Espacio U estandarizado"
+  "name": "Espacio $U$ estandarizado"
  },
  "alpha-hat": {
   "module": "M6",
-  "name": "Vector α̂"
+  "name": "Vector $\\hat{\\alpha}$"
  },
  "hlrf-update": {
   "module": "M6",
@@ -297,7 +297,7 @@
  },
  "adhoc-pf": {
   "module": "M6",
-  "name": "P_f ad hoc = Φ(−β_HL)"
+  "name": "$P_f$ ad hoc $= \\Phi(-\\beta_{\\text{HL}})$"
  },
  "hl-limitations": {
   "module": "M6",
@@ -309,7 +309,7 @@
  },
  "linear-lsf-equivalence": {
   "module": "M6",
-  "name": "g lineal: HL = Cornell = MVFOSM"
+  "name": "$g$ lineal: HL = Cornell = MVFOSM"
  },
  "form-needs-distribution": {
   "module": "M7",
@@ -325,7 +325,7 @@
  },
  "case2-proof": {
   "module": "M7",
-  "name": "U = Φ⁻¹(F_X(X)) ~ N(0,1)"
+  "name": "$U = \\Phi^{-1}(F_X(X)) \\sim N(0,1)$"
  },
  "rosenblatt": {
   "module": "M7",
@@ -349,11 +349,11 @@
  },
  "importance-alpha": {
   "module": "M7",
-  "name": "Importancia α̂ (signos y cuadrados)"
+  "name": "Importancia $\\hat{\\alpha}$ (signos y cuadrados)"
  },
  "sensitivities": {
   "module": "M7",
-  "name": "Sensibilidades de β y P_f"
+  "name": "Sensibilidades de $\\beta$ y $P_f$"
  },
  "sorm-curvature": {
   "module": "M7",
@@ -397,11 +397,11 @@
  },
  "mc-indicator": {
   "module": "M9",
-  "name": "Función indicadora y P_f = E[I]"
+  "name": "Función indicadora y $P_f = E[I]$"
  },
  "pf-hat-random": {
   "module": "M9",
-  "name": "P̂_f es aleatorio; P_f es fijo"
+  "name": "$\\hat{P}_f$ es aleatorio; $P_f$ es fijo"
  },
  "mc-unbiased-consistent": {
   "module": "M9",
@@ -413,11 +413,11 @@
  },
  "mc-required-n": {
   "module": "M9",
-  "name": "N requerido (≈100/P_f)"
+  "name": "$N$ requerido ($\\approx 100/P_f$)"
  },
  "mc-ci": {
   "module": "M9",
-  "name": "Intervalo de confianza de P̂_f"
+  "name": "Intervalo de confianza de $\\hat{P}_f$"
  },
  "abs-vs-rel-error": {
   "module": "M9",
@@ -433,7 +433,7 @@
  },
  "mc-cost-lsf": {
   "module": "M9",
-  "name": "El costo está en evaluar g"
+  "name": "El costo está en evaluar $g$"
  },
  "method-comparison": {
   "module": "M9",
@@ -461,7 +461,7 @@
  },
  "is-hopt": {
   "module": "M10",
-  "name": "Densidad óptima h_opt"
+  "name": "Densidad óptima $h_{\\text{opt}}$"
  },
  "subset-simulation": {
   "module": "M10",
@@ -533,15 +533,15 @@
  },
  "target-reference-period": {
   "module": "M12",
-  "name": "β objetivo y periodo de referencia"
+  "name": "$\\beta$ objetivo y periodo de referencia"
  },
  "uls-vs-sls": {
   "module": "M12",
-  "name": "β objetivo ULS vs SLS"
+  "name": "$\\beta$ objetivo ULS vs SLS"
  },
  "jcss-targets": {
   "module": "M12",
-  "name": "Tabla JCSS de β objetivo"
+  "name": "Tabla JCSS de $\\beta$ objetivo"
  },
  "factored-loads-effect": {
   "module": "M12",
@@ -557,7 +557,7 @@
  },
  "model-uncertainty-theta": {
   "module": "M12",
-  "name": "Incertidumbre de modelo θ = R_test/R_model"
+  "name": "Incertidumbre de modelo $\\theta = R_{\\text{test}}/R_{\\text{model}}$"
  },
  "ai-surrogate-critique": {
   "module": "M12",

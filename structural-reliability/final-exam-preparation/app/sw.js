@@ -1,6 +1,6 @@
 // Service worker: network-first for app files (always fresh when online), cache fallback offline.
 // On install it downloads the whole app (pages, content, libraries, fonts) so every section works offline.
-const CACHE = 'srx-v3';
+const CACHE = 'srx-v4';
 const CDN = ['cdn.jsdelivr.net'];
 
 const APP_FILES = [

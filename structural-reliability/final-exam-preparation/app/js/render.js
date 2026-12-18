@@ -73,6 +73,41 @@ export function mdInline(src) {
   return restoreMath(html, store);
 }
 
+// Plain-text label (no markdown) with $...$ math -> HTML
+export function texHtml(src) {
+  if (src === null || src === undefined) return '';
+  return String(src).split(/(\$[^$\n]+?\$)/g)
+    .map(p => /^\$[^$\n]+\$$/.test(p) ? katexHtml(p.slice(1, -1), false) : escapeHtml(p)).join('');
+}
+
+// Render $...$ / $$...$$ found in the text nodes of an already-built DOM subtree (widgets, labels)
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'CODE', 'PRE', 'OPTION']);
+export function typesetText(root) {
+  if (!root || !window.katex) return;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
+    acceptNode(n) {
+      if (!n.nodeValue.includes('$')) return NodeFilter.FILTER_REJECT;
+      for (let p = n.parentNode; p && p !== root.parentNode; p = p.parentNode) {
+        if (p.nodeType === 1 && (SKIP_TAGS.has(p.tagName) || p.classList.contains('katex') || p.namespaceURI === 'http://www.w3.org/2000/svg')) return NodeFilter.FILTER_REJECT;
+      }
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    const parts = n.nodeValue.split(/(\$\$[^$]+?\$\$|\$[^$\n]+?\$)/g);
+    if (parts.length < 2) continue;
+    const span = document.createElement('span');
+    span.innerHTML = parts.map(p => {
+      if (/^\$\$[^$]+\$\$$/.test(p)) return katexHtml(p.slice(2, -2), true);
+      if (/^\$[^$\n]+\$$/.test(p)) return katexHtml(p.slice(1, -1), false);
+      return escapeHtml(p);
+    }).join('');
+    n.replaceWith(...span.childNodes);
+  }
+}
+
 // ---------- front matter ----------
 function parseFrontMatter(src) {
   const meta = {};

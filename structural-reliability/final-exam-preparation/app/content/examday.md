@@ -17,9 +17,9 @@ Una hora (1:00–2:00 pm), en el salón de clase de NREF. Según el correo del p
 | Duración | Una hora; "more like a quiz" | Correo del 17-dic; S10 2:04 |
 | Estilo | "**focusing on concepts or takeaway messages** from this course. **It is different from the midterm exam**" (antes, en S09, había dicho que sería parecido al parcial; vale el correo) | Correo del 17-dic |
 | Contenido | "more related to structural reliability and stochastic simulations" | S09 ≈45 min |
-| Pregunta anunciada | β objetivo anual vs 50 años; ULS vs SLS | S13 ≈1:52 |
+| Pregunta anunciada | $\beta$ objetivo anual vs 50 años; ULS vs SLS | S13 ≈1:52 |
 | Hoja resumen | 1–2 páginas escritas por ti | S06 07:31 |
-| Calificación | "Credit will be given only if your logic is clearly stated"; Φ(−4) se acepta sin el número | Parcial; S09 12:51 |
+| Calificación | "Credit will be given only if your logic is clearly stated"; $\Phi(-4)$ se acepta sin el número | Parcial; S09 12:51 |
 
 ## Estrategia en el examen
 
@@ -28,9 +28,9 @@ Una hora (1:00–2:00 pm), en el salón de clase de NREF. Según el correo del p
 - [ ] **Subraya las palabras clave** (vienen en inglés): *exact*, *jointly normal*, *statistically independent*, *lognormal*, *either… or*, *annual / 50-year*, *given only the mean and covariance*.
 - [ ] Si el contexto es largo, pregúntate: **"¿qué está evaluando realmente?"** (en el parcial, el problema del tráfico solo evaluaba la CDF).
 - [ ] **No cambies la g** que te dan. **Indica el soporte** de las variables. Usa $\cup$, $\cap$ y $P[\cdot]$.
-- [ ] Busca **el camino simple**: integrar la conjunta sobre la región de falla antes que derivar la distribución de Z.
+- [ ] Busca **el camino simple**: integrar la conjunta sobre la región de falla antes que derivar la distribución de $Z$.
 - [ ] Si te falta tiempo, **deja el resultado como $\Phi(-\beta)$ o fracción** y escribe los pasos que faltan.
-- [ ] Si solo te dan $\mu$ y $\mathbf{C}$: β por MVFOSM o HL, $P_f$ **ad hoc**; **no FORM**, no Monte Carlo.
+- [ ] Si solo te dan $\mu$ y $\mathbf{C}$: $\beta$ por MVFOSM o HL, $P_f$ **ad hoc**; **no FORM**, no Monte Carlo.
 - [ ] Al comparar métodos, di **qué información necesita cada uno** y **cuándo es exacto**.
 
 ## Repaso de la última noche (≈ 60 min)

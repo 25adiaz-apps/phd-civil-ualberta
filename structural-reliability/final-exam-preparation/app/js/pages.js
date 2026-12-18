@@ -1,6 +1,6 @@
 // Pages: home, study index/module, traps, bank, exercises list, diagnostics, cheat sheet, glossary, tools, settings.
 import { CONFIG, MODULES, ARCHETYPES } from './config.js';
-import { renderModule, renderRich, mdToHtml, mdInline, escapeHtml, enhance, groupSections } from './render.js';
+import { renderModule, renderRich, mdToHtml, mdInline, escapeHtml, texHtml, typesetText, enhance, groupSections } from './render.js';
 import { getLocal, setLocal, listLocalKeys } from './store.js';
 import * as gh from './github.js';
 import { mountWidget } from './widgets.js';
@@ -103,7 +103,7 @@ function setsTable(sets) {
     else if (att) status = '<span class="pill mid">En curso</span>';
     const href = att && att.submittedAt ? `#/resultado/${s.id}` : `#/set/${s.id}`;
     const pts = s.items.reduce((a, it) => a + (it.points || 0), 0);
-    return `<a class="set-row" href="${href}"><span class="set-purpose">${purposeLabel(s.purpose)}</span><b>${escapeHtml(s.title)}</b><span class="muted small">${s.items.length} preguntas · ${pts} pts${s.timeLimitMin ? ' · ' + s.timeLimitMin + ' min' : ''}</span>${status}</a>`;
+    return `<a class="set-row" href="${href}"><span class="set-purpose">${purposeLabel(s.purpose)}</span><b>${texHtml(s.title)}</b><span class="muted small">${s.items.length} preguntas · ${pts} pts${s.timeLimitMin ? ' · ' + s.timeLimitMin + ' min' : ''}</span>${status}</a>`;
   }).join('')}</div>`;
 }
 
@@ -400,16 +400,23 @@ export async function renderRichPage(view, file, { checklistKey } = {}) {
 export async function renderGlossary(view) {
   const data = await fetchContent('nomenclature.json', true);
   view.innerHTML = `<div class="card"><h1>Nomenclatura del profesor</h1>
-    <p class="muted">Usa siempre esta notación en el examen (resta puntos por escribir E₁ + E₂ en vez de ∪).</p>
+    <p class="muted">Usa siempre esta notación en el examen (resta puntos por escribir $E_1 + E_2$ en vez de $E_1 \\cup E_2$).</p>
     <input type="search" class="search" id="q" placeholder="Buscar símbolo o concepto…"></div>
     <div id="gl"></div>`;
+  typesetText(view.querySelector('.card'));
   const host = view.querySelector('#gl');
+  // searchable text = source (TeX) + rendered glyphs, so "β" and "beta" both match
+  const tmp = document.createElement('div');
+  const searchText = r => {
+    tmp.innerHTML = mdInline(r.concept + ' ' + r.notation + ' ' + (r.notes || ''));
+    return (r.concept + ' ' + r.notation + ' ' + (r.notes || '') + ' ' + tmp.textContent).toLowerCase();
+  };
   function draw(q) {
     const ql = (q || '').toLowerCase();
     host.innerHTML = data.groups.map(g => {
-      const rows = g.rows.filter(r => !ql || (r.concept + ' ' + r.notation + ' ' + (r.notes || '')).toLowerCase().includes(ql));
+      const rows = g.rows.filter(r => !ql || searchText(r).includes(ql));
       if (!rows.length) return '';
-      return `<div class="card"><h2>${escapeHtml(g.title)}</h2><table class="gl-table"><tr><th>Concepto</th><th>Notación del profesor</th><th>Notas</th></tr>${rows.map(r => `<tr><td>${mdInline(r.concept)}</td><td class="gl-not">${mdInline(r.notation)}</td><td>${mdInline(r.notes || '')}</td></tr>`).join('')}</table></div>`;
+      return `<div class="card"><h2>${texHtml(g.title)}</h2><table class="gl-table"><tr><th>Concepto</th><th>Notación del profesor</th><th>Notas</th></tr>${rows.map(r => `<tr><td>${mdInline(r.concept)}</td><td class="gl-not">${mdInline(r.notation)}</td><td>${mdInline(r.notes || '')}</td></tr>`).join('')}</table></div>`;
     }).join('') + (data.clashes ? `<div class="card"><h2>⚠️ Choques de notación</h2><table class="gl-table">${data.clashes.map(c => `<tr><td class="gl-not">${mdInline(c.symbol)}</td><td>${mdInline(c.meanings)}</td></tr>`).join('')}</table></div>` : '');
   }
   draw('');
@@ -419,21 +426,22 @@ export async function renderGlossary(view) {
 // ------------------------------------------------------------------ TOOLS
 export function renderTools(view) {
   view.innerHTML = `<div class="card"><h1>Herramientas</h1><p class="muted">Calculadoras para estudiar. En el examen usarás tu hoja resumen y tu calculadora.</p></div>
-    <div class="card"><h2>Calculadora Φ</h2>
-      <div class="calc-row"><label>x = <input type="text" id="cx" value="-3.5" inputmode="decimal"></label><span id="cxo"></span></div>
-      <div class="calc-row"><label>p = <input type="text" id="cp" value="1e-4" inputmode="decimal"></label><span id="cpo"></span></div>
+    <div class="card" id="calc"><h2>Calculadora $\\Phi$</h2>
+      <div class="calc-row"><label>$x =$ <input type="text" id="cx" value="-3.5" inputmode="decimal"></label><span id="cxo"></span></div>
+      <div class="calc-row"><label>$p =$ <input type="text" id="cp" value="1e-4" inputmode="decimal"></label><span id="cpo"></span></div>
       <div class="calc-row"><label>Expresión: <input type="text" id="ce" value="1-(1-Phi(-4.7))^50" class="wide"></label><span id="ceo"></span></div>
-      <p class="muted small">Funciones: Phi(), PhiInv(), sqrt(), ln(), exp(), ^. Ejemplo: PhiInv(1e-3) = −3.09.</p>
+      <p class="muted small">Funciones que puedes escribir: <code>Phi()</code>, <code>PhiInv()</code>, <code>sqrt()</code>, <code>ln()</code>, <code>exp()</code>, <code>^</code>. Ejemplo: <code>PhiInv(1e-3)</code> $= \\Phi^{-1}(10^{-3}) = -3.09$.</p>
     </div>
     <div id="w1"></div><div id="w2"></div><div id="w3"></div>`;
   const cx = view.querySelector('#cx'), cp = view.querySelector('#cp'), ce = view.querySelector('#ce');
   const upd = () => {
     const x = parseNumber(cx.value);
-    view.querySelector('#cxo').innerHTML = isFinite(x) ? `Φ(x) = <b>${fmt(Phi(x), 4)}</b> · φ(x) = ${fmt(phi(x), 4)} · 1−Φ(x) = ${fmt(Phi(-x), 4)}` : '';
+    view.querySelector('#cxo').innerHTML = isFinite(x) ? `$\\Phi(x) =$ <b>${fmt(Phi(x), 4)}</b> · $\\phi(x) =$ ${fmt(phi(x), 4)} · $1-\\Phi(x) =$ ${fmt(Phi(-x), 4)}` : '';
     const p = parseNumber(cp.value);
-    view.querySelector('#cpo').innerHTML = p > 0 && p < 1 ? `Φ⁻¹(p) = <b>${PhiInv(p).toFixed(4)}</b> → β = −Φ⁻¹(P_f) = <b>${(-PhiInv(p)).toFixed(4)}</b>` : '';
+    view.querySelector('#cpo').innerHTML = p > 0 && p < 1 ? `$\\Phi^{-1}(p) =$ <b>${PhiInv(p).toFixed(4)}</b> → $\\beta = -\\Phi^{-1}(P_f) =$ <b>${(-PhiInv(p)).toFixed(4)}</b>` : '';
     const e = parseNumber(ce.value);
-    view.querySelector('#ceo').innerHTML = isFinite(e) ? `= <b>${+e.toPrecision(6)}</b>` : '<span class="muted">expresión inválida</span>';
+    view.querySelector('#ceo').innerHTML = isFinite(e) ? `$=$ <b>${+e.toPrecision(6)}</b>` : '<span class="muted">expresión inválida</span>';
+    typesetText(view.querySelector('#calc'));
   };
   [cx, cp, ce].forEach(i => i.addEventListener('input', upd));
   upd();

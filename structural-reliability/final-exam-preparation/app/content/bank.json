@@ -59,7 +59,7 @@
    },
    {
     "id": "c",
-    "text": "Solo índices de segundo momento ($\\beta_{MVFOSM}$, $\\beta_{HL}$); $\\Phi(-\\beta_{HL})$ sería una $P_f$ *ad hoc*, no la verdadera"
+    "text": "Solo índices de segundo momento ($\\beta_{\\text{MVFOSM}}$, $\\beta_{\\text{HL}}$); $\\Phi(-\\beta_{\\text{HL}})$ sería una $P_f$ *ad hoc*, no la verdadera"
    },
    {
     "id": "d",
@@ -70,7 +70,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "FORM, SORM y CMC necesitan la distribución completa de $\\mathbf{X}$. Con solo $(\\boldsymbol{\\mu}_X, \\mathbf{C}_X)$ se obtienen índices FOSM; $\\Phi(-\\beta_{HL})$ es \"ad hoc, not true\".",
+  "explanation": "FORM, SORM y CMC necesitan la distribución completa de $\\mathbf{X}$. Con solo $(\\boldsymbol{\\mu}_X, \\mathbf{C}_X)$ se obtienen índices FOSM; $\\Phi(-\\beta_{\\text{HL}})$ es \"ad hoc, not true\".",
   "trap": "\"If I don't give you this one, I say, okay, you do FORM analysis. No, you cannot do it… Don't waste your time.\"",
   "source": "S10 ≈2:28"
  },
@@ -96,7 +96,7 @@
    },
    {
     "id": "c",
-    "text": "Hasofer–Lind ($\\beta_{HL}$)"
+    "text": "Hasofer–Lind ($\\beta_{\\text{HL}}$)"
    },
    {
     "id": "d",
@@ -140,7 +140,7 @@
   "answer": null,
   "tolerance": null,
   "unit": null,
-  "modelAnswer": "- **CMC:** distribución completa; solo evaluaciones de $g$. Para $\\delta = 0.1$: $N \\approx 100/P_f = 10^6$ corridas ≈ $10^7$ min ≈ 19 años → impracticable sin reducción de varianza.\n- **MVFOSM:** $\\boldsymbol{\\mu}$, $\\mathbf{C}$, $g$ y $\\nabla g$ en la media (barato), pero no es invariante y no se sabe su error.\n- **HL:** segundo momento + búsqueda iterativa del punto de diseño con gradientes (diferencias finitas); invariante, pero la $P_f$ es *ad hoc*.\n- **FORM:** distribución completa + gradientes; pocas iteraciones; da $\\beta$, $P_f$, $\\hat{\\boldsymbol\\alpha}$ y sensibilidades, pero sin cota de error → verificar con IS o subset simulation.",
+  "modelAnswer": "- **CMC:** distribución completa; solo evaluaciones de $g$. Para $\\delta = 0.1$: $N \\approx 100/P_f = 10^6$ corridas $\\approx 10^7$ min $\\approx 19$ años → impracticable sin reducción de varianza.\n- **MVFOSM:** $\\boldsymbol{\\mu}$, $\\mathbf{C}$, $g$ y $\\nabla g$ en la media (barato), pero no es invariante y no se sabe su error.\n- **HL:** segundo momento + búsqueda iterativa del punto de diseño con gradientes (diferencias finitas); invariante, pero la $P_f$ es *ad hoc*.\n- **FORM:** distribución completa + gradientes; pocas iteraciones; da $\\beta$, $P_f$, $\\hat{\\boldsymbol\\alpha}$ y sensibilidades, pero sin cota de error → verificar con IS o subset simulation.",
   "explanation": "Pregunta de juicio (\"for this problem, we should not use this method\"): el costo está en evaluar $g$, y la información disponible decide el método.",
   "trap": null,
   "source": "S08 1:54:55; S12 ≈1:04"
@@ -776,7 +776,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$F_{\\max,50}(v_0) = [F_{anual}(v_0)]^{50} = 0.98^{50} \\approx 0.364$. Es la misma idea que modelar la carga por su máximo en el periodo de referencia.",
+  "explanation": "$F_{\\max,50}(v_0) = [F_{\\text{anual}}(v_0)]^{50} = 0.98^{50} \\approx 0.364$. Es la misma idea que modelar la carga por su máximo en el periodo de referencia.",
   "trap": "Pensar que la probabilidad sigue siendo 0.98 en 50 años.",
   "source": "Parcial Q1.3 (\"from 50 to two\"); S07 (04 p.12)"
  },
@@ -852,7 +852,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "$\\mathrm{Cov} = E[X^3] - E[X]E[X^2] = 0$, pero $Y$ es función determinística de $X$: $P[Y > 0.25] = 0.5$ y $P[Y > 0.25 \\mid X = 0] = 0$. $\\rho$ mide solo dependencia **lineal**.",
-  "trap": "No correlación ≠ independencia (salvo conjuntamente normales).",
+  "trap": "No correlación $\\neq$ independencia (salvo conjuntamente normales).",
   "source": "S06 1:17:33 (03 p.47)"
  },
  {
@@ -953,7 +953,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "Para el producto de s.i.: $\\delta_Y^2 = \\delta_1^2 + \\delta_2^2 + \\delta_1^2\\delta_2^2 = 0.5625$, $\\delta_Y = 0.75$. El primer orden da $\\sqrt{0.5} \\approx 0.707$: el atajo \"sumar c.o.v. al cuadrado\" solo vale si $\\delta < 0.3$.",
-  "trap": "\"There's a condition here\" (s.i. y δ pequeños).",
+  "trap": "\"There's a condition here\" (s.i. y $\\delta$ pequeños).",
   "source": "S07 ≈1:23 (03 p.96)"
  },
  {
@@ -989,8 +989,8 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Es el problema R–S: la probabilidad es el contenido de la conjunta en la región. \"None of you choose the simple way\": no hace falta la distribución de $Z$.",
-  "trap": "Derivar la distribución de Z cuando no hace falta.",
+  "explanation": "Es el problema $R$–$S$: la probabilidad es el contenido de la conjunta en la región. \"None of you choose the simple way\": no hace falta la distribución de $Z$.",
+  "trap": "Derivar la distribución de $Z$ cuando no hace falta.",
   "source": "Parcial Q2(3); S09 24:58"
  },
  {
@@ -1189,7 +1189,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Hace falta que $Z$ sea normal: normal + $g$ lineal, o lognormal + formulación logarítmica. Con $g$ lineal y X no normal los momentos son exactos, pero la distribución de $Z$ no es normal.",
+  "explanation": "Hace falta que $Z$ sea normal: normal + $g$ lineal, o lognormal + formulación logarítmica. Con $g$ lineal y $\\mathbf{X}$ no normal los momentos son exactos, pero la distribución de $Z$ no es normal.",
   "trap": null,
   "source": "S07–S08 (04 p.24–34)"
  },
@@ -1319,7 +1319,7 @@
    },
    {
     "id": "d",
-    "text": "Una columna revisada con una sola $g$ de interacción P–M"
+    "text": "Una columna revisada con una sola $g$ de interacción $P$–$M$"
    }
   ],
   "answer": [
@@ -1380,7 +1380,7 @@
   "archetype": "A2",
   "difficulty": 2,
   "type": "tf",
-  "prompt": "$g = \\mathrm{sign}(R - S)$, que solo toma los valores $-1$, $0$ y $1$, es una función de estado límite válida para el problema R–S.",
+  "prompt": "$g = \\mathrm{sign}(R - S)$, que solo toma los valores $-1$, $0$ y $1$, es una función de estado límite válida para el problema $R$–$S$.",
   "choices": null,
   "answer": true,
   "tolerance": null,
@@ -1457,7 +1457,7 @@
   "archetype": "A10",
   "difficulty": 2,
   "type": "numeric",
-  "prompt": "Un método exacto da $\\beta = 3.35$ y una aproximación da $\\beta = 3.24$. ¿Diferencia **relativa** en $P_f$, $(P_{aprox} - P_{exacta})/P_{exacta}$? (Como fracción.)",
+  "prompt": "Un método exacto da $\\beta = 3.35$ y una aproximación da $\\beta = 3.24$. ¿Diferencia **relativa** en $P_f$, $(P_{\\text{aprox}} - P_{\\text{exacta}})/P_{\\text{exacta}}$? (Como fracción.)",
   "choices": null,
   "answer": 0.479116,
   "tolerance": {
@@ -1465,7 +1465,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$\\Phi(-3.35) \\approx 4.04\\times10^{-4}$ y $\\Phi(-3.24) \\approx 5.98\\times10^{-4}$: ≈ 48% en $P_f$, frente a ≈ 3% en $\\beta$. \"There are different ways to tell the story\": reporta los dos.",
+  "explanation": "$\\Phi(-3.35) \\approx 4.04\\times10^{-4}$ y $\\Phi(-3.24) \\approx 5.98\\times10^{-4}$: $\\approx 48\\%$ en $P_f$, frente a $\\approx 3\\%$ en $\\beta$. \"There are different ways to tell the story\": reporta los dos.",
   "trap": "Concluir que \"3% de error\" es pequeño: en la cola, $P_f$ cambia mucho.",
   "source": "S08 37:42 (04 p.43–46)"
  },
@@ -1484,8 +1484,8 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$P_f$ depende de la cola inferior de $R$ y la superior de $S$. Con $\\delta = 0.3$ y $\\mu_R/\\mu_S = 5$: $\\beta_{NN} \\approx 2.61$ vs $\\beta_{LL} \\approx 3.88$.",
-  "trap": "Mismos momentos no implican misma P_f.",
+  "explanation": "$P_f$ depende de la cola inferior de $R$ y la superior de $S$. Con $\\delta = 0.3$ y $\\mu_R/\\mu_S = 5$: $\\beta_{\\text{NN}} \\approx 2.61$ vs $\\beta_{\\text{LL}} \\approx 3.88$.",
+  "trap": "Mismos momentos no implican misma $P_f$.",
   "source": "S08 23:36–29:53 (04 p.40–42)"
  },
  {
@@ -1540,7 +1540,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "$\\Phi(0) = 0.5$: la media de $Z$ está sobre el estado límite. $\\beta = 1$ da $0.159$, y $\\beta < 0$ significa $P_f > 0.5$.",
-  "trap": "Una frase de la transcripción decía \"β = 1 ↔ 50%\": es incorrecta.",
+  "trap": "Una frase de la transcripción decía \"$\\beta = 1 \\longleftrightarrow 50\\%$\": es incorrecta.",
   "source": "S07 ≈2:35 (con la corrección)"
  },
  {
@@ -1557,15 +1557,15 @@
   "choices": [
    {
     "id": "a",
-    "text": "Sospechoso: $P_f = \\Phi(-1) \\approx 0.16$, irreal para un ULS (objetivos ≈ 3.5–4.0)"
+    "text": "Sospechoso: $P_f = \\Phi(-1) \\approx 0.16$, irreal para un ULS (objetivos $\\approx 3.5$–$4.0$)"
    },
    {
     "id": "b",
-    "text": "Normal: β = 1 es el valor típico de ULS"
+    "text": "Normal: $\\beta = 1$ es el valor típico de ULS"
    },
    {
     "id": "c",
-    "text": "Muy conservador: β = 1 significa P_f casi nula"
+    "text": "Muy conservador: $\\beta = 1$ significa $P_f$ casi nula"
    },
    {
     "id": "d",
@@ -1611,7 +1611,7 @@
   "archetype": "A1",
   "difficulty": 1,
   "type": "numeric",
-  "prompt": "En la evaluación de una tubería corroída, el espesor remanente menos el espesor crítico es $g = t - t_{crit}$. Tras analizar los registros de inspección, la ingeniera concluye que $g \\sim N(3.0, 1.2^2)$ mm. ¿$P_f$?",
+  "prompt": "En la evaluación de una tubería corroída, el espesor remanente menos el espesor crítico es $g = t - t_{\\text{crit}}$. Tras analizar los registros de inspección, la ingeniera concluye que $g \\sim N(3.0, 1.2^2)$ mm. ¿$P_f$?",
   "choices": null,
   "answer": 0.00620967,
   "tolerance": {
@@ -1802,7 +1802,7 @@
    },
    {
     "id": "b",
-    "text": "La aproximación de Lind (1969): $\\sqrt{\\sigma_R^2 + \\sigma_S^2} \\approx \\alpha(\\sigma_R + \\sigma_S)$, con error ≈ 6% si $\\sigma_R/\\sigma_S \\in [1/3, 3]$"
+    "text": "La aproximación de Lind (1969): $\\sqrt{\\sigma_R^2 + \\sigma_S^2} \\approx \\alpha(\\sigma_R + \\sigma_S)$, con error $\\approx 6\\%$ si $\\sigma_R/\\sigma_S \\in [1/3, 3]$"
    },
    {
     "id": "c",
@@ -1883,7 +1883,7 @@
    },
    {
     "id": "c",
-    "text": "Porque $\\theta$ solo vale para R y S lognormales"
+    "text": "Porque $\\theta$ solo vale para $R$ y $S$ lognormales"
    },
    {
     "id": "d",
@@ -1914,7 +1914,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": "$\\beta = \\dfrac{\\mu_R - \\mu_S}{\\sqrt{\\sigma_R^2 + \\sigma_S^2}} = \\dfrac{(\\theta - 1)\\mu_S}{\\mu_S\\sqrt{\\theta^2\\delta_R^2 + \\delta_S^2}}$: $\\mu_S$ se cancela. $\\beta$ depende solo de $\\theta$, $\\delta_R$ y $\\delta_S$. Las pequeñas diferencias del Monte Carlo son error de muestreo.",
-  "explanation": "\"Everything scales with μ_S and cancels out.\" Si cambian los c.o.v., cambia $\\beta$.",
+  "explanation": "\"Everything scales with $\\mu_S$ and cancels out.\" Si cambian los c.o.v., cambia $\\beta$.",
   "trap": null,
   "source": "S08 1:02:28–1:14:56"
  },
@@ -2102,7 +2102,7 @@
   "archetype": "A9",
   "difficulty": 2,
   "type": "mc",
-  "prompt": "En el ejemplo $g = \\tfrac12X_2^2 - X_1$, la primera iteración HL-RF desde la media ($\\mathbf u^{(0)} = \\mathbf 0$) da $\\|\\mathbf u^{(1)}\\| = 1.091$, y el algoritmo converge a $\\beta_{HL} = 1.314$. ¿Qué es 1.091?",
+  "prompt": "En el ejemplo $g = \\tfrac12X_2^2 - X_1$, la primera iteración HL-RF desde la media ($\\mathbf u^{(0)} = \\mathbf 0$) da $\\|\\mathbf u^{(1)}\\| = 1.091$, y el algoritmo converge a $\\beta_{HL} = 1.314$. ¿Qué es $1.091$?",
   "choices": [
    {
     "id": "a",
@@ -2215,7 +2215,7 @@
   "archetype": "A2",
   "difficulty": 2,
   "type": "mc",
-  "prompt": "Solo se conocen $\\boldsymbol\\mu_X$ y $\\mathbf C_X$. HL-RF da $\\beta_{HL} = 1.314$ y $\\Phi(-\\beta_{HL}) = 0.0945$. ¿Qué es 0.0945?",
+  "prompt": "Solo se conocen $\\boldsymbol\\mu_X$ y $\\mathbf C_X$. HL-RF da $\\beta_{HL} = 1.314$ y $\\Phi(-\\beta_{HL}) = 0.0945$. ¿Qué es $0.0945$?",
   "choices": [
    {
     "id": "a",
@@ -2565,7 +2565,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": "Desde la definición de CDF: $F_U(u) = P[\\Phi^{-1}(F_X(X)) \\le u] = P[F_X(X) \\le \\Phi(u)] = P[X \\le F_X^{-1}(\\Phi(u))] = F_X(F_X^{-1}(\\Phi(u))) = \\Phi(u)$.\nO con la fórmula de una función de VA: $f_U(u) = f_X(x)\\left|\\frac{dx}{du}\\right| = f_X(x)\\frac{\\varphi(u)}{f_X(x)} = \\varphi(u)$.",
-  "explanation": "\"You can prove the PDF of U_i is going to be the same as the PDF for a standard normal\": se usa lo de funciones de una VA.",
+  "explanation": "\"You can prove the PDF of $U_i$ is going to be the same as the PDF for a standard normal\": se usa lo de funciones de una VA.",
   "trap": null,
   "source": "S10 2:16:59"
  },
@@ -2602,7 +2602,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "Con la CDF marginal; luego $\\mathbf R_0 = \\mathbf L_0\\mathbf L_0^T$ y $\\mathbf U = \\mathbf L_0^{-1}\\mathbf Z$. La correlación $\\rho_0$ en $\\mathbf Z$ es distinta de $\\rho$ y se resuelve de una integral (o fórmulas de Liu–Der Kiureghian).",
-  "trap": "La diapositiva 03 p.63 pone la PDF dentro de Φ⁻¹: es una errata.",
+  "trap": "La diapositiva 03 p.63 pone la PDF dentro de $\\Phi^{-1}$: es una errata.",
   "source": "S11 (05b p.27–28)"
  },
  {
@@ -2661,7 +2661,7 @@
    },
    {
     "id": "b",
-    "text": "$X_1$ es tipo capacidad (signo −) y $X_2$ tipo demanda (signo +); $X_2$ aporta $0.8^2 = 64\\%$ de la varianza de la $g$ linealizada"
+    "text": "$X_1$ es tipo capacidad (signo $-$) y $X_2$ tipo demanda (signo $+$); $X_2$ aporta $0.8^2 = 64\\%$ de la varianza de la $g$ linealizada"
    },
    {
     "id": "c",
@@ -2676,7 +2676,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$\\sum\\hat\\alpha_i^2 = 1$ y $\\hat\\alpha_i^2$ es la fracción de varianza. Signo + = demanda, − = capacidad, porque $\\hat{\\boldsymbol\\alpha}$ apunta hacia la falla. Con variables correlacionadas la lectura se mezcla (se usaría $\\boldsymbol\\gamma$).",
+  "explanation": "$\\sum\\hat\\alpha_i^2 = 1$ y $\\hat\\alpha_i^2$ es la fracción de varianza. Signo $+$ = demanda, $-$ = capacidad, porque $\\hat{\\boldsymbol\\alpha}$ apunta hacia la falla. Con variables correlacionadas la lectura se mezcla (se usaría $\\boldsymbol\\gamma$).",
   "trap": null,
   "source": "S11 (05b p.34)"
  },
@@ -2723,7 +2723,7 @@
    },
    {
     "id": "c",
-    "text": "Igual, porque β es el mismo"
+    "text": "Igual, porque $\\beta$ es el mismo"
    },
    {
     "id": "d",
@@ -2734,7 +2734,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Breitung: $P \\approx \\Phi(-\\beta)\\prod(1 + \\beta\\kappa_i)^{-1/2}$; con $\\kappa_i > 0$ cada factor es < 1. El dominio convexo tiene menos probabilidad que el semiespacio.",
+  "explanation": "Breitung: $P \\approx \\Phi(-\\beta)\\prod(1 + \\beta\\kappa_i)^{-1/2}$; con $\\kappa_i > 0$ cada factor es $< 1$. El dominio convexo tiene menos probabilidad que el semiespacio.",
   "trap": "Confundir el signo: $\\kappa < 0$ (superficie hacia el origen) da $P_{SORM} > P_{FORM}$.",
   "source": "S11 (05b p.37–44)"
  },
@@ -2889,7 +2889,7 @@
    },
    {
     "id": "c",
-    "text": "Paso 4: calcular β o P_f"
+    "text": "Paso 4: calcular $\\beta$ o $P_f$"
    },
    {
     "id": "d",
@@ -2973,7 +2973,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "$(x/\\alpha)^\\beta = -\\ln(1-u)$ → $x = \\alpha(-\\ln(1-u))^{1/\\beta}$.",
-  "trap": "La diapositiva 06 p.21 pone el exponente β: es una errata.",
+  "trap": "La diapositiva 06 p.21 pone el exponente $\\beta$: es una errata.",
   "source": "S11 (06 p.21)"
  },
  {
@@ -3209,7 +3209,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$N = \\frac{1 - P_f}{P_f\\,\\delta^2} = \\frac{0.999}{10^{-3}(0.0025)} \\approx 4.00\\times10^{5} \\approx 4\\times10^5$. Con $\\delta = 1\\%$ serían ≈ $10^7$.",
+  "explanation": "$N = \\frac{1 - P_f}{P_f\\,\\delta^2} = \\frac{0.999}{10^{-3}(0.0025)} \\approx 4.00\\times10^{5} \\approx 4\\times10^5$. Con $\\delta = 1\\%$ serían $\\approx 10^7$.",
   "trap": null,
   "source": "S12 ≈0:58 (06 p.47)"
  },
@@ -3231,7 +3231,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$. $N \\approx 100/P_f \\approx 3.16\\times10^{6}$ (≈ $3\\times10^6$). \"I have this kind of rule of thumb in my head… 100 over probability failure.\"",
+  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$. $N \\approx 100/P_f \\approx 3.16\\times10^{6}$ ($\\approx 3\\times10^6$). \"I have this kind of rule of thumb in my head… 100 over probability failure.\"",
   "trap": null,
   "source": "S12 ≈1:02"
  },
@@ -3275,7 +3275,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "$\\delta \\propto 1/\\sqrt N$: $\\sqrt{100} = 10$. \"That's what something we need to remember.\"",
-  "trap": "Responder 100: el c.o.v. baja con la raíz de N.",
+  "trap": "Responder 100: el c.o.v. baja con la raíz de $N$.",
   "source": "S12 1:31:02 (≈2:02)"
  },
  {
@@ -3315,7 +3315,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$: $10^{-5}/3.17\\times10^{-5} \\approx 0.32$, es decir ≈ 32%. Con $P_f$ pequeña hay que mirar el error relativo (o el c.o.v.).",
+  "explanation": "$P_f = \\Phi(-4) \\approx 3.17\\times10^{-5}$: $10^{-5}/3.17\\times10^{-5} \\approx 0.32$, es decir $\\approx 32\\%$. Con $P_f$ pequeña hay que mirar el error relativo (o el c.o.v.).",
   "trap": "\"It is not… if we consider the relative error.\"",
   "source": "S12 ≈0:52"
  },
@@ -3356,7 +3356,7 @@
   },
   "unit": "días",
   "modelAnswer": null,
-  "explanation": "$N = 10^6$ → $3\\times10^7$ s ≈ 347 días. El costo está en evaluar $g$, no en generar números aleatorios.",
+  "explanation": "$N = 10^6$ → $3\\times10^7$ s $\\approx 347$ días. El costo está en evaluar $g$, no en generar números aleatorios.",
   "trap": null,
   "source": "S12 1:04:01; S13 (08 p.2)"
  },
@@ -3844,7 +3844,7 @@
   "answer": null,
   "tolerance": null,
   "unit": null,
-  "modelAnswer": "- CMC con $\\delta = 0.1$ necesita $N \\approx 100/P_f = 10^7$ evaluaciones de $g$.\n- Subset escribe $P_f$ como producto de probabilidades condicionales de eventos anidados, cada una ≈ $p_s = 0.1$ (unos 5 niveles).\n- Una probabilidad de 0.1 se estima bien con $10^2$–$10^3$ muestras por nivel (generadas con MCMC a partir de las semillas que fallaron), así que el total es del orden de $10^3$–$10^4$ evaluaciones.",
+  "modelAnswer": "- CMC con $\\delta = 0.1$ necesita $N \\approx 100/P_f = 10^7$ evaluaciones de $g$.\n- Subset escribe $P_f$ como producto de probabilidades condicionales de eventos anidados, cada una $\\approx p_s = 0.1$ (unos 5 niveles).\n- Una probabilidad de 0.1 se estima bien con $10^2$–$10^3$ muestras por nivel (generadas con MCMC a partir de las semillas que fallaron), así que el total es del orden de $10^3$–$10^4$ evaluaciones.",
   "explanation": "Idea de la moneda: 10 caras seguidas = producto de diez probabilidades de 0.5, cada una fácil de estimar.",
   "trap": null,
   "source": "S12 (06 p.91–94)"
@@ -3858,7 +3858,7 @@
   "archetype": "A10",
   "difficulty": 2,
   "type": "numeric",
-  "prompt": "Moneda con $\\theta = P[H] \\in \\{0.7, 0.5, 0.3\\}$, priors iguales (1/3). Se observa $E = \\{H, H, T, H\\}$. ¿$P[\\theta = 0.7 \\mid E]$?",
+  "prompt": "Moneda con $\\theta = P[H] \\in \\{0.7, 0.5, 0.3\\}$, priors iguales ($1/3$). Se observa $E = \\{H, H, T, H\\}$. ¿$P[\\theta = 0.7 \\mid E]$?",
   "choices": null,
   "answer": 0.558329,
   "tolerance": {
@@ -3866,7 +3866,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Verosimilitud $\\theta^3(1-\\theta)$: $0.1029$, $0.0625$, $0.0189$. Normalizando: 0.5583, 0.3391, 0.1026. Los datos favorecen una moneda cargada a caras.",
+  "explanation": "Verosimilitud $\\theta^3(1-\\theta)$: $0.1029$, $0.0625$, $0.0189$. Normalizando: $0.5583$, $0.3391$, $0.1026$. Los datos favorecen una moneda cargada a caras.",
   "trap": null,
   "source": "S13 (07 p.22–23)"
  },
@@ -3886,7 +3886,7 @@
   "unit": null,
   "modelAnswer": null,
   "explanation": "Con datos s.i. dado $\\theta$, la verosimilitud es un producto. El recursivo permite actualizar en línea, a medida que llegan los datos.",
-  "trap": "La diapositiva 07 p.25 dice 0.5094 tras dos caras: lo correcto es 49/83 = 0.5904.",
+  "trap": "La diapositiva 07 p.25 dice 0.5094 tras dos caras: lo correcto es $49/83 = 0.5904$.",
   "source": "S13 (07 p.24–28)"
  },
  {
@@ -3921,7 +3921,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Posterior ∝ verosimilitud × prior: lo que tiene prior 0 queda en 0 con cualquier dato. \"We cannot learn what we have ruled out.\" Mejor ser abierto (p. ej. 0.9999 y no 1).",
+  "explanation": "Posterior $\\propto$ verosimilitud $\\times$ prior: lo que tiene prior 0 queda en 0 con cualquier dato. \"We cannot learn what we have ruled out.\" Mejor ser abierto (p. ej. 0.9999 y no 1).",
   "trap": null,
   "source": "S13 ≈56 min (07 p.29)"
  },
@@ -3943,7 +3943,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Verosimilitud $\\propto \\exp[-\\sum(x_i - \\theta)^2/800]$ (la constante se cancela). Posterior ≈ $2.6\\times10^{-5}$, 0.968, 0.032: \"only after two testing… you alter your belief completely\".",
+  "explanation": "Verosimilitud $\\propto \\exp[-\\sum(x_i - \\theta)^2/800]$ (la constante se cancela). Posterior $\\approx 2.6\\times10^{-5}$, $0.968$, $0.032$: \"only after two testing… you alter your belief completely\".",
   "trap": "Usar $2\\sigma = 40$ en lugar de $2\\sigma^2 = 800$.",
   "source": "S13 (07 p.30–31)"
  },
@@ -3986,7 +3986,7 @@
   },
   "unit": "MPa",
   "modelAnswer": null,
-  "explanation": "$\\tilde\\sigma^2 = \\sigma^2 + \\sigma''^2 = 16 + 9.76$ → $\\tilde\\sigma \\approx 5.08$ MPa > 4: la incertidumbre de la media se suma a la variabilidad propia.",
+  "explanation": "$\\tilde\\sigma^2 = \\sigma^2 + \\sigma''^2 = 16 + 9.76$ → $\\tilde\\sigma \\approx 5.08$ MPa $> 4$: la incertidumbre de la media se suma a la variabilidad propia.",
   "trap": "Dar $\\sigma''$ (incertidumbre de la media) en lugar de la predictiva.",
   "source": "S13 (07 p.52–55)"
  },
@@ -4048,7 +4048,7 @@
    },
    {
     "id": "c",
-    "text": "No hace falta independencia; el log es para que L sea positiva"
+    "text": "No hace falta independencia; el log es para que $L$ sea positiva"
    },
    {
     "id": "d",
@@ -4171,7 +4171,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Menor AIC/BIC es mejor. En el ejemplo de clase, la lognormal tenía el menor AIC y la normal el mayor; KS con p-valor ≈ 0 rechaza la normal.",
+  "explanation": "Menor AIC/BIC es mejor. En el ejemplo de clase, la lognormal tenía el menor AIC y la normal el mayor; KS con p-valor $\\approx 0$ rechaza la normal.",
   "trap": null,
   "source": "S13 (07 p.10)"
  },
@@ -4265,7 +4265,7 @@
   },
   "unit": null,
   "modelAnswer": null,
-  "explanation": "$\\Phi(-4.7) \\approx 1.30\\times10^{-6}$ por año; $P_{f,50} \\approx 50P_{f,1} \\approx 6.50\\times10^{-5}$; $\\beta_{50} \\approx 3.83$ ≈ 3.8, el valor de ISO para 50 años. Menor que 4.7, como debe ser. (Para SLS: $\\beta_1 = 2.9$ → $\\beta_{50} \\approx 1.35$; la tabla da 1.5.)",
+  "explanation": "$\\Phi(-4.7) \\approx 1.30\\times10^{-6}$ por año; $P_{f,50} \\approx 50P_{f,1} \\approx 6.50\\times10^{-5}$; $\\beta_{50} \\approx 3.83 \\approx 3.8$, el valor de ISO para 50 años. Menor que 4.7, como debe ser. (Para SLS: $\\beta_1 = 2.9$ → $\\beta_{50} \\approx 1.35$; la tabla da 1.5.)",
   "trap": null,
   "source": "S13 (09 p.21)"
  },
@@ -4318,7 +4318,7 @@
   "archetype": "A2",
   "difficulty": 2,
   "type": "mc",
-  "prompt": "El formato de diseño debe ser \"resistencia factorizada ≥ ...\". ¿Qué va a la derecha cuando el análisis es **no lineal**?",
+  "prompt": "El formato de diseño debe ser \"resistencia factorizada $\\ge$ ...\". ¿Qué va a la derecha cuando el análisis es **no lineal**?",
   "choices": [
    {
     "id": "a",
@@ -4359,7 +4359,7 @@
   "choices": [
    {
     "id": "a",
-    "text": "Sí: todos los β cumplen el objetivo"
+    "text": "Sí: todos los $\\beta$ cumplen el objetivo"
    },
    {
     "id": "b",
@@ -4367,7 +4367,7 @@
    },
    {
     "id": "c",
-    "text": "Sí, cuanto más alto el β mejor"
+    "text": "Sí, cuanto más alto el $\\beta$ mejor"
    },
    {
     "id": "d",
@@ -4450,7 +4450,7 @@
   "archetype": "A9",
   "difficulty": 2,
   "type": "mc",
-  "prompt": "En la tabla de β objetivo de JCSS (ULS, anual), ¿cómo cambia $\\beta$?",
+  "prompt": "En la tabla de $\\beta$ objetivo de JCSS (ULS, anual), ¿cómo cambia $\\beta$?",
   "choices": [
    {
     "id": "a",
@@ -4532,11 +4532,11 @@
    },
    {
     "id": "b",
-    "text": "No sin un análisis de confiabilidad y, si hace falta, recalibrar $\\phi$: el sesgo del modelo viejo es un margen de seguridad oculto y el cambio puede bajar β por debajo del objetivo"
+    "text": "No sin un análisis de confiabilidad y, si hace falta, recalibrar $\\phi$: el sesgo del modelo viejo es un margen de seguridad oculto y el cambio puede bajar $\\beta$ por debajo del objetivo"
    },
    {
     "id": "c",
-    "text": "Sí, siempre que $\\theta$ sea independiente de X"
+    "text": "Sí, siempre que $\\theta$ sea independiente de $X$"
    },
    {
     "id": "d",
@@ -4572,11 +4572,11 @@
    },
    {
     "id": "c",
-    "text": "Porque R² = 0.999 indica sobreajuste"
+    "text": "Porque $R^2 = 0.999$ indica sobreajuste"
    },
    {
     "id": "d",
-    "text": "No desconfía: R² alto basta"
+    "text": "No desconfía: $R^2$ alto basta"
    }
   ],
   "answer": "b",
@@ -4619,7 +4619,7 @@
   "tolerance": null,
   "unit": null,
   "modelAnswer": null,
-  "explanation": "Residual = MSE(EDO/EDP) + MSE(CB). Si en otro método se generan datos, deben cubrir el espacio (LHS / diseño de experimentos).",
+  "explanation": "$\\text{Residual} = \\text{MSE}(\\text{EDO/EDP}) + \\text{MSE}(\\text{CB})$. Si en otro método se generan datos, deben cubrir el espacio (LHS / diseño de experimentos).",
   "trap": null,
   "source": "S13 1:26:38–1:32:27"
  },

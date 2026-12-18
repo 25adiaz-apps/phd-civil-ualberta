@@ -203,12 +203,8 @@ export function fmt(x, digits = 3) {
   if (ax < 1e-3 || ax >= 1e5) {
     const e = Math.floor(Math.log10(ax));
     const m = x / Math.pow(10, e);
-    return m.toFixed(digits - 1) + '×10' + superscript(e);
+    // TeX, rendered as math by typesetText (HTML) or setSvgText (plot ticks)
+    return `$${m.toFixed(digits - 1)}\\times10^{${e}}$`;
   }
   return Number(x.toPrecision(digits + 1)).toString();
-}
-
-function superscript(n) {
-  const map = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
-  return String(n).split('').map(ch => map[ch] || ch).join('');
 }

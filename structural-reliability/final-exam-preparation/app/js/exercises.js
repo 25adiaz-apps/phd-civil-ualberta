@@ -318,7 +318,7 @@ export async function renderSetRunner(view, setId, { navigate, toast }) {
   view.innerHTML = `
     <div class="runner">
       <div class="runner-top">
-        <div class="runner-title"><b>${escapeHtml(set.title)}</b><span class="muted"> · ${att.mode === 'exam' ? 'modo examen' : 'modo práctica'}</span></div>
+        <div class="runner-title"><b>${texHtml(set.title)}</b><span class="muted"> · ${att.mode === 'exam' ? 'modo examen' : 'modo práctica'}</span></div>
         <div class="runner-timer" id="timer"></div>
       </div>
       <div class="nav-grid" id="navgrid"></div>
@@ -351,7 +351,7 @@ export async function renderSetRunner(view, setId, { navigate, toast }) {
         const pt = set.parts.find(p => p.id === it.part);
         const lab = document.createElement('span');
         lab.className = 'nav-part';
-        lab.textContent = pt ? pt.title.split('–')[0].trim() : it.part;
+        lab.innerHTML = texHtml(pt ? pt.title.split('–')[0].trim() : it.part);
         navGrid.appendChild(lab);
         lastPart = it.part;
       }
@@ -571,7 +571,7 @@ function renderSetIntro(view, set, onStart) {
   view.innerHTML = `
     <div class="card">
       <div class="eyebrow">${purposeLabel(set.purpose)}</div>
-      <h1>${escapeHtml(set.title)}</h1>
+      <h1>${texHtml(set.title)}</h1>
       <div class="meta-row">${set.items.length} preguntas · ${totalPts} pts${set.timeLimitMin ? ` · límite ${set.timeLimitMin} min` : ''}${est ? ` · ~${est} min estimados` : ''}</div>
       <div class="intro-text">${mdToHtml(set.instructions || '')}</div>
       <div class="mode-pick">
@@ -731,7 +731,7 @@ export async function renderResults(view, setId, { navigate, toast }) {
   view.innerHTML = `
     <div class="card">
       <div class="eyebrow">Resultados · ${purposeLabel(set.purpose)}</div>
-      <h1>${escapeHtml(set.title)}</h1>
+      <h1>${texHtml(set.title)}</h1>
       <div class="w-stats">
         <div class="w-stat good"><span>Autocorregido</span><b>${fmtPts(sc.autoPts)} / ${fmtPts(sc.autoMax)} pts</b></div>
         <div class="w-stat"><span>Pendiente (lo corrige Claude)</span><b>${fmtPts(sc.pendingMax)} pts</b></div>
