@@ -126,10 +126,10 @@ Las citas textuales completas, con su minuto, están en `source-analysis/session
 
 | Aspecto | Lo que dijo el profesor | Fuente |
 |---|---|---|
-| Fecha | **18-dic-2026**, según el calendario de la universidad. El departamento no dejó moverlo a la última clase. | S10 2:01–2:04; S13 cierre |
+| Fecha | **18-dic-2026, 1:00–2:00 pm**, en el salón de clase de NREF (correo del profesor del 17-dic). El departamento no dejó moverlo a la última clase. | Correo 17-dic; S10 2:01–2:04 |
 | Duración | "**less than one hour**". Después vienen ≈2 h de presentaciones de proyectos el mismo día. | S10 2:04:18 |
 | Tipo | "**more like a quiz**", "much, much less intense" que el parcial. Su intención: "carry some basic concepts with you". | S10 2:04:18 |
-| Estilo | "**the exam style will be similar to this one** [el parcial]" | S09 ≈44–46 min |
+| Estilo | Correo del 17-dic (prevalece): "the final exam (which I think is light) is **focusing on concepts or takeaway messages** from this course. **It is different from the midterm exam**." Antes, en S09, había dicho "similar to this one" [el parcial]. | Correo 17-dic; S09 ≈44–46 min |
 | Contenido | "a little bit more related to **structural reliability and stochastic simulations**"; "**not going to ask you to do the stochastic simulations by hand**… but **the concepts, the thinking** will be reflected" | S09 ≈44–46 min |
 | Peso | "**only 10%**"; posible "**weight shifting**" a favor del final para quien no le fue bien en el parcial. | S09 ≈44–46 min |
 | Pregunta anunciada | Para el **mismo nivel de confiabilidad**, ¿qué β objetivo es mayor, el anual o el de 50 años? También: el β de ULS es mayor que el de SLS. | S13 ≈1:52 |
@@ -138,7 +138,7 @@ Las citas textuales completas, con su minuto, están en `source-analysis/session
 | Calificación | "Credit will be given only if your logic is clearly stated." Basta con dejar Φ(−4) o una fracción: "I don't need to see the actual number". Tolera errores de integración si el razonamiento es correcto. | Portada del parcial; S09 12:51, 24:58 |
 | Notación | Resta puntos por escribir E1+E2 o E1×E2 en lugar de ∪ y ∩, aunque el concepto esté bien. | S02 ≈45:06 |
 
-**Lo más probable:** un quiz de 40–50 min con estructura parecida a la Parte I del parcial (preguntas conceptuales cortas para llenar el espacio, de selección o de respuesta corta) y quizás 1–2 cálculos cortos que se hacen a mano. El peso cae en la segunda mitad del curso.
+**Lo más probable (actualizado con el correo del 17-dic):** un quiz ligero de conceptos y mensajes clave, distinto al parcial. Antes se esperaba algo parecido a la Parte I del parcial (preguntas conceptuales cortas para llenar el espacio, de selección o de respuesta corta) y quizás 1–2 cálculos cortos que se hacen a mano. El peso cae en la segunda mitad del curso.
 
 ---
 

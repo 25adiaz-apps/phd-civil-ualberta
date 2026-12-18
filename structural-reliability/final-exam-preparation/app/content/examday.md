@@ -2,19 +2,20 @@
 title: Día del examen
 +++
 
-# Día del examen: viernes 18 de diciembre
+# Día del examen: viernes 18 de diciembre, 1:00–2:00 pm
 
 ::: idea
-Menos de una hora, "more like a quiz", estilo del parcial, con más peso en **confiabilidad estructural** y **simulación estocástica**. No habrá simulaciones a mano: "the concepts, the thinking will be reflected". Vale 10%, y el profesor podría pasarle más peso si te va mejor que en el parcial. Después vienen las presentaciones de proyectos.
+Una hora (1:00–2:00 pm), en el salón de clase de NREF. Según el correo del profesor (17-dic), es **ligero** y se enfoca en **conceptos y mensajes clave del curso** ("takeaway messages"): **es distinto al parcial**, así que espera preguntas de entender y explicar, no cálculos largos. En clase había dicho que pesaría más **confiabilidad estructural** y **simulación estocástica**, sin simulaciones a mano. Vale 10%. Después vienen las presentaciones de proyectos en el mismo salón.
 :::
 
 ## Lo que sabemos (y de dónde viene)
 
 | Aspecto | Dato | Fuente |
 |---|---|---|
-| Fecha | 18-dic-2026 (calendario de la universidad) | S10 2:03; S13 cierre |
-| Duración | "less than one hour" | S10 2:04 |
-| Estilo | "similar to this one" (el parcial): conceptual + cálculo corto | S09 ≈45 min |
+| Fecha y hora | Viernes 18-dic-2026, **1:00–2:00 pm** | Correo del 17-dic |
+| Lugar | El mismo salón de clase, en NREF | Correo del 17-dic |
+| Duración | Una hora; "more like a quiz" | Correo del 17-dic; S10 2:04 |
+| Estilo | "**focusing on concepts or takeaway messages** from this course. **It is different from the midterm exam**" (antes, en S09, había dicho que sería parecido al parcial; vale el correo) | Correo del 17-dic |
 | Contenido | "more related to structural reliability and stochastic simulations" | S09 ≈45 min |
 | Pregunta anunciada | β objetivo anual vs 50 años; ULS vs SLS | S13 ≈1:52 |
 | Hoja resumen | 1–2 páginas escritas por ti | S06 07:31 |

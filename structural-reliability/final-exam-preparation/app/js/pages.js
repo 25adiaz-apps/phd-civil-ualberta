@@ -55,7 +55,7 @@ export async function renderHome(view) {
       <div>
         <div class="eyebrow">CIV E 779 · Prof. Yong Li</div>
         <h1>Examen final de Structural Reliability</h1>
-        <p class="hero-sub">Viernes 18 de diciembre · &lt; 1 hora · tipo quiz · estilo del parcial · más peso en confiabilidad estructural y simulación.</p>
+        <p class="hero-sub">Viernes 18 de diciembre · 1:00–2:00 pm · salón de clase en NREF · ligero · conceptos y mensajes clave del curso, distinto al parcial.</p>
       </div>
       <div class="countdown"><b>${days > 0 ? days : '🎯'}</b><span>${days > 1 ? 'días' : days === 1 ? 'día' : 'hoy'}</span></div>
     </div>

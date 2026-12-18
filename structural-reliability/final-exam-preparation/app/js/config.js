@@ -1,7 +1,7 @@
 // App configuration
 export const CONFIG = {
   appName: 'Structural Reliability · Final',
-  examDate: '2026-12-18T09:00:00-07:00',
+  examDate: '2026-12-18T13:00:00-07:00',
   dataOwner: '25adiaz-apps',
   dataRepo: 'structural-reliability-exam-data',
   dataBranch: 'main',
