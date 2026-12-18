@@ -10,7 +10,7 @@
 - Ninguna decisión se justifica con otros notebooks: lo que se vio allí se vuelve a demostrar aquí, en orden.
 
 ## Correcciones pendientes en secciones ya hechas
-- Correcciones 1 a 15 hechas.
+- Correcciones 1 a 16 hechas.
 - Orden de trabajo (original): primero las correcciones 1, 2 y 3 (pueden cambiar resultados de las secciones 11 y 12), después la 4, 5 y 6, después actualizar la sección 13 con lo que haya cambiado, y al final la conclusión final.
 
 1. **Hecha.** Sección 11.2, separación elegida y comprobada con los mismos datos: la regla elegía la separación con los bloques de prueba (invierno y verano), y después se usan esos mismos bloques para concluir que no hay inspección con el puente sano. Corrección: elegir la separación con el entrenamiento sin el episodio (T_pav ≥ 0 °C) y dejar el invierno y el verano solo para comprobarla. Lo mismo para la columna "Separación según 11.2" de la sección 12. Qué cambió:
@@ -195,6 +195,21 @@
      - Después de la Figura 17 (menor $z_i$) se dejó un párrafo corto de lectura, como el del paper.
      - "Secciones por hacer" ya no pide la conclusión final.
      - Para revisar: el encabezado de table_06_correlations.csv del paper dice "(Eq. 17)", que era el número del notebook final; en el paper la integral de Nataf es la Ec. 12. No se cambió, porque los CSV no debían cambiar.
+16. **Hecha.** Versión en inglés del notebook final en un archivo nuevo, z24_reliability_final_en.ipynb, y su PDF, z24_reliability_final_en.pdf. El notebook en español no se cambió. Qué se hizo:
+   - Traducción completa de lo que se lee: markdown, títulos de tablas y figuras, encabezados y textos de las tablas, ejes, leyendas y anotaciones de las figuras y textos impresos. Misma estructura, mismo orden de celdas y misma numeración de secciones, tablas (1 a 52), figuras (1 a 21) y ecuaciones (las mismas `\tag{N}`). Misma forma que la versión en español: párrafos, voz de reporte técnico, fechas día-mes-año con guiones y punto decimal.
+   - Términos de la lista pedida y, en las figuras, los de LABELS del paper ("Sc." para las etapas, "Student t", "Mixture of two normals", "Damage preparation (excluded)", "Decision level (50 %)").
+   - Las ecuaciones se copiaron tal cual de las celdas en español; dentro de ellas solo se tradujeron "puente sano" (healthy bridge), "con alarma" y "sin alarma" (with alarm, without alarm) y "supuesta" (assumed).
+   - Código: solo cambian los textos que se muestran. Las cadenas que el código usa como claves (nombres de las candidatas, de las opciones de falsa alarma, de las etapas, "Sí") se tradujeron igual en todos los lugares donde aparecen, así que la lógica no cambia.
+   - Comprobación (ejecución completa, sin errores): las 52 tablas tienen la misma forma que en el notebook en español y los mismos números en cada una de sus 4083 celdas (3287 con números); los 13 textos impresos tienen los mismos números. Las 21 figuras cambian solo en sus textos (todas tienen títulos, ejes o leyendas traducidos).
+   - PDF exportado con export_pdf.py sin el código (NO_INPUT = True, pasado al llamar al script, sin editar export_pdf.py): 42 páginas; las ecuaciones se revisaron en el PDF (incluidas las de la regla (A), Nataf y Bayes) y se ven bien.
+   - Decisiones tomadas sin que se pidieran:
+     - Título: "Reliability of frequency-based alarms on the Z24 bridge", el que el usuario puso en el notebook en español (cambio suyo sin commit, que no se tocó ni se incluyó en el commit).
+     - El índice se llama "Contents".
+     - Tres textos impresos que ya estaban en inglés se ajustaron a los términos pedidos: "Calibration set without the episode:", "% of the calibration set" y "Chosen spacing:".
+     - El PDF en español (export_pdf.py con NO_INPUT = False) sí muestra las celdas de cálculo; el PDF en inglés se exportó sin código, como se pidió.
+     - Términos elegidos fuera de la lista: recovered frequency (frecuencia recuperada), doubtful measurement (medición dudosa), filter (filtro de MAC), frost (helada), isolated hour (hora aislada), run (racha), freezing index (índice de congelamiento), thaw (deshielo), cut at 0 °C (corte en 0 °C), regime (régimen), candidate (candidata), goodness of fit (bondad de ajuste), lower and upper tail (cola baja y alta), level $c$ (nivel $c$), threshold (umbral), prior probability (probabilidad a priori), lower bound (límite inferior de la Ec. 32), recursive Bayesian updating y recursive updating (actualización bayesiana recursiva), damage stage (etapa de daño), Sc. (Esc.), lowering of the pier (descenso de la pila), concrete spalling (desprendimiento de hormigón), landslide at an abutment (deslizamiento en un estribo), concrete hinges and anchor heads (rótulas de hormigón y anclajes), prestressing tendons (cables de pretensado), standard normal space (espacio normal estándar), Mahalanobis distance, Std. dev. (Desv. est.), Assumed (model), Real, calibration set, Real, summer test block y Real, test blocks together (las cuatro falsas alarmas, como en FA_ENGLISH del paper), steps (pasos, en las columnas de las tablas; en el texto, windows), Spacing by 10.2 (Separación según 10.2), To the decision (Hasta la decisión), not reached (no llega), unchanged (sin cambio), Decision level 10 % (Nivel 10 %) y Windows from 00:00, first measurement (Ventanas desde las 00:00, primera medición).
+     - Se usó "episode of 08-12 to 11-12-1997", de la lista pedida, aunque LABELS del paper dice "Episode 08-12 to 11-12-1997".
+     - Para revisar en el notebook en español (no se cambió): el pie de la Figura 9 y el título de la Tabla 51 dicen "sin el episodio" sin la fecha (el nombre quedó partido entre dos líneas del código); el título de la Tabla 1 dice "en el verano sano"; el de la Tabla 37 dice "regla A" sin paréntesis. En la versión en inglés están corregidos.
 - La corrección 1 cambió resultados y la sección 13 ya se actualizó con ellos (incluida una limitación nueva en 13.4, "Separación sensible a los supuestos"); si la corrección 2 cambia algo, hay que repetirlo.
 
 ## Secciones por hacer
