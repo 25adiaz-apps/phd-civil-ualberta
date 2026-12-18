@@ -12,8 +12,8 @@
 | `CIVE779_Final_Project_Report_Diaz_Garcia.docx` | Report in Word format. |
 | `CIVE779_Final_Project_Report_and_Appendix_Diaz_Garcia.pdf` | Report followed by the calculation notebook as Appendix A (pages 40 onwards). |
 | `requirements.txt` | Python packages needed to run the notebook. |
-| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_en.ipynb` | Calculation notebook (English). |
-| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_en.pdf` | PDF of the English notebook (Appendix A). |
+| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia.ipynb` | Calculation notebook. |
+| `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia.pdf` | PDF of the notebook (Appendix A). |
 | `notebook/reliability-final-data/` | Input data of the notebook (see its README). |
 
 ## How to run the notebook
@@ -24,7 +24,7 @@
    pip install -r requirements.txt
    ```
 
-2. Open `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia_en.ipynb` in Jupyter. Keep the notebook in the `notebook/` folder, because it reads the data from `reliability-final-data/`.
+2. Open `notebook/CIVE779_Final_Project_Notebook_Diaz_Garcia.ipynb` in Jupyter. Keep the notebook in the `notebook/` folder, because it reads the data from `reliability-final-data/`.
 3. Run all cells.
 
 The full run takes about 5 minutes on a laptop.
