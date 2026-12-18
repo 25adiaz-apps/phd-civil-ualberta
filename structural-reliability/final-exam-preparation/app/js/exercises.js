@@ -1,5 +1,5 @@
 // Exercise engine: part rendering, grading, set runner (practice/exam), results and upload.
-import { mdToHtml, mdInline, escapeHtml, enhance } from './render.js';
+import { mdToHtml, mdInline, escapeHtml, texHtml, enhance } from './render.js';
 import { parseNumber, numericMatch } from './numerics.js';
 import { getLocal, setLocal, putImage, getImage, deviceLabel } from './store.js';
 import * as gh from './github.js';
