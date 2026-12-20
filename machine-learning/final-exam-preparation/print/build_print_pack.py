@@ -1,14 +1,24 @@
 """Build the printable slide pack for the open-notes final exam.
 
+Exam rules (instructors' email): only printed notes from this course and your own
+annotations on them; the sample-question slides with your written solutions are
+allowed. So the pack contains course slides only.
+
 Reads the lecture decks straight from files/sessions.zip and the sample-questions
-deck from files/final-exam-sample-questions/, places the selected slides two per
-Letter page (grouped by topic, each topic on a new page), and prepends four pages
-of my own: index, calculation aids, slide corrections + quiz answers, and the
-curves that the slides leave blank.
+deck from files/final-exam-sample-questions/, and places the selected slides four
+per landscape Letter page, grouped by topic (each topic on a new page). Where a
+lecture slide is repeated in the sample-questions deck, the sample-questions
+version is used, so the solutions can be written on it.
+
+A second PDF holds three pages of my own (calculation aids, what to correct on
+which slide plus quiz answers, and the curves the slides leave blank). It is a
+guide to copy by hand onto the slides; it must not be taken printed to the exam.
 
 Usage (from this folder):
     python build_print_pack.py
-Output: ML-final-exam-slides.pdf (gitignored: it contains course material).
+Output (gitignored, course material):
+    ML-final-exam-slides-4-per-page.pdf  slides to print and annotate
+    ML-notes-to-copy-by-hand.pdf         guide for the handwritten annotations
 """
 
 import io
@@ -27,7 +37,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 SESSIONS_ZIP = ROOT / "files" / "sessions.zip"
 SAMPLE_PDF = ROOT / "files" / "final-exam-sample-questions" / "CIV E 779 - Final Exam - Sample Questions.pdf"
-OUT_PDF = HERE / "ML-final-exam-slides.pdf"
+OUT_PDF = HERE / "ML-final-exam-slides-4-per-page.pdf"
+OUT_NOTES = HERE / "ML-notes-to-copy-by-hand.pdf"
 
 FONT = "C:/Windows/Fonts/arial.ttf"
 FONT_BOLD = "C:/Windows/Fonts/arialbd.ttf"
@@ -36,34 +47,49 @@ FONT_BOLD = "C:/Windows/Fonts/arialbd.ttf"
 # Selection: (section title, [(deck, slide number), ...])
 # Deck "L<n>" is Lecture n; "SQ" is the Final Exam Sample Questions deck.
 # ---------------------------------------------------------------------------
+def lec(deck, pages):
+    return [(deck, p) for p in pages]
+
+
+def sq(*pages):
+    return [("SQ", p) for p in pages]
+
+
+# Sample-questions slides replace the identical lecture slides. Exception: the
+# sample versions of AND/OR/NOT (SQ 17-19) carry typos, so L7 20-22 are kept.
+# SQ 1 (title), SQ 40 (repeats SQ 38) and SQ 42-46 (repeat SQ 37-41) are left out.
 SECTIONS = [
     ("1. Linear algebra (for PCA and the normal equation)",
-     [("L2", p) for p in [10, 22, 23, 36]]),
+     lec("L2", [10, 22, 23, 36])),
     ("2. Linear regression and gradient descent",
-     [("L3", p) for p in [11, 14, 16, 23, 27, 33, 44, 46, 49, 52, 53, 66, 67, 69, 70]]
-     + [("SQ", 2), ("SQ", 3)]),
+     lec("L3", [11, 14, 16, 23, 27, 33, 44, 46, 49, 52, 53, 66, 67, 69, 70]) + sq(2, 3)),
     ("3. Logistic regression, one-vs-all and softmax",
-     [("L4", p) for p in [5, 6, 7, 8, 9, 10, 12, 17, 18, 19, 23, 28, 30, 31]]),
+     lec("L4", [5, 6, 7, 8, 9]) + sq(4) + lec("L4", [12, 17]) + sq(5) + lec("L4", [19, 23, 28])
+     + sq(7) + lec("L4", [31])),
     ("4. Regularization",
-     [("L4", p) for p in [35, 36, 38, 39, 40, 42, 43, 44, 45]]),
+     lec("L4", [35, 36, 38]) + sq(6) + lec("L4", [40, 42, 43, 44, 45])),
     ("5. Model evaluation, metrics and bias/variance",
-     [("L5", p) for p in [12, 16, 17, 19, 21, 25, 26, 27, 32, 33, 34, 35, 36, 38, 41, 42, 43, 44]]),
+     lec("L5", [12, 16, 17, 19, 21, 25, 26, 27, 32]) + sq(8, 9, 10)
+     + lec("L5", [36, 38, 41, 42, 43, 44])),
     ("6. Support vector machines and kernels",
-     [("L6", p) for p in [5, 6, 8, 10, 12, 15, 16, 18, 20, 22, 24, 25, 30, 34, 36, 37, 38, 39,
-                          41, 42, 46, 47]]),
+     lec("L6", [5, 6, 8, 10, 12, 15]) + sq(11) + lec("L6", [18, 20, 22, 24]) + sq(12, 13)
+     + lec("L6", [34, 36, 37]) + sq(14) + lec("L6", [39, 41, 42]) + sq(15) + lec("L6", [47])),
     ("7. Neural networks: forward pass and backpropagation",
-     [("L7", p) for p in [13, 15, 17, 20, 21, 22, 25, 26, 31, 41, 42, 45, 49, 51, 54, 56, 58, 59,
-                          62, 65, 66, 69]]),
+     lec("L7", [13, 15]) + sq(16) + lec("L7", [20, 21, 22, 25, 26, 31, 41, 42, 45, 49, 51])
+     + sq(20, 21, 22, 23) + lec("L7", [62, 65, 66, 69])),
     ("8. Deep learning and CNNs",
-     [("L8", p) for p in [8, 9, 10, 16, 17, 23, 25, 30, 31, 34, 35, 36, 37, 38, 40, 41, 43, 44]]),
+     lec("L8", [8]) + sq(24, 25) + lec("L8", [16, 17, 23, 25, 30, 31, 34]) + sq(26)
+     + lec("L8", [36]) + sq(27, 28) + lec("L8", [40, 41, 43, 44])),
     ("9. Clustering: k-means",
-     [("L9", p) for p in [5, 20, 23, 24, 25, 28, 30, 31, 34, 35, 36, 37, 44]]),
+     sq(29, 30) + lec("L9", [23, 24]) + sq(31) + lec("L9", [28, 30, 31, 34]) + sq(32)
+     + lec("L9", [36, 37, 44])),
     ("10. Principal component analysis",
-     [("L10", p) for p in [6, 10, 14, 16, 17, 18, 23, 24, 26, 28, 29, 30, 31, 35, 36]]),
+     sq(33, 34) + lec("L10", [14, 16, 17, 18, 23, 24]) + sq(35) + lec("L10", [28, 29, 30])
+     + sq(36) + lec("L10", [35, 36])),
     ("11. Reinforcement learning and Q-learning",
-     [("L11", p) for p in [9, 14, 15, 17, 21, 22, 23, 24, 26, 27, 28, 29, 32, 33]]),
+     lec("L11", [9, 14, 15, 17, 21, 22, 23, 24]) + sq(37, 38, 39, 41) + lec("L11", [32, 33])),
     ("12. LLMs and agentic AI",
-     [("L12", p) for p in [10, 13, 71]]),
+     lec("L12", [10, 13, 71])),
 ]
 
 
@@ -132,8 +158,8 @@ def page_title(fig, title, subtitle=None):
 def aids_page(pdf):
     fig = plt.figure(figsize=(8.5, 11))
     page_title(fig, "Ayudas de cálculo",
-               "Fórmulas que el examen usa y que en las diapositivas están dispersas o solo se dijeron en clase.\n"
-               "Notación de los profesores (Andrew Ng).")
+               "Para copiar a mano. Fórmulas que el examen usa y que en las diapositivas están dispersas o solo\n"
+               "se dijeron en clase. Notación de los profesores (Andrew Ng).")
     left = [
         "#Regresión lineal",
         r"$h_\theta(x)=\theta^Tx$,  con $x_0=1$;   $J=\frac{1}{2m}\sum_i(h_\theta(x^{(i)})-y^{(i)})^2$",
@@ -233,8 +259,9 @@ def aids_page(pdf):
 
 def corrections_page(pdf):
     fig = plt.figure(figsize=(8.5, 11))
-    page_title(fig, "Correcciones de las diapositivas y respuestas de los quizzes",
-               "Verificado en Python. Si una diapositiva de este paquete no coincide con esta hoja, vale esta hoja.")
+    page_title(fig, "Qué corregir en cada diapositiva y respuestas de los quizzes",
+               "Verificado en Python. Para escribir a mano sobre la diapositiva indicada. "
+               "Sample = Sample Questions.")
     corrections = [
         "#Correcciones",
         "L3 diap. 70: el segundo coeficiente es θ₂:  y = θ₀ + θ₁x + θ₂x²  y  y = θ₀ + θ₁x + θ₂√x",
@@ -245,39 +272,40 @@ def corrections_page(pdf):
         "L6 diap. 5: distancia = |a·x₀ + b·y₀ + c| / √(a² + b²)   (sin c² en la raíz)",
         "L6 diap. 36: f = exp(−‖x − l‖² / (2σ²))   (falta el 2 en las líneas de abajo)",
         "L6 diap. 41: con landmarks = ejemplos, Σθ_j² va de j = 1 a m",
-        "L7 diap. 56: z_h1 = 0.15·0.05 + 0.20·0.10 + 0.35 = 0.3775 (no 0.3375); a_h1 = 0.5933 está bien",
-        "L8 diap. 9, correlación (resultado 3×3):  [122 137 152; 148 133 118; 122 137 152]",
-        "L8 diap. 10, convolución (resultado 3×3):  [118 133 148; 152 137 122; 118 133 148]",
+        "Sample diap. 13: lo escrito a mano θ₀ = −11/3 es −11/5, y 'θ₃' es θ₂",
+        "Sample diap. 21: z_h1 = 0.15·0.05 + 0.20·0.10 + 0.35 = 0.3775 (no 0.3375); a_h1 = 0.5933 está bien",
+        "Sample diap. 24, correlación:  [122 137 152; 148 133 118; 122 137 152]  (el 138 a mano es 137)",
+        "Sample diap. 25, convolución:  [118 133 148; 152 137 122; 118 133 148]",
+        "Sample diap. 26: 'Output width' en la segunda fórmula debe ser 'Input width'",
+        "Sample diap. 33, opción C: 'of k examples' debe decir 'of m examples'",
         "L10 diap. 17: el orden es [U, S] = eig(C), y eig da los λ de menor a mayor (svd, de mayor a menor)",
-        "L10 diap. 26: S₂₂ = 0.0605 (no 0.0604)",
+        "Sample diap. 35: S₂₂ = 0.0605 (no 0.0604)",
         "L10 diap. 30: el denominador es Σ de i = 1 a n de S_ii",
         "L11 diap. 21: con ε-greedy, P(acción greedy) = 1 − ε + ε/|A|",
         "L11 diap. 22: Q-learning usa max_a Q(S', a) (diap. 23), no la acción que se tomará después",
-        "L11 diap. 26–29: 500/400/320/256 suponen que F NO es terminal (lazo F→F con recompensa 100).",
+        "Sample diap. 38–41: 500/400/320/256 suponen que F NO es terminal (lazo F→F con recompensa 100).",
         "     Si F es terminal: 100/80/64/51.2.  Desde C empatan C→D→B→F y C→D→E→F.",
         "",
-        "#Respuestas de los quizzes de este paquete",
+        "#Respuestas de los quizzes del paquete",
         "Sample diap. 2 (óptimos locales en regresión lineal): False. J es convexa: un solo mínimo.",
         "Sample diap. 3: m = −467.2 + 0.740·v   (v̄ = 2423.75, m̄ = 1326.25, Sxx = 42587.5, Sxy = 31512.5)",
-        "L4 diap. 10: A  (θᵀx = 6 − x₁ ≥ 0 → y = 1 si x₁ ≤ 6)",
-        "L4 diap. 18: ∞;  0;  −ln 0.8 = 0.223",
-        "L4 diap. 30: P = 0.346, 0.023, 0.631 → clase 3",
-        "L4 diap. 39: c  (λ enorme → θ₁…θₙ ≈ 0, h ≈ θ₀: no ajusta ni el training set)",
-        "L5 diap. 33: alto sesgo (train 15 % vs objetivo 5 %; dev − train = 1 %). Más datos no ayuda.",
-        "L5 diap. 34: alta varianza (dev − train = 10 %). Más datos sí ayuda.",
-        "L5 diap. 35: alto sesgo y alta varianza.",
-        "L6 diap. 16: c (C = 1/λ)      L6 diap. 25: B (p = 2 → ‖θ‖ = 1/2)      L6 diap. 46: B",
-        "L6 diap. 30: θ₀ = −11/5, θ₁ = 2/5, θ₂ = 4/5  →  frontera x₁ + 2x₂ = 5.5",
-        "L6 diap. 38: P y Q → y = 1 (0.4 > 0);  R → y = 0 (−0.5 < 0)",
-        "L7 diap. 17: 0.426, 0.599, 0.525 → h = g(0.9274) = 0.717",
+        "Sample diap. 4: A  (θᵀx = 6 − x₁ ≥ 0 → y = 1 si x₁ ≤ 6)",
+        "Sample diap. 5: ∞;  0;  −ln 0.8 = 0.223      Sample diap. 7: P = 0.346, 0.023, 0.631 → clase 3",
+        "Sample diap. 6: c  (λ enorme → θ₁…θₙ ≈ 0, h ≈ θ₀: no ajusta ni el training set)",
+        "Sample diap. 8: alto sesgo (train 15 % vs objetivo 5 %; dev − train = 1 %). Más datos no ayuda.",
+        "Sample diap. 9: alta varianza (dev − train = 10 %). Más datos sí ayuda.",
+        "Sample diap. 10: alto sesgo y alta varianza.",
+        "Sample diap. 11: c (C = 1/λ)      Sample diap. 12: B (p = 2 → ‖θ‖ = 1/2)      Sample diap. 15: B",
+        "Sample diap. 13: θ₀ = −11/5, θ₁ = 2/5, θ₂ = 4/5  →  frontera x₁ + 2x₂ = 5.5",
+        "Sample diap. 14: P y Q → y = 1 (0.4 > 0);  R → y = 0 (−0.5 < 0)",
+        "Sample diap. 16: 0.426, 0.599, 0.525 → h = g(0.9274) = 0.717",
         "L8 diap. 36: 2×2  (⌊(5 − 3)/2⌋ + 1 = 2;  ⌊(6 − 3)/2⌋ + 1 = 2)",
-        "L8 diap. 37–38: 308 − 498 + 164 + 1 = −25",
+        "Sample diap. 27–28: 308 − 498 + 164 + 1 = −25",
         "L8 diap. 40: max [3 9; 10 5];  promedio [1.75 6; 5.25 2.75]",
-        "L9 diap. 5: A, B, C      L9 diap. 20: A, B, D      L9 diap. 25: D",
-        "L9 diap. 31: C      L9 diap. 35: C",
-        "L10 diap. 6: C      L10 diap. 10: B, D      L10 diap. 31: A, B, C",
-        "L10 diap. 26: λ = (8 ± √(64 − 1.92))/2 = 7.9395 y 0.0605;  u₁ = (0.838, 0.545);  99.2 % retenido",
-        "L11 diap. 26–27 (α = 1, γ = 0.8): Q(B,F) = 100 + 0.8·0 = 100;  Q(D,B) = 0 + 0.8·100 = 80",
+        "Sample diap. 29: A, B, C      Sample diap. 30: A, B, D      Sample diap. 31: D      Sample diap. 32: C",
+        "L9 diap. 31: C      Sample diap. 33: C      Sample diap. 34: B, D      Sample diap. 36: A, B, C",
+        "Sample diap. 35: λ = (8 ± √(64 − 1.92))/2 = 7.9395 y 0.0605;  u₁ = (0.838, 0.545);  99.2 % retenido",
+        "Sample diap. 38–39 (α = 1, γ = 0.8): Q(B,F) = 100 + 0.8·0 = 100;  Q(D,B) = 0 + 0.8·100 = 80",
     ]
     write_lines(fig, corrections, 0.05, 0.915, size=7.9, gap=1.62)
     pdf.savefig(fig)
@@ -385,20 +413,55 @@ def curves_page(pdf):
 def build_supplement():
     buf = io.BytesIO()
     with PdfPages(buf) as pdf:
+        index_page(pdf)
         aids_page(pdf)
         corrections_page(pdf)
         curves_page(pdf)
     return pymupdf.open(stream=buf.getvalue(), filetype="pdf")
 
 
+def index_page(pdf):
+    fig = plt.figure(figsize=(8.5, 11))
+    page_title(fig, "Guía para anotar a mano las diapositivas",
+               "Los profesores solo permiten apuntes del curso y anotaciones propias sobre ellos. Esta guía NO se lleva\n"
+               "impresa: copia a mano lo que te sirva sobre las diapositivas o en tu cuaderno (el cuaderno lo revisan antes).")
+    lines = [
+        "#Índice del paquete impreso (para escribirlo a mano en la primera página)",
+    ]
+    for title, first, n in section_pages():
+        lines.append(f"{title}   →   p. {first}   ({n} diap.)")
+    lines += [
+        "",
+        "#Qué tiene esta guía",
+        "Página 2: fórmulas de cálculo que en las diapositivas están dispersas o solo se dijeron en clase.",
+        "Página 3: qué corregir en cada diapositiva y la respuesta de cada quiz del paquete.",
+        "Página 4: las curvas que en las diapositivas vienen con los ejes en blanco (para dibujarlas encima).",
+        "",
+        "#Qué sí se puede llevar (correos de los profesores)",
+        "Diapositivas del curso impresas (todas o una selección) con tus anotaciones.",
+        "Las preguntas de ejemplo (Sample Questions) con tus soluciones escritas.",
+        "Un cuaderno con notas a mano, que revisan antes del examen.",
+        "Calculadora programable o no programable. Ningún dispositivo electrónico más.",
+        "",
+        "#Examen",
+        "Martes 22 de diciembre de 2026, 5:30 PM, NRE 1-001, 2.5 h.",
+    ]
+    write_lines(fig, lines, 0.06, 0.89, size=9.5, gap=1.7)
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
 # ---------------------------------------------------------------------------
-# Composition
+# Composition: 4 slides per landscape Letter page, room between rows for notes
 # ---------------------------------------------------------------------------
-PAGE_W, PAGE_H = 612, 792  # Letter
-MARGIN = 30
-SLOT_W = PAGE_W - 2 * MARGIN
-SLOT_H = SLOT_W * 540 / 960
-SLOT_TOPS = [58, 58 + SLOT_H + 30]
+PAGE_W, PAGE_H = 792, 612  # Letter, landscape
+MARGIN = 24
+GAP_X = 16
+CELL_W = (PAGE_W - 2 * MARGIN - GAP_X) / 2
+CELL_H = CELL_W * 540 / 960
+ROW_TOPS = [50, 50 + CELL_H + 58]
+COL_LEFTS = [MARGIN, MARGIN + CELL_W + GAP_X]
+PER_PAGE = 4
 
 
 def add_fonts(page):
@@ -406,96 +469,60 @@ def add_fonts(page):
     page.insert_font(fontname="arb", fontfile=FONT_BOLD)
 
 
-def footer(page, number):
-    add_fonts(page)
-    page.insert_text((PAGE_W / 2 - 6, PAGE_H - 22), str(number), fontname="ar", fontsize=9,
-                     color=(0.35, 0.35, 0.35))
-
-
 def slide_page(out, decks, section, items, number):
     page = out.new_page(width=PAGE_W, height=PAGE_H)
     add_fonts(page)
-    page.insert_text((MARGIN, 36), section, fontname="arb", fontsize=11, color=(0.12, 0.3, 0.61))
-    page.draw_line((MARGIN, 42), (PAGE_W - MARGIN, 42), color=(0.12, 0.3, 0.61), width=0.8)
+    page.insert_text((MARGIN, 26), section, fontname="arb", fontsize=10, color=(0.12, 0.3, 0.61))
+    page.draw_line((MARGIN, 31), (PAGE_W - MARGIN, 31), color=(0.12, 0.3, 0.61), width=0.6)
     for slot, (deck, slide) in enumerate(items):
-        top = SLOT_TOPS[slot]
+        top = ROW_TOPS[slot // 2]
+        left = COL_LEFTS[slot % 2]
         src = decks[deck]
         r = src[slide - 1].rect
-        # fit the slide inside the slot keeping its aspect ratio
-        scale = min(SLOT_W / r.width, SLOT_H / r.height)
+        # fit the slide inside the cell keeping its aspect ratio
+        scale = min(CELL_W / r.width, CELL_H / r.height)
         w, h = r.width * scale, r.height * scale
-        x0 = MARGIN + (SLOT_W - w) / 2
+        x0 = left + (CELL_W - w) / 2
         box = pymupdf.Rect(x0, top, x0 + w, top + h)
         page.show_pdf_page(box, src, slide - 1)
         page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
-        page.insert_text((x0, top - 4), deck_label(deck, slide), fontname="ar", fontsize=8,
+        page.insert_text((x0, top - 4), deck_label(deck, slide), fontname="ar", fontsize=7.5,
                          color=(0.35, 0.35, 0.35))
-    footer(page, number)
+    page.insert_text((PAGE_W / 2 - 6, PAGE_H - 14), str(number), fontname="ar", fontsize=8,
+                     color=(0.35, 0.35, 0.35))
 
 
-def index_page(out, toc_rows, total_pages):
-    page = out.new_page(pno=0, width=PAGE_W, height=PAGE_H)
-    add_fonts(page)
-    y = 70
-    page.insert_text((MARGIN + 10, y), "CIV E 779 Machine Learning for Engineers", fontname="arb", fontsize=18)
-    y += 26
-    page.insert_text((MARGIN + 10, y), "Diapositivas para el examen final (apuntes abiertos)", fontname="ar",
-                     fontsize=13)
-    y += 20
-    page.insert_text((MARGIN + 10, y), "Martes 22 de diciembre de 2026 · 2.5 h · aula 1-001 · calculadora no programable",
-                     fontname="ar", fontsize=9.5, color=(0.35, 0.35, 0.35))
-    y += 34
-    page.insert_text((MARGIN + 10, y), "Contenido", fontname="arb", fontsize=12, color=(0.12, 0.3, 0.61))
-    y += 8
-    for title, first, n_slides in toc_rows:
-        y += 19
-        page.insert_text((MARGIN + 20, y), title, fontname="ar", fontsize=10.5)
-        detail = f"p. {first}" if n_slides is None else f"{n_slides} diap. · p. {first}"
-        page.insert_text((PAGE_W - MARGIN - 110, y), detail, fontname="ar", fontsize=10.5)
-    y += 40
-    notes = [
-        "Cómo usarlo:",
-        "· Cada diapositiva lleva arriba su clase y su número (Lecture N · slide k), como en los PDF originales.",
-        "· Las páginas 2–4 son mías: fórmulas de cálculo, correcciones de diapositivas con errores, respuestas",
-        "  de los quizzes y las curvas que en las diapositivas quedaron en blanco.",
-        "· Si un número de una diapositiva no coincide con la página 3, vale la página 3.",
-        "· Fuera de examen según los profesores: derivación del gradiente de la logística, cálculos de GMM y SVD.",
-    ]
-    for line in notes:
-        y += 15
-        page.insert_text((MARGIN + 10, y), line, fontname="arb" if line.endswith(":") else "ar", fontsize=9.5)
-    page.insert_text((PAGE_W / 2 - 6, PAGE_H - 22), "1", fontname="ar", fontsize=9, color=(0.35, 0.35, 0.35))
+def section_pages():
+    """First page of each section in the slide pack."""
+    rows = []
+    page = 1
+    for title, items in SECTIONS:
+        rows.append((title, page, len(items)))
+        page += -(-len(items) // PER_PAGE)
+    return rows
 
 
 def main():
     decks = load_decks()
+
+    # slide pack: course slides only
     out = pymupdf.open()
-
-    # supplement pages: 2..4 (index is inserted at the front at the end)
-    supplement = build_supplement()
-    supp_titles = ["Ayudas de cálculo", "Correcciones y respuestas de los quizzes", "Curvas en blanco en las diapositivas"]
-    toc_rows = []
-    toc = [[1, "Índice", 1]]
-    for i in range(len(supplement)):
-        out.insert_pdf(supplement, from_page=i, to_page=i)
-        number = len(out) + 1
-        footer(out[-1], number)
-        toc_rows.append((supp_titles[i], number, None))
-        toc.append([1, supp_titles[i], number])
-
+    toc = []
     for title, items in SECTIONS:
-        first = len(out) + 2
-        for k in range(0, len(items), 2):
-            slide_page(out, decks, title, items[k:k + 2], len(out) + 2)
-        toc_rows.append((title, first, len(items)))
-        toc.append([1, title, first])
-
-    index_page(out, toc_rows, len(out) + 1)
+        toc.append([1, title, len(out) + 1])
+        for k in range(0, len(items), PER_PAGE):
+            slide_page(out, decks, title, items[k:k + PER_PAGE], len(out) + 1)
     out.set_toc(toc)
     out.set_metadata({"title": "CIV E 779 - Slides for the open-notes final exam", "author": "Amilcar Diaz"})
     out.save(OUT_PDF, garbage=3, deflate=True)
     n_slides = sum(len(items) for _, items in SECTIONS)
     print(f"{OUT_PDF.name}: {len(out)} pages, {n_slides} slides")
+
+    # guide to copy by hand (not to be taken printed to the exam)
+    notes = build_supplement()
+    notes.set_metadata({"title": "CIV E 779 - Notes to copy by hand onto the slides", "author": "Amilcar Diaz"})
+    notes.save(OUT_NOTES, garbage=3, deflate=True)
+    print(f"{OUT_NOTES.name}: {len(notes)} pages")
 
 
 if __name__ == "__main__":

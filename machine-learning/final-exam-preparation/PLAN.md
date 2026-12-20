@@ -10,7 +10,7 @@ Modelo: la app de Structural Reliability ([`../../structural-reliability/final-e
 
 ## 0. Estado actual y próximo paso
 
-**Examen final (confirmado): martes 22 de diciembre de 2026, 2.5 h, aula 1-001, calculadora no programable, apuntes abiertos.** Quedan ≈3 días. Por eso el desarrollo va en un **sprint de examen** (§13).
+**Examen final (confirmado por correo): martes 22 de diciembre de 2026, 5:30 PM, NRE 1-001, 2.5 h. Apuntes del curso abiertos; calculadora programable o no.** Quedan ≈3 días. Por eso el desarrollo va en un **sprint de examen** (§13).
 
 | Fase | Contenido | Estado |
 |---|---|---|
@@ -83,15 +83,15 @@ No se dieron (aunque estén en el sílabo o en las notas automáticas): análisi
 | Aspecto | Lo que se sabe | Fuente |
 |---|---|---|
 | Peso | **30%** de la nota. No hubo parcial. | S01 |
-| Fecha | **Martes 22-dic, 2.5 h, aula 1-001** (confirmado) | Usuario, 19-dic |
+| Fecha | **Martes 22-dic, 5:30 PM, NRE 1-001, 2.5 h** | Correo de los profesores |
 | Tipo | "**objective**": "single choice and multiple choice, and we will notify you" (se indicará cuándo hay varias respuestas correctas) | S09 ≈32:09–33:00 |
 | Parecido | "**something similar, but it won't be the same question we had on the slides**" | S09 ≈32:48 |
 | Ejemplos oficiales | Deck de 46 diapositivas: ≈55% **cálculo a mano**, ≈36% selección (V/F con "why", simple, "check all that apply", elegir figura), ≈9% diagnóstico sesgo/varianza | `assignments-and-samples.md` §0 |
 | Temas del deck | Supervisado clásico 35% · NN/DL 32.5% · No supervisado 20% · RL 12.5% · **LLMs 0%** · métricas 0% · GD solo 0% | idem §0.1 |
 | Fuera de examen (dicho) | Derivación del gradiente de la logística ("we won't include it in the final"); cálculos de GMM ("we won't have kind of calculation for this part"); diapositivas de SVD ("not mandatory"); representación de imágenes ("not a computer vision class") | S04; S09 ≈1:47; S10a ≈26:51; S08 |
 | RL | Nivel introductorio ("some basic things") | S10b |
-| Calculadora | **No programable** | Usuario, 19-dic |
-| Material permitido | **Apuntes abiertos**: se lleva el paquete impreso de §10.5 | Usuario, 19-dic |
+| Calculadora | **Programable o no programable** | Correo de los profesores |
+| Material permitido | **Solo apuntes del curso impresos (todos o una selección) con anotaciones propias**; las preguntas de ejemplo con soluciones escritas; un cuaderno a mano (lo revisan antes). Ningún otro impreso ni dispositivo electrónico. | Correos de los profesores (Ed) |
 | Clases | La última fue S11 (20-nov), sin transcripción porque el usuario no asistió. No hubo más información del examen. | Usuario, 19-dic |
 
 **Lo más probable:** un examen como el deck de ejemplo: las mismas **plantillas de cálculo** con números o contextos nuevos, más preguntas conceptuales al estilo de los quizzes de Andrew Ng (Coursera), varias del tipo "check all that apply". El orden de prioridad sale del deck: SVM, CNN, Q-learning, forward/backprop, k-means y PCA pesan más que LLMs y métricas.
@@ -394,10 +394,13 @@ Confirmado: **enunciados de los ejercicios en inglés**, como en el examen, porq
 
 ### 10.5 Paquete impreso para el examen (apuntes abiertos)
 
-`print/build_print_pack.py` genera `print/ML-final-exam-slides.pdf` (91 páginas Letter, 2 diapositivas por página; **no se sube a git** porque contiene las diapositivas del curso). Lee los mazos directamente de `files/sessions.zip` y del deck de ejemplo.
-- **Página 1:** índice por tema. **Página 2:** ayudas de cálculo (fórmulas dispersas o solo dichas en clase: ecuación normal de un rasgo, inversa 2×2, valores propios 2×2, parámetros de una capa conv, ε-greedy…). **Página 3:** correcciones de las diapositivas incluidas y respuestas verificadas de todos los quizzes del paquete. **Página 4:** curvas que las diapositivas dejan en blanco (curvas de aprendizaje, error vs d y vs λ, J vs iteraciones, codo, costos logístico y hinge, kernel gaussiano).
-- **169 diapositivas en 12 temas**, elegidas viéndolas una por una: fórmulas, reglas de decisión, ejemplos resueltos y quizzes. Fuera: portadas, historia, aplicaciones, Python, derivación del gradiente logístico, GMM (salvo la comparación con k-means) y SVD; de LLMs, solo 3 diapositivas de resumen.
-- La selección está en la lista `SECTIONS` del script. Para cambiarla, editar la lista y volver a ejecutar.
+Reglas (correos): solo diapositivas del curso con anotaciones propias, las preguntas de ejemplo con soluciones escritas y un cuaderno a mano. **Por eso el paquete solo lleva diapositivas del curso**; lo mío va en una guía aparte para copiar a mano.
+
+`print/build_print_pack.py` lee los mazos de `files/sessions.zip` y el deck de ejemplo, y genera (no se suben a git, contienen material del curso):
+- `print/ML-final-exam-slides-4-per-page.pdf`: **48 páginas carta apaisadas, 4 diapositivas por página**, 169 diapositivas en 12 temas, cada tema en página nueva, con espacio entre filas para anotar. Donde una diapositiva de clase se repite en el deck de ejemplo se usa la del deck, para escribir encima la solución (excepto AND/OR/NOT, que en el deck tienen erratas). Del deck quedan fuera la portada, la 40 y la 42–46 (repetidas).
+- `print/ML-notes-to-copy-by-hand.pdf`: 4 páginas **para copiar a mano, no para llevar impresas**: índice del paquete, ayudas de cálculo, qué corregir en cada diapositiva + respuestas de los quizzes, y curvas que las diapositivas dejan en blanco.
+- `print/ML-final-exam-slides.pdf`: versión anterior (2 por página, con mis páginas impresas al inicio). Se conserva a pedido del usuario, pero sus páginas 1–4 no cumplen las reglas del examen.
+- Selección: lista `SECTIONS` del script. Fuera: portadas, historia, aplicaciones, Python, derivación del gradiente logístico, GMM (salvo la comparación con k-means), SVD; de LLMs solo 3 de resumen.
 
 ---
 
@@ -544,7 +547,7 @@ final-exam-preparation/
 - [ ] Ciclo 2 → Set 003 corto de confirmación.
 
 ### 13.1 Estrategia para el día del examen (se muestra en la app)
-0. Llevar el paquete impreso (§10.5). Ir primero a la página 2 (fórmulas) y a la 3 (correcciones); no copiar números de una diapositiva sin mirar la página 3.
+0. Llevar el paquete impreso (§10.5) con las correcciones y fórmulas ya copiadas a mano sobre las diapositivas.
 1. Leer si la pregunta es de una o de varias respuestas ("check all that apply"); subrayar NOT/FALSE.
 2. En los cálculos, escribir la fórmula primero y cada paso intermedio: las cadenas dan crédito parcial.
 3. Agregar x₀ = 1 antes de cualquier θᵀx; log natural; sigmoide en ±10 ≈ 0 o 1.
@@ -560,7 +563,7 @@ final-exam-preparation/
 | # | Pregunta | Respuesta |
 |---|---|---|
 | 1 | Fecha, lugar y duración | Martes 22-dic, aula 1-001, 2.5 h |
-| 2 | Calculadora | No programable |
+| 2 | Calculadora | Programable o no (correo) |
 | 3 | Hoja resumen | Apuntes abiertos → paquete impreso de diapositivas (§10.5) |
 | 4 | Idioma de los enunciados | Inglés; explicaciones en español |
 | 5 | Repo privado + token | Sí, mismo esquema que Reliability (`machine-learning-exam-data`) |
@@ -574,4 +577,4 @@ final-exam-preparation/
 | Fecha | Qué se hizo |
 |---|---|
 | 2026-12-19 | Revisión del plan y la app de Reliability. Lectura completa del deck de ejemplo (46 diapositivas) y de las tareas 1–6. Extracción del zip (fechas y temas reales: las carpetas no coinciden con el contenido). Análisis profundo con 7 agentes en paralelo: 6 informes por bloque de sesiones y 1 del deck y las tareas, con todos los cálculos verificados en Python (`source-analysis/`). Diagnóstico privado de las tareas A3–A6 en `data/diagnostics/diag-000-assignments.md`. Se escribió este plan. |
-| 2026-12-19 | Respuestas del usuario a §14 (examen confirmado, apuntes abiertos). **Paquete impreso** (§10.5): revisión visual de las ≈690 diapositivas, selección de 169, PDF de 91 páginas con índice, ayudas de cálculo, correcciones, respuestas de quizzes y curvas. |
+| 2026-12-19 | Respuestas del usuario a §14 (examen confirmado, apuntes abiertos). **Paquete impreso** (§10.5): revisión visual de las ≈690 diapositivas, selección de 169, PDF de 91 páginas con índice, ayudas de cálculo, correcciones, respuestas de quizzes y curvas. Con los correos de los profesores (solo apuntes del curso anotados): versión nueva de 4 por página (48 páginas) solo con diapositivas, usando las del deck de ejemplo donde se repiten, y guía aparte para copiar a mano. |
