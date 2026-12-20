@@ -15,6 +15,8 @@ Packs (pass their names as arguments; with no arguments the default ones are bui
     mixed           ML-final-exam-slides-4-per-page.pdf    lectures, with the sample version
                                                            where a slide repeats
     guide-mixed     ML-notes-to-copy-by-hand.pdf           hand-copy guide for "mixed"
+    annotated       ML-lecture-slides-annotated.pdf        "lectures" with a study note beside
+                                                           each slide (notes in slide_notes.py)
 
 The guides hold pages of my own (index, calculation aids, what to correct on each
 slide plus quiz answers, and the curves the slides leave blank). They are meant to
@@ -37,6 +39,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
 import pymupdf
+
+from slide_notes import NOTES, PLOTS
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -576,6 +580,119 @@ def build_guide(mode, sections, path):
     print(f"{path.name}: {len(notes)} pages")
 
 
+# ---------------------------------------------------------------------------
+# Annotated pack: 3 slides per portrait page, each with its study note beside it
+# ---------------------------------------------------------------------------
+A_PAGE_W, A_PAGE_H = 612, 792  # Letter, portrait
+A_MARGIN = 24
+A_TOP = 44
+A_ROW_H = (A_PAGE_H - A_TOP - 24) / 3
+A_SLIDE_W = 336
+A_SLIDE_H = A_SLIDE_W * 540 / 960
+A_NOTE_X0 = A_MARGIN + A_SLIDE_W + 12
+A_NOTE_X1 = A_PAGE_W - A_MARGIN
+A_PER_PAGE = 3
+
+
+def escape(text):
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def note_html(lines):
+    """Note lines -> HTML (first line bold; '!' correction in red; '=' answer in green)."""
+    parts = [f'<p style="margin:0 0 4px 0"><b>{escape(lines[0])}</b></p>']
+    for line in lines[1:]:
+        if line.startswith("!"):
+            parts.append('<p style="margin:0 0 3px 0;color:#b3261e"><b>Corrección:</b> '
+                         f'{escape(line[1:].strip())}</p>')
+        elif line.startswith("="):
+            parts.append(f'<p style="margin:0 0 3px 0;color:#1e7b34"><b>{escape(line[1:].strip())}</b></p>')
+        else:
+            parts.append(f'<p style="margin:0 0 3px 0">• {escape(line)}</p>')
+    return ('<div style="font-family:sans-serif;font-size:7.8pt;line-height:1.25;color:#1a1a1a">'
+            + "".join(parts) + "</div>")
+
+
+def mini_plot(name):
+    """Small drawing for a slide whose axes are blank. Returns PNG bytes."""
+    fig, ax = plt.subplots(figsize=(3.0, 1.35), dpi=200)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.95, bottom=0.22)
+    if name in ("high_bias", "high_variance"):
+        m = np.linspace(1, 50, 200)
+        if name == "high_bias":
+            ax.plot(m, 0.30 - 0.12 * np.exp(-m / 8), color=BLUE, label="J_train")
+            ax.plot(m, 0.32 + 0.6 * np.exp(-m / 6), color=RED, label="J_cv")
+        else:
+            ax.plot(m, 0.02 + 0.10 * (1 - np.exp(-m / 15)), color=BLUE, label="J_train")
+            ax.plot(m, 0.25 + 0.6 * np.exp(-m / 12), color=RED, label="J_cv")
+        ax.axhline(0.10, ls="--", color=GREY, lw=0.8, label="objetivo")
+        ax.set_xlabel("m (tamaño del training set)", fontsize=6)
+        ax.legend(fontsize=5.5, loc="upper right")
+    elif name == "hinge":
+        z = np.linspace(-3, 3, 200)
+        ax.plot(z, np.maximum(0, 1 - z), color=BLUE, label="y = 1: cost₁")
+        ax.plot(z, np.maximum(0, 1 + z), color=RED, label="y = −1: cost₀")
+        ax.set_xlabel("z = θᵀx", fontsize=6)
+        ax.legend(fontsize=5.5, loc="upper center")
+    elif name == "elbow":
+        k = np.arange(1, 9)
+        ax.plot(k, [10, 5.5, 2.2, 1.9, 1.7, 1.55, 1.45, 1.4], "o-", color=BLUE, ms=2.5)
+        ax.annotate("codo", xy=(3, 2.2), xytext=(4.5, 6), fontsize=6, arrowprops=dict(arrowstyle="->"))
+        ax.set_xlabel("K (número de clusters)", fontsize=6)
+        ax.set_ylabel("J", fontsize=6)
+    ax.set_yticks([])
+    ax.tick_params(labelsize=5.5)
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png")
+    plt.close(fig)
+    return buf.getvalue()
+
+
+def annotated_page(out, decks, section, items, number):
+    page = out.new_page(width=A_PAGE_W, height=A_PAGE_H)
+    add_fonts(page)
+    page.insert_text((A_MARGIN, 26), section, fontname="arb", fontsize=10, color=(0.12, 0.3, 0.61))
+    page.draw_line((A_MARGIN, 31), (A_PAGE_W - A_MARGIN, 31), color=(0.12, 0.3, 0.61), width=0.6)
+    for slot, (deck, slide) in enumerate(items):
+        row_top = A_TOP + slot * A_ROW_H
+        if slot > 0:
+            page.draw_line((A_MARGIN, row_top - 4), (A_PAGE_W - A_MARGIN, row_top - 4),
+                           color=(0.85, 0.85, 0.85), width=0.5)
+        top = row_top + 12
+        box = pymupdf.Rect(A_MARGIN, top, A_MARGIN + A_SLIDE_W, top + A_SLIDE_H)
+        page.show_pdf_page(box, decks[deck], slide - 1)
+        page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
+        page.insert_text((A_MARGIN, top - 4), deck_label(deck, slide), fontname="ar", fontsize=7.5,
+                         color=(0.35, 0.35, 0.35))
+        plot = PLOTS.get((deck, slide))
+        note_bottom = top + (120 if plot else A_ROW_H - 22)
+        note_rect = pymupdf.Rect(A_NOTE_X0, top, A_NOTE_X1, note_bottom)
+        spare, scale = page.insert_htmlbox(note_rect, note_html(NOTES[(deck, slide)]))
+        if scale < 0.85:
+            print(f"  note for {deck} slide {slide} shrunk to {scale:.2f}")
+        if plot:
+            plot_rect = pymupdf.Rect(A_NOTE_X0, note_bottom + 4, A_NOTE_X1, top + A_ROW_H - 22)
+            page.insert_image(plot_rect, stream=mini_plot(plot), keep_proportion=True)
+    page.insert_text((A_PAGE_W / 2 - 6, A_PAGE_H - 12), str(number), fontname="ar", fontsize=8,
+                     color=(0.35, 0.35, 0.35))
+
+
+def build_annotated(decks, sections, path):
+    missing = [key for _, items in sections for key in items if key not in NOTES]
+    assert not missing, f"slides without a note: {missing}"
+    out = pymupdf.open()
+    toc = []
+    for section, items in sections:
+        toc.append([1, section, len(out) + 1])
+        for k in range(0, len(items), A_PER_PAGE):
+            annotated_page(out, decks, section, items[k:k + A_PER_PAGE], len(out) + 1)
+    out.set_toc(toc)
+    out.set_metadata({"title": "CIV E 779 - Lecture slides with study notes", "author": "Amilcar Diaz"})
+    out.save(path, garbage=3, deflate=True)
+    n_slides = sum(len(items) for _, items in sections)
+    print(f"{path.name}: {len(out)} pages, {n_slides} slides")
+
+
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
                                        "CIV E 779 - Lecture slides for the open-notes final exam"),
@@ -586,6 +703,7 @@ PACKS = {
     "mixed": lambda d: build_slides(d, SECTIONS_MIXED, HERE / "ML-final-exam-slides-4-per-page.pdf",
                                     "CIV E 779 - Slides for the open-notes final exam"),
     "guide-mixed": lambda d: build_guide("mixed", SECTIONS_MIXED, HERE / "ML-notes-to-copy-by-hand.pdf"),
+    "annotated": lambda d: build_annotated(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-annotated.pdf"),
 }
 DEFAULT_PACKS = ["lectures", "sample", "guide-lectures"]
 
