@@ -396,6 +396,12 @@ Confirmado: **enunciados de los ejercicios en inglés**, como en el examen, porq
 
 Reglas (correos): solo diapositivas del curso con anotaciones propias, las preguntas de ejemplo con soluciones escritas y un cuaderno a mano. **Por eso el paquete solo lleva diapositivas del curso**; lo mío va en una guía aparte para copiar a mano.
 
+Versión vigente (el usuario no está seguro de poder llevar las preguntas de ejemplo): `python build_print_pack.py` genera
+- `print/ML-lecture-slides-4-per-page.pdf`: **solo diapositivas de clase**, 47 páginas, 167 diapositivas (la misma selección, con la diapositiva de clase original donde antes iba la de Sample Questions; Sample 2 y 3 no tienen original y quedan solo en el archivo aparte).
+- `print/ML-sample-questions-4-per-page.pdf`: el deck de ejemplo completo (46 diapositivas, 12 páginas), aparte.
+- `print/ML-notes-to-copy-by-hand-lectures.pdf`: la guía para copiar a mano, con referencias a la clase y a Sample Questions.
+Las versiones anteriores se conservan y se regeneran con `python build_print_pack.py mixed guide-mixed`.
+
 `print/build_print_pack.py` lee los mazos de `files/sessions.zip` y el deck de ejemplo, y genera (no se suben a git, contienen material del curso):
 - `print/ML-final-exam-slides-4-per-page.pdf`: **48 páginas carta apaisadas, 4 diapositivas por página**, 169 diapositivas en 12 temas, cada tema en página nueva, con espacio entre filas para anotar. Donde una diapositiva de clase se repite en el deck de ejemplo se usa la del deck, para escribir encima la solución (excepto AND/OR/NOT, que en el deck tienen erratas). Del deck quedan fuera la portada, la 40 y la 42–46 (repetidas).
 - `print/ML-notes-to-copy-by-hand.pdf`: 4 páginas **para copiar a mano, no para llevar impresas**: índice del paquete, ayudas de cálculo, qué corregir en cada diapositiva + respuestas de los quizzes, y curvas que las diapositivas dejan en blanco.
