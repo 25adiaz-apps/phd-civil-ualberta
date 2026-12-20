@@ -1,0 +1,4661 @@
+[
+ {
+  "id": "b-M0-001",
+  "module": "M0",
+  "concepts": [
+   "learning-types"
+  ],
+  "archetype": "O13",
+  "format": "F2",
+  "difficulty": 1,
+  "type": "multi",
+  "prompt": "Which of the following civil-engineering tasks are **supervised** learning problems? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Predicting the settlement of footings from soil parameters, using footings whose settlement was measured"
+   },
+   {
+    "id": "b",
+    "text": "Grouping 300 bridges by their vibration signatures, with no condition labels"
+   },
+   {
+    "id": "c",
+    "text": "Classifying pavement images as cracked / not cracked, using images annotated by inspectors"
+   },
+   {
+    "id": "d",
+    "text": "Learning a traffic-signal timing policy from a reward equal to minus the queue delay"
+   },
+   {
+    "id": "e",
+    "text": "Reducing 200 sensor channels to 5 features to plot them"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Supervisado = cada ejemplo trae la \"respuesta correcta\" $y$.\n- (a) asentamiento medido → regresión supervisada. (c) imágenes etiquetadas → clasificación supervisada.\n- (b) agrupar sin etiquetas → no supervisado (clustering). (d) aprender con recompensas → refuerzo. (e) reducir 200 canales a 5 → no supervisado (PCA).",
+  "trap": "Que haya un número de salida (b: grupos, e: 5 variables) no lo hace supervisado: falta la etiqueta $y$ medida.",
+  "source": "S01 / S09-S10 idea 31 → contexto civil"
+ },
+ {
+  "id": "b-M0-002",
+  "module": "M0",
+  "concepts": [
+   "regression-vs-classification",
+   "method-choice"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which pairing of task and method is correct?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "28-day concrete strength in MPa → logistic regression"
+   },
+   {
+    "id": "b",
+    "text": "Crack / no crack → linear regression with a 0.5 threshold, as the standard method"
+   },
+   {
+    "id": "c",
+    "text": "Damage level in {none, minor, severe} with probabilities that sum to 1 → softmax regression"
+   },
+   {
+    "id": "d",
+    "text": "Grouping unlabeled accelerograms → Q-learning"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Softmax da una probabilidad por clase y las tres suman 1, con un solo modelo.\n- (a) la resistencia en MPa es continua → regresión lineal, no logística.\n- (b) la regresión lineal con umbral es inestable para clasificar (un punto lejano mueve la frontera); se usa logística.\n- (d) sin etiquetas → clustering (k-means), no Q-learning.",
+  "trap": "El nombre engaña: la regresión *logística* clasifica.",
+  "source": "A2 Q1-Q2 → emparejar"
+ },
+ {
+  "id": "b-M0-003",
+  "module": "M0",
+  "concepts": [
+   "regression-vs-classification"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *Logistic regression is a regression algorithm, because its output $h_\\theta(x)$ is a continuous number between 0 and 1.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** $h_\\theta(x)$ es la probabilidad estimada de $y = 1$; con el umbral (0.5) se obtiene una **clase**. La regresión logística es un **clasificador** pese a su nombre (Mei lo anticipó en S02: \"something called a regression, but it's actually doing classifications\").",
+  "trap": "Confundir el tipo de salida intermedia (probabilidad) con el tipo de tarea (clasificación).",
+  "source": "S02 ≈1:11 → V/F"
+ },
+ {
+  "id": "b-M0-004",
+  "module": "M0",
+  "concepts": [
+   "learning-types",
+   "method-choice"
+  ],
+  "archetype": "O12",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which statement correctly connects two topics of the course?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "PCA reduces the number of training examples from $m$ to $k$"
+   },
+   {
+    "id": "b",
+    "text": "A neural network with no hidden layer and a sigmoid output unit is logistic regression"
+   },
+   {
+    "id": "c",
+    "text": "k-means is supervised because it outputs a label $c^{(i)}$ for each example"
+   },
+   {
+    "id": "d",
+    "text": "Q-learning needs the correct action labelled for each state"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Una neurona sigmoide sin capa oculta calcula $g(\\theta^Tx)$: es exactamente regresión logística (S07, \"logistic unit\").\n- (a) PCA reduce la **dimensión** $n \\to k$; sigue habiendo $m$ ejemplos.\n- (c) $c^{(i)}$ es el índice del centroide más cercano, no una etiqueta dada: k-means es no supervisado.\n- (d) Q-learning aprende de recompensas, sin acciones etiquetadas.",
+  "trap": null,
+  "source": "S07 Q7.3 → conectar"
+ },
+ {
+  "id": "b-M0-005",
+  "module": "M0",
+  "concepts": [
+   "method-choice"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You have $n = 6$ sensor features and $m = 3{,}000$ labelled examples, and the classes are not linearly separable. Following the lecture's guideline (logistic regression vs SVM vs NN), what is the first choice?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Logistic regression without features beyond the 6 inputs"
+   },
+   {
+    "id": "b",
+    "text": "SVM with a Gaussian kernel"
+   },
+   {
+    "id": "c",
+    "text": "k-means with $K = 2$"
+   },
+   {
+    "id": "d",
+    "text": "PCA to 2 components followed by linear regression"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Guía de la diapositiva 47 (L6): **$n$ pequeño, $m$ intermedio → SVM con kernel gaussiano**.\n- (a) logística sin kernel: para $n$ grande frente a $m$.\n- (c) k-means no usa las etiquetas.\n- (d) PCA no es un clasificador y con $n = 6$ no hace falta comprimir.",
+  "trap": null,
+  "source": "L6 p.47 / S05-S06 E28 → elegir"
+ },
+ {
+  "id": "b-M0-006",
+  "module": "M0",
+  "concepts": [
+   "exam-format"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *On the final exam the questions will be the sample-question slides with the numbers changed.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Gao (S09 ≈32:48): \"something similar, but it won't be the same question we had on the slides.\" Espera las mismas plantillas con otra operación (inversa, caso extremo, encontrar el error) o contexto.",
+  "trap": "Memorizar los resultados del deck no basta: hay que dominar el procedimiento.",
+  "source": "S09 ≈32:48"
+ },
+ {
+  "id": "b-M0-007",
+  "module": "M0",
+  "concepts": [
+   "method-choice"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A damage classifier for inspection reports has $n = 10{,}000$ word features but only $m = 50$ labelled reports. According to the lecture's guideline, which approach is most reasonable?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "SVM with a Gaussian kernel and a small $\\sigma^2$"
+   },
+   {
+    "id": "b",
+    "text": "Logistic regression or an SVM without a kernel (linear kernel)"
+   },
+   {
+    "id": "c",
+    "text": "A deep CNN with many layers"
+   },
+   {
+    "id": "d",
+    "text": "Linear regression solved with the normal equation using all 10,000 features"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con **$n$ grande frente a $m$** la guía dice: regresión logística o **SVM sin kernel** (lineal). Un modelo muy flexible sobreajustaría.\n- (a) kernel gaussiano: para $n$ pequeño y $m$ intermedio.\n- (c) una CNN profunda con 50 ejemplos sobreajusta.\n- (d) con $m < n + 1$, $X^TX$ es singular: la ecuación normal no existe.",
+  "trap": null,
+  "source": "L6 p.47 → caso extremo n ≫ m"
+ },
+ {
+  "id": "b-M1-001",
+  "module": "M1",
+  "concepts": [
+   "gd-update"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Linear regression $h_\\theta(x) = \\theta_0 + \\theta_1 x$ starts at $\\theta_0 = \\theta_1 = 0$. After **one** batch gradient-descent step with $\\alpha = 0.1$, you get $\\theta_0 = 0.45$. What is the mean of the training targets, $\\bar y$?",
+  "answer": 4.5,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\theta = 0$ todas las predicciones son 0, así que\n$$\\frac{\\partial J}{\\partial\\theta_0} = \\frac{1}{m}\\sum (0 - y^{(i)}) = -\\bar y.$$\nEl paso da $\\theta_0 = 0 - \\alpha(-\\bar y) = \\alpha\\bar y$, luego $\\bar y = 0.45/0.1 = 4.5$.",
+  "trap": "Olvidar el signo: $\\theta_j := \\theta_j - \\alpha\\,\\partial J/\\partial\\theta_j$ con gradiente negativo hace **crecer** $\\theta_0$.",
+  "source": "S01-S02 idea 3 → inverso"
+ },
+ {
+  "id": "b-M1-002",
+  "module": "M1",
+  "concepts": [
+   "gd-update",
+   "gd-simultaneous",
+   "cost-mse"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Data: $(x, y) = (1, 3)$ and $(2, 5)$. Model $h_\\theta(x) = \\theta_0 + \\theta_1 x$, cost $J = \\frac{1}{2m}\\sum (h_\\theta(x^{(i)}) - y^{(i)})^2$, start $\\theta_0 = \\theta_1 = 0$, $\\alpha = 0.1$. What is $\\theta_1$ after one simultaneous gradient-descent step?",
+  "answer": 0.65,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Residuos con $\\theta = 0$: $h - y = (-3, -5)$, $m = 2$.\n- $\\partial J/\\partial\\theta_0 = \\frac{1}{2}(-3 - 5) = -4$ → $\\theta_0 = 0.4$.\n- $\\partial J/\\partial\\theta_1 = \\frac{1}{2}(-3\\cdot 1 - 5\\cdot 2) = -6.5$ → $\\theta_1 = 0 - 0.1(-6.5) = 0.65$.",
+  "trap": "Multiplicar el residuo por $x^{(i)}$ solo en la derivada de $\\theta_1$ (no en la de $\\theta_0$, porque $x_0 = 1$).",
+  "source": "L3 p.44 → números nuevos"
+ },
+ {
+  "id": "b-M1-003",
+  "module": "M1",
+  "concepts": [
+   "gd-simultaneous"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Data $(1, 1)$, $(2, 3)$; $h_\\theta(x) = \\theta_0 + \\theta_1 x$; start $\\theta = (0, 0)$; $\\alpha = 0.1$. A student writes:\n\n1. $\\partial J/\\partial\\theta_0 = \\frac{1}{2}[(0-1) + (0-3)] = -2$\n2. $\\theta_0 := 0 - 0.1(-2) = 0.2$\n3. Recompute the predictions with the new $\\theta_0$: $h = (0.2,\\ 0.2)$\n4. $\\partial J/\\partial\\theta_1 = \\frac{1}{2}[(0.2-1)\\cdot 1 + (0.2-3)\\cdot 2] = -3.2$, so $\\theta_1 := 0.32$\n\nWhich step is wrong, and what is the correct $\\theta_1$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Step 1; the correct $\\theta_1$ is 0.32"
+   },
+   {
+    "id": "b",
+    "text": "Step 2; $\\theta_0$ should be $-0.2$"
+   },
+   {
+    "id": "c",
+    "text": "Step 3; both derivatives must use the old $\\theta$, so $\\theta_1 = 0.35$"
+   },
+   {
+    "id": "d",
+    "text": "No step is wrong; $\\theta_1 = 0.32$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El error está en el **paso 3**: la actualización debe ser **simultánea**; las dos derivadas se calculan con el $\\theta$ viejo $(0, 0)$.\nCorrecto: $\\partial J/\\partial\\theta_1 = \\frac{1}{2}[(-1)(1) + (-3)(2)] = -3.5$ → $\\theta_1 = 0.35$ (el $\\theta_0 = 0.2$ sí está bien).",
+  "trap": "Actualización secuencial: es la columna \"Incorrect\" de L3 p.23.",
+  "source": "L3 p.23 / S02 ≈1:49 → encontrar el error"
+ },
+ {
+  "id": "b-M1-004",
+  "module": "M1",
+  "concepts": [
+   "normal-equation",
+   "hypothesis-notation"
+  ],
+  "archetype": "O13",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A strain gauge reading $y$ (µε) is recorded at four temperatures $x$ (°C, shifted): $(0, 1)$, $(1, 3)$, $(2, 4)$, $(3, 8)$. Fit $h_\\theta(x) = \\theta_0 + \\theta_1 x$ with the normal equation $\\theta = (X^TX)^{-1}X^Ty$. What is the **intercept** $\\theta_0$?",
+  "answer": 0.7,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con la columna de unos: $X^TX = \\begin{bmatrix}4 & 6\\\\ 6 & 14\\end{bmatrix}$, $X^Ty = \\begin{bmatrix}16\\\\ 35\\end{bmatrix}$, $\\det = 20$.\n$$\\theta = \\frac{1}{20}\\begin{bmatrix}14 & -6\\\\ -6 & 4\\end{bmatrix}\\begin{bmatrix}16\\\\ 35\\end{bmatrix} = \\begin{bmatrix}0.7\\\\ 2.2\\end{bmatrix}$$\nAtajo equivalente: $\\bar x = 1.5$, $\\bar y = 4$, $S_{xy} = 11$, $S_{xx} = 5$ → $\\theta_1 = 2.2$, $\\theta_0 = \\bar y - \\theta_1\\bar x = 0.7$.",
+  "trap": "Sin la columna de unos ($x_0 = 1$) el modelo pasa por el origen y no hay intercepto.",
+  "source": "deck 3 → contexto civil, pide θ₀"
+ },
+ {
+  "id": "b-M1-005",
+  "module": "M1",
+  "concepts": [
+   "regression-metrics"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A settlement model gives predictions $\\hat y = (3, 5, 7)$ mm for measured settlements $y = (2, 4, 9)$ mm. Compute $R^2 = 1 - \\dfrac{\\sum (y_i - \\hat y_i)^2}{\\sum (y_i - \\bar y)^2}$.",
+  "answer": 0.769231,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\bar y = 5$. RSS $= 1 + 1 + 4 = 6$. TSS $= 9 + 1 + 16 = 26$. $R^2 = 1 - 6/26 = 0.769$.\nEs una **métrica** para evaluar; el modelo se entrenó minimizando el **costo** $J$ (S02: \"cost function is not [a] metric\").",
+  "trap": "Usar $\\sum(\\hat y - \\bar y)^2$ en el denominador o olvidar elevar al cuadrado.",
+  "source": "nueva (hueco del deck: métricas)"
+ },
+ {
+  "id": "b-M1-006",
+  "module": "M1",
+  "concepts": [
+   "feature-scaling"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "Bridge spans are standardized with $x' = (x - \\mu)/\\sigma$. A span of 30 m maps to $x' = 0$ and a span of 45 m maps to $x' = 1.5$. What is $\\sigma$ (in m)?",
+  "answer": 10.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": "m",
+  "modelAnswer": null,
+  "explanation": "$x' = 0$ → $\\mu = 30$ m. Luego $(45 - 30)/\\sigma = 1.5$ → $\\sigma = 10$ m.",
+  "trap": null,
+  "source": "L3 p.69 → inverso"
+ },
+ {
+  "id": "b-M1-007",
+  "module": "M1",
+  "concepts": [
+   "gd-variants"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "A training set has $m = 12{,}000$ examples. You train for **5 epochs** with mini-batch gradient descent, batch size 200. How many parameter updates are made in total?",
+  "answer": 300.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Una época = una pasada por los datos. Mini-batch: $m/b = 12000/200 = 60$ actualizaciones por época → $5 \\times 60 = 300$.\nComparación: batch haría 5 (una por época) y estocástico 60 000.",
+  "trap": "Confundir época con iteración.",
+  "source": "L3 p.49 → contar"
+ },
+ {
+  "id": "b-M1-008",
+  "module": "M1",
+  "concepts": [
+   "convexity-linreg"
+  ],
+  "archetype": "O6",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *Two runs of batch gradient descent on the same linear-regression squared-error cost, started from different random $\\theta$ and both converged with a suitable $\\alpha$, can end at different values of $J$.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** $J(\\theta)$ de la regresión lineal es cuadrática y **convexa** (un solo \"tazón\"): todo mínimo local es el global, así que ambas corridas llegan al mismo $J$ mínimo.\nMei (S02 ≈2:00–2:09): \"We don't have a local minimum in linear regression problem, because it's just quadratic.\"",
+  "trap": "Trasladar a la regresión lineal lo que pasa en redes neuronales o k-means (que sí tienen mínimos locales).",
+  "source": "deck 2 → predecir resultado"
+ },
+ {
+  "id": "b-M1-009",
+  "module": "M1",
+  "concepts": [
+   "learning-rate"
+  ],
+  "archetype": "O4",
+  "format": "F5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Batch gradient descent on the same linear-regression problem was run with three learning rates. The plots show $J(\\theta)$ vs iterations.\n\n<div class=\"fig\"><svg viewBox=\"0 0 450 104\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:520px;width:100%\" font-size=\"10\" fill=\"none\" stroke=\"currentColor\"><line x1=\"18\" y1=\"76\" x2=\"142\" y2=\"76\"/><line x1=\"18\" y1=\"10\" x2=\"18\" y2=\"76\"/><text x=\"4\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">A</text><polyline points=\"18.0,13.3 49.0,19.9 80.0,27.2 111.0,33.8 142.0,39.0\" stroke-width=\"1.6\"/><line x1=\"168\" y1=\"76\" x2=\"292\" y2=\"76\"/><line x1=\"168\" y1=\"10\" x2=\"168\" y2=\"76\"/><text x=\"154\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">B</text><polyline points=\"168.0,13.3 180.4,43.0 199.0,62.8 230.0,69.4 292.0,70.7\" stroke-width=\"1.6\"/><line x1=\"318\" y1=\"76\" x2=\"442\" y2=\"76\"/><line x1=\"318\" y1=\"10\" x2=\"318\" y2=\"76\"/><text x=\"304\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">C</text><polyline points=\"318.0,56.2 342.8,50.9 367.6,43.0 392.4,33.8 417.2,23.2 442.0,12.0\" stroke-width=\"1.6\"/><text x=\"4\" y=\"101\" fill=\"currentColor\" stroke=\"none\">x: iterations,  y: J(θ)</text></svg></div>\n\nWhat can you conclude about the learning rates $\\alpha_A$, $\\alpha_B$, $\\alpha_C$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\alpha_A < \\alpha_B < \\alpha_C$; C is too large"
+   },
+   {
+    "id": "b",
+    "text": "$\\alpha_C < \\alpha_B < \\alpha_A$; C is too small to make progress"
+   },
+   {
+    "id": "c",
+    "text": "C is stuck in a local minimum of $J$"
+   },
+   {
+    "id": "d",
+    "text": "Nothing can be concluded without the value of $\\theta$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- A baja en cada iteración pero lento → $\\alpha$ pequeño.\n- B baja rápido y se aplana → $\\alpha$ adecuado.\n- C **sube** → $\\alpha$ demasiado grande (sobrepasa el mínimo y diverge).\nPor tanto $\\alpha_A < \\alpha_B < \\alpha_C$. Con la regresión lineal no hay mínimos locales, así que (c) es falsa.",
+  "trap": "Si $J$ sube en batch GD sobre regresión lineal, la causa es $\\alpha$ grande (o un error de código), nunca un mínimo local.",
+  "source": "L3 p.27 → figura (hueco del deck)"
+ },
+ {
+  "id": "b-M1-010",
+  "module": "M1",
+  "concepts": [
+   "normal-vs-gd"
+  ],
+  "archetype": "O7",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "You must fit a linear regression with $n = 200{,}000$ features and $m = 5{,}000{,}000$ examples, and new data arrive every day. Which statements are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The normal equation needs the inverse of a $200{,}001 \\times 200{,}001$ matrix, which is impractical"
+   },
+   {
+    "id": "b",
+    "text": "Gradient descent will converge faster if the features are scaled"
+   },
+   {
+    "id": "c",
+    "text": "The normal equation requires choosing a learning rate"
+   },
+   {
+    "id": "d",
+    "text": "Gradient descent may get stuck in a local minimum of this cost"
+   },
+   {
+    "id": "e",
+    "text": "With new data the normal equation must be recomputed from scratch, while gradient descent can continue from the current $\\theta$"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "e"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ $X^TX$ sería de $200\\,001 \\times 200\\,001$: invertirla es impracticable.\n- (b) ✔ Con escalas distintas los contornos son alargados y GD zigzaguea.\n- (c) ✘ La ecuación normal **no** usa $\\alpha$ ni iteraciones.\n- (d) ✘ El costo es convexo: GD no se atasca en mínimos locales.\n- (e) ✔ La ecuación normal se rehace desde cero con datos nuevos; GD continúa desde el $\\theta$ actual (S02, S03).",
+  "trap": null,
+  "source": "L3 p.67 → check all that apply"
+ },
+ {
+  "id": "b-M1-011",
+  "module": "M1",
+  "concepts": [
+   "feature-scaling",
+   "normal-equation"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** a reason to scale features (min-max or standardization)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Gradient descent converges in fewer iterations"
+   },
+   {
+    "id": "b",
+    "text": "The cost contours become rounder instead of elongated"
+   },
+   {
+    "id": "c",
+    "text": "The normal equation gives a wrong $\\theta$ if the features are not scaled"
+   },
+   {
+    "id": "d",
+    "text": "A feature measured in millions does not dominate the gradient steps"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El escalado acelera GD (contornos más redondos, ninguna variable domina el paso). La ecuación normal da el mismo ajuste sin escalar: (c) es la falsa.\nMei (S03 ≈25 min): \"always keep in mind that try to keep the scale about the same level.\"",
+  "trap": "Creer que el escalado cambia el óptimo de la regresión lineal: solo cambia la velocidad de GD.",
+  "source": "L3 p.68-69 → NOT"
+ },
+ {
+  "id": "b-M1-012",
+  "module": "M1",
+  "concepts": [
+   "polynomial-features"
+  ],
+  "archetype": "O12",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You fit $h_\\theta(x) = \\theta_0 + \\theta_1 x + \\theta_2 x^2$ to house size $x$ (1,000–3,000 ft²). Which statement is true?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The model is nonlinear in $\\theta$, so the normal equation cannot be used"
+   },
+   {
+    "id": "b",
+    "text": "It is still linear regression in the features $x$ and $x^2$; the normal equation applies, and scaling matters for gradient descent"
+   },
+   {
+    "id": "c",
+    "text": "A curved fit requires logistic regression"
+   },
+   {
+    "id": "d",
+    "text": "Adding $x^2$ makes the cost non-convex, with local minima"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $x_1 = x$ y $x_2 = x^2$ es una regresión lineal **multivariable**: lineal en $\\theta$, costo convexo y vale la ecuación normal. Como $x^2 \\approx 9\\times10^6 \\gg x$, el escalado es importante para GD.\n- (a) \"no lineal en $\\theta$\" es falso.\n- (c) la logística es para clasificar.\n- (d) el costo sigue siendo convexo.",
+  "trap": null,
+  "source": "L3 p.70 → conectar"
+ },
+ {
+  "id": "b-M1-013",
+  "module": "M1",
+  "concepts": [
+   "normal-equation",
+   "linear-algebra"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You have only $m = 3$ examples and 4 features plus the bias term. Can $\\theta = (X^TX)^{-1}X^Ty$ be computed?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Yes, and it gives the unique exact solution"
+   },
+   {
+    "id": "b",
+    "text": "No: $X^TX$ is $5\\times5$ with rank at most 3, so it is singular"
+   },
+   {
+    "id": "c",
+    "text": "Yes, but only with a small learning rate"
+   },
+   {
+    "id": "d",
+    "text": "No, because the cost function is non-convex when $m < n$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$X$ es $3 \\times 5$, así que $X^TX$ es $5 \\times 5$ con rango $\\le 3$: es **singular** y no tiene inversa. Hay infinitos $\\theta$ con el mismo $J$ mínimo. Soluciones: más datos, menos variables o regularizar ($X^TX + \\lambda L$).\n(d) es falsa: el costo es convexo; el problema es de álgebra lineal, no de convexidad.",
+  "trap": "La tabla de L3 p.63 tiene exactamente este problema (4 ejemplos, 5 parámetros).",
+  "source": "L3 p.63 (errata) → caso extremo"
+ },
+ {
+  "id": "b-M1-014",
+  "module": "M1",
+  "concepts": [
+   "loss-functions"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Settlement data from a monitoring system contain a few sensor glitches that produce huge errors. Which training loss is the most robust to these outliers?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Squared loss with a larger learning rate"
+   },
+   {
+    "id": "b",
+    "text": "Squared loss, because it penalizes large errors more"
+   },
+   {
+    "id": "c",
+    "text": "Huber loss"
+   },
+   {
+    "id": "d",
+    "text": "Maximizing $R^2$ directly"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Huber es cuadrática para errores pequeños y **lineal** para los grandes: los atípicos pesan menos que con la pérdida cuadrática, que los eleva al cuadrado.\n- (b) la cuadrática los amplifica.\n- (d) maximizar $R^2$ no es una pérdida de entrenamiento: es una métrica.",
+  "trap": null,
+  "source": "L3 p.52 → contexto civil"
+ },
+ {
+  "id": "b-M2-001",
+  "module": "M2",
+  "concepts": [
+   "log-odds",
+   "sigmoid"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A scour classifier outputs $h_\\theta(x) = 0.75$ for a pier. What is $\\theta^Tx$?",
+  "answer": 1.09861,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$g(z) = 0.75$ → $e^{-z} = 1/3$ → $z = \\ln 3 = 1.099$.\nEquivalente: log-odds $= \\ln\\frac{0.75}{0.25} = \\ln 3$.",
+  "trap": "Usar $\\log_{10}$ (daría 0.477): en el curso log es natural.",
+  "source": "S03-S04 idea 2 → inverso"
+ },
+ {
+  "id": "b-M2-002",
+  "module": "M2",
+  "concepts": [
+   "logistic-cost"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Three training examples give $(y, h_\\theta(x)) = (1, 0.9)$, $(0, 0.2)$ and $(0, 0.6)$. Compute the unregularized logistic cost $J(\\theta) = -\\frac{1}{m}\\sum[y\\log h + (1-y)\\log(1-h)]$ (natural log).",
+  "answer": 0.414932,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Costos: $-\\ln 0.9 = 0.105$; $-\\ln(1-0.2) = 0.223$; $-\\ln(1-0.6) = 0.916$. Suma $= 1.245$, $J = 1.245/3 = 0.415$.",
+  "trap": "Con $y = 0$ el término activo es $-\\ln(1-h)$, no $-\\ln h$. Y $J$ lleva $1/m$, no $1/2m$ (errata de L4 p.15-16).",
+  "source": "deck 5 → J de un lote (hueco)"
+ },
+ {
+  "id": "b-M2-003",
+  "module": "M2",
+  "concepts": [
+   "softmax"
+  ],
+  "archetype": "O9",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "The softmax output layer of a CNN that classifies bridge-deck damage into 4 levels receives the scores $z = (2, 2, 2, 2)$. What probability does it give to level 3?",
+  "answer": 0.25,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Todos los $e^{z_j}$ son iguales → cada probabilidad es $1/K = 1/4 = 0.25$. Softmax solo depende de las **diferencias** entre puntajes.",
+  "trap": "Aplicar la sigmoide a cada puntaje: $g(2) = 0.881$ para cada clase, que no suman 1.",
+  "source": "deck 7 → caso extremo + CNN"
+ },
+ {
+  "id": "b-M2-004",
+  "module": "M2",
+  "concepts": [
+   "softmax",
+   "sigmoid"
+  ],
+  "archetype": "O12",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A softmax classifier with $K = 2$ classes gives $\\theta_1^Tx = 1.5$ and $\\theta_2^Tx = 0.5$. What is $P(y = 1 \\mid x)$?",
+  "answer": 0.731059,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P(y=1) = \\dfrac{e^{1.5}}{e^{1.5} + e^{0.5}} = \\dfrac{1}{1 + e^{-(1.5-0.5)}} = g(1) = 0.731$.\nCon $K = 2$, softmax es la sigmoide de la diferencia de puntajes.",
+  "trap": null,
+  "source": "L4 p.30 → conectar softmax-sigmoide"
+ },
+ {
+  "id": "b-M2-005",
+  "module": "M2",
+  "concepts": [
+   "decision-boundary"
+  ],
+  "archetype": "O6",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "A logistic model has $\\theta = [-6,\\ 2]$ with $x = [1,\\ x_1]$. A risk-averse engineer predicts \"damaged\" only when $h_\\theta(x) \\ge 0.8$ (instead of 0.5). Where is the new decision boundary $x_1$?",
+  "answer": 3.69315,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$h \\ge 0.8$ ⇔ $\\theta^Tx \\ge \\ln\\frac{0.8}{0.2} = \\ln 4 = 1.386$.\n$-6 + 2x_1 = 1.386$ → $x_1 = 3.693$. Con 0.5 la frontera estaba en $x_1 = 3$: subir el umbral la **mueve** hacia la zona de $y = 1$.",
+  "trap": "El umbral es una decisión de diseño (Gao, S03): la frontera solo es $\\theta^Tx = 0$ cuando el umbral es 0.5.",
+  "source": "L4 p.8 → cambio de umbral"
+ },
+ {
+  "id": "b-M2-006",
+  "module": "M2",
+  "concepts": [
+   "logistic-gd"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Logistic regression, $\\theta = [0, 0]$, $\\alpha = 1$. Training examples: $x = [1, 1]$ with $y = 1$, and $x = [1, 3]$ with $y = 0$. Using $\\theta_j := \\theta_j - \\alpha\\frac{1}{m}\\sum(h_\\theta(x^{(i)}) - y^{(i)})x_j^{(i)}$, what is the new $\\theta_1$?",
+  "answer": -0.5,
+  "tolerance": {
+   "abs": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\theta = 0$: $h = g(0) = 0.5$ para ambos.\n$\\partial J/\\partial\\theta_1 = \\frac{1}{2}[(0.5-1)(1) + (0.5-0)(3)] = \\frac{1}{2}(1) = 0.5$ → $\\theta_1 = 0 - 1(0.5) = -0.5$.\n(Y $\\partial J/\\partial\\theta_0 = \\frac12[-0.5 + 0.5] = 0$.) La regla tiene la misma forma que en la lineal, pero $h$ es la sigmoide.",
+  "trap": null,
+  "source": "S03-S04 idea 19 → números nuevos"
+ },
+ {
+  "id": "b-M2-007",
+  "module": "M2",
+  "concepts": [
+   "decision-boundary"
+  ],
+  "archetype": "O2",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "A logistic model has $\\theta = [3,\\ -1,\\ -1]$ with $x = [1,\\ x_1,\\ x_2]$ and threshold 0.5. Which points are predicted $y = 1$? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$(0, 0)$"
+   },
+   {
+    "id": "b",
+    "text": "$(2, 2)$"
+   },
+   {
+    "id": "c",
+    "text": "$(1, 1)$"
+   },
+   {
+    "id": "d",
+    "text": "$(4, 0)$"
+   },
+   {
+    "id": "e",
+    "text": "$(0, 2.5)$"
+   }
+  ],
+  "answer": [
+   "a",
+   "c",
+   "e"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$y = 1$ ⇔ $\\theta^Tx = 3 - x_1 - x_2 \\ge 0$ ⇔ $x_1 + x_2 \\le 3$ (debajo de la recta).\n- (0, 0): 3 ✔ · (2, 2): −1 ✘ · (1, 1): 1 ✔ · (4, 0): −1 ✘ · (0, 2.5): 0.5 ✔",
+  "trap": "Los coeficientes negativos invierten el lado: $y = 1$ queda hacia el origen, no \"a la derecha\".",
+  "source": "deck 4 → elegir puntos"
+ },
+ {
+  "id": "b-M2-008",
+  "module": "M2",
+  "concepts": [
+   "nonlinear-boundary"
+  ],
+  "archetype": "O4",
+  "format": "F5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Features $[1,\\ x_1,\\ x_2,\\ x_1^2,\\ x_2^2]$ and $\\theta = [4,\\ 0,\\ 0,\\ -1,\\ -1]$. Which description of the decision boundary and of the $y = 1$ region is correct?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Circle of radius 2; $y = 1$ inside"
+   },
+   {
+    "id": "b",
+    "text": "Circle of radius 2; $y = 1$ outside"
+   },
+   {
+    "id": "c",
+    "text": "Circle of radius 4; $y = 1$ inside"
+   },
+   {
+    "id": "d",
+    "text": "Circle of radius 4; $y = 1$ outside"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta^Tx = 4 - x_1^2 - x_2^2 \\ge 0$ ⇔ $x_1^2 + x_2^2 \\le 4$: **dentro** del círculo de radio $\\sqrt4 = 2$.\n- (b) es el lado espejo (sería con $\\theta = [-4, 0, 0, 1, 1]$).\n- (c)/(d) confunden $r^2 = 4$ con $r = 4$.",
+  "trap": null,
+  "source": "L4 p.11 → signo invertido"
+ },
+ {
+  "id": "b-M2-009",
+  "module": "M2",
+  "concepts": [
+   "logistic-cost"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *We do not use the squared-error cost for logistic regression because it cannot be differentiated.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Sí es derivable. El problema es que con la sigmoide dentro, $J(\\theta)$ es **no convexo** (mesetas y mínimos locales) y GD puede detenerse donde la pendiente es 0. La entropía cruzada es convexa.",
+  "trap": "Recordar el \"qué\" (no se usa MSE) sin el \"por qué\" (no convexidad).",
+  "source": "A2 2.1 → V/F"
+ },
+ {
+  "id": "b-M2-010",
+  "module": "M2",
+  "concepts": [
+   "one-vs-all",
+   "softmax"
+  ],
+  "archetype": "O4",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A one-vs-all logistic model for 3 bridge types outputs $h^{(1)} = 0.7$, $h^{(2)} = 0.4$, $h^{(3)} = 0.6$ for a new bridge. What can you conclude?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "There is a 70% probability of type 1 relative to the others, because the outputs must sum to 1"
+   },
+   {
+    "id": "b",
+    "text": "Predict type 1; the outputs are not exclusive probabilities (they sum to 1.7)"
+   },
+   {
+    "id": "c",
+    "text": "The model is wrong because the outputs do not sum to 1"
+   },
+   {
+    "id": "d",
+    "text": "Predict type 2, because 0.4 is closest to 1/3"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Uno contra todos entrena 3 clasificadores **independientes**: sus salidas no son excluyentes y aquí suman 1.7. Se predice la clase con la salida mayor (clase 1).\n- (a) solo softmax da probabilidades que suman 1.\n- (c) que no sumen 1 es normal en uno contra todos.\n- (d) no hay regla de \"más cercano a 1/3\".",
+  "trap": "Gao (S04) insistió: con uno contra todos 0.7 no es \"la\" probabilidad de la clase 1 frente a las otras.",
+  "source": "S04 (0.6/0.2/0.9) → números nuevos"
+ },
+ {
+  "id": "b-M2-011",
+  "module": "M2",
+  "concepts": [
+   "one-vs-all"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "A one-vs-all logistic regression classifies 5 soil types from 6 input features (plus a bias). How many parameters are trained in total?",
+  "answer": 35.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Uno contra todos: $K = 5$ clasificadores, cada uno con $n + 1 = 7$ parámetros → $5 \\times 7 = 35$. (Softmax tiene el mismo número, en un solo modelo.)",
+  "trap": "Olvidar el sesgo (daría 30) o contar un solo clasificador (7).",
+  "source": "S03-S04 idea 12 → contar"
+ },
+ {
+  "id": "b-M2-012",
+  "module": "M2",
+  "concepts": [
+   "softmax"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** true about softmax regression with $K$ classes?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The $K$ probabilities sum to 1"
+   },
+   {
+    "id": "b",
+    "text": "Adding the same constant to every $\\theta_j^Tx$ changes the probabilities"
+   },
+   {
+    "id": "c",
+    "text": "The class with the largest $\\theta_j^Tx$ gets the largest probability"
+   },
+   {
+    "id": "d",
+    "text": "It is a single model with $K$ parameter vectors"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Softmax es invariante a sumar la misma constante a todos los puntajes: $e^{z_j + c}/\\sum e^{z_k + c} = e^{z_j}/\\sum e^{z_k}$. Por eso (b) es la falsa.\n(a), (c) y (d) son propiedades correctas (L4 p.31).",
+  "trap": null,
+  "source": "S03-S04 idea 10 → NOT"
+ },
+ {
+  "id": "b-M2-013",
+  "module": "M2",
+  "concepts": [
+   "logistic-cost"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A student computes the logistic cost of one example with $y = 0$ and $h_\\theta(x) = 0.3$ as $-\\ln(0.3) = 1.204$. What is wrong, and what is the correct cost?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Nothing; the cost is 1.204"
+   },
+   {
+    "id": "b",
+    "text": "He used the $y = 1$ term; the correct cost is $-\\ln(0.7) = 0.357$"
+   },
+   {
+    "id": "c",
+    "text": "He should use $\\log_{10}$; the cost is 0.523"
+   },
+   {
+    "id": "d",
+    "text": "The cost equals $h$, so it is 0.3"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $y = 0$ solo queda $-(1-y)\\ln(1-h) = -\\ln(0.7) = 0.357$. El estudiante usó el término de $y = 1$.\n- (c) $\\log_{10}$ no es la convención del curso.\n- (d) 0.3 es $h$, no el costo.",
+  "trap": "Elegir el término activo según la **etiqueta**, no según la predicción.",
+  "source": "deck 5 → encontrar el error"
+ },
+ {
+  "id": "b-M2-014",
+  "module": "M2",
+  "concepts": [
+   "sigmoid"
+  ],
+  "archetype": "O6",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *If $\\theta^Tx$ doubles from 1 to 2, the predicted probability $h_\\theta(x)$ also doubles.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** La sigmoide no es lineal: $g(1) = 0.731$ y $g(2) = 0.881$. Además $h \\le 1$, así que nunca podría duplicarse 0.731.",
+  "trap": null,
+  "source": "nueva"
+ },
+ {
+  "id": "b-M3-001",
+  "module": "M3",
+  "concepts": [
+   "regularized-cost"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Regularized linear regression with $m = 2$, $\\lambda = 4$ and $\\theta = (\\theta_0, \\theta_1, \\theta_2) = (5,\\ 2,\\ -1)$. The residuals $h_\\theta(x^{(i)}) - y^{(i)}$ are $1$ and $-1$. Compute\n$$J(\\theta) = \\frac{1}{2m}\\Big[\\sum_i (h_\\theta(x^{(i)}) - y^{(i)})^2 + \\lambda\\sum_{j=1}^{n}\\theta_j^2\\Big].$$",
+  "answer": 5.5,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Ajuste: $1 + 1 = 2$. Penalización: $\\lambda(\\theta_1^2 + \\theta_2^2) = 4(4 + 1) = 20$ (**sin** $\\theta_0$).\n$J = \\frac{1}{4}(2 + 20) = 5.5$.",
+  "trap": "Incluir $\\theta_0 = 5$ en la penalización da $\\frac14(2 + 4\\cdot30) = 30.5$.",
+  "source": "nueva (hueco del deck: costo regularizado)"
+ },
+ {
+  "id": "b-M3-002",
+  "module": "M3",
+  "concepts": [
+   "regularized-gd"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "In regularized gradient descent, each $\\theta_j$ ($j \\ge 1$) is multiplied by $0.996$ at every iteration before the usual gradient step. If $\\alpha = 0.02$ and $m = 100$, what is $\\lambda$?",
+  "answer": 20.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Factor de encogimiento: $1 - \\alpha\\lambda/m = 0.996$ → $\\lambda = 0.004 \\cdot 100/0.02 = 20$.",
+  "trap": "Este factor no se aplica a $\\theta_0$.",
+  "source": "L4 p.42 → inverso"
+ },
+ {
+  "id": "b-M3-003",
+  "module": "M3",
+  "concepts": [
+   "regularized-gd"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "Data $(x, y) = (0, 1)$, $(1, 1)$, $(2, 4)$ with an intercept. Use the regularized normal equation\n$$\\theta = \\Big(X^TX + \\lambda\\begin{bmatrix}0 & 0\\\\ 0 & 1\\end{bmatrix}\\Big)^{-1}X^Ty$$\nwith $\\lambda = 1$. What is the slope $\\theta_1$?",
+  "answer": 1.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$X^TX = \\begin{bmatrix}3 & 3\\\\ 3 & 5\\end{bmatrix}$, $X^Ty = \\begin{bmatrix}6\\\\ 9\\end{bmatrix}$. Con $\\lambda = 1$: $\\begin{bmatrix}3 & 3\\\\ 3 & 6\\end{bmatrix}$, $\\det = 9$.\n$$\\theta = \\frac19\\begin{bmatrix}6 & -3\\\\ -3 & 3\\end{bmatrix}\\begin{bmatrix}6\\\\ 9\\end{bmatrix} = \\begin{bmatrix}1\\\\ 1\\end{bmatrix}$$\nSin regularizar la pendiente sería 1.5: $\\lambda$ la encoge.",
+  "trap": "Usar $\\lambda I$ (penalizar también $\\theta_0$) da $\\theta_1 = 1.2$.",
+  "source": "L4 p.43 → números nuevos"
+ },
+ {
+  "id": "b-M3-004",
+  "module": "M3",
+  "concepts": [
+   "lambda-effect"
+  ],
+  "archetype": "O9",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "Regularized linear regression is trained on targets $y = (3,\\ 5,\\ 10)$ with $\\lambda = 10^{10}$. Approximately what does the model predict for **any** new $x$?",
+  "answer": 6.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\lambda$ enorme, $\\theta_1, \\dots, \\theta_n \\to 0$ y $\\theta_0$ (no penalizado) queda en la media: $h_\\theta(x) \\approx \\theta_0 = \\bar y = 6$. Es una recta horizontal: **subajusta incluso el entrenamiento** (deck 6, respuesta C).",
+  "trap": null,
+  "source": "deck 6 → caso extremo numérico"
+ },
+ {
+  "id": "b-M3-005",
+  "module": "M3",
+  "concepts": [
+   "regularized-gd"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Regularized gradient descent: $\\theta_1 = 2$, $\\alpha = 0.1$, $\\lambda = 10$, $m = 20$, and the data term of the gradient is $\\frac{1}{m}\\sum(h_\\theta(x^{(i)}) - y^{(i)})x_1^{(i)} = 0.5$. What is $\\theta_1$ after one step?",
+  "answer": 1.85,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta_1 := \\theta_1(1 - \\alpha\\lambda/m) - \\alpha\\cdot0.5 = 2(1 - 0.05) - 0.05 = 1.9 - 0.05 = 1.85$.",
+  "trap": "Olvidar el término $\\lambda/m\\,\\theta_j$ (daría 1.95), como en la errata de L4 p.42.",
+  "source": "L4 p.42 → un paso"
+ },
+ {
+  "id": "b-M3-006",
+  "module": "M3",
+  "concepts": [
+   "overfitting-remedies"
+  ],
+  "archetype": "O5",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "A 10th-degree polynomial model of beam deflection has $J_{train} \\approx 0$ but large errors on new beams. Which actions are reasonable? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Collect more training beams"
+   },
+   {
+    "id": "b",
+    "text": "Increase $\\lambda$"
+   },
+   {
+    "id": "c",
+    "text": "Add an $x^{11}$ term"
+   },
+   {
+    "id": "d",
+    "text": "Set $\\lambda = 0$"
+   },
+   {
+    "id": "e",
+    "text": "Use fewer features"
+   },
+   {
+    "id": "f",
+    "text": "Stop training earlier (early stopping)"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "e",
+   "f"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Es **sobreajuste**. Remedios (L4 p.36): más datos (a), más $\\lambda$ (b), menos variables (e), parada temprana (f), modelo más pequeño.\n(c) agregar $x^{11}$ y (d) bajar $\\lambda$ a 0 lo empeoran.",
+  "trap": null,
+  "source": "L4 p.36 / L5 p.5 → check all"
+ },
+ {
+  "id": "b-M3-007",
+  "module": "M3",
+  "concepts": [
+   "regularized-gd"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *Since $\\theta_0$ is not regularized, gradient descent does not update $\\theta_0$.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** $\\theta_0$ **sí** se actualiza con el paso normal $\\theta_0 := \\theta_0 - \\alpha\\frac1m\\sum(h - y)$; lo que no tiene es el factor de encogimiento $(1 - \\alpha\\lambda/m)$.",
+  "trap": "En S04 se dijo \"we don't need to update theta zero\": es un desliz.",
+  "source": "S04 (desliz) → V/F"
+ },
+ {
+  "id": "b-M3-008",
+  "module": "M3",
+  "concepts": [
+   "lambda-effect"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "As $\\lambda$ increases from 0 to a very large value, what happens to the training error $J_{train}$ (computed without the $\\lambda$ term)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It increases (never decreases)"
+   },
+   {
+    "id": "b",
+    "text": "It decreases"
+   },
+   {
+    "id": "c",
+    "text": "It is U-shaped"
+   },
+   {
+    "id": "d",
+    "text": "It does not change, because $J_{train}$ excludes the $\\lambda$ term"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Más $\\lambda$ restringe más $\\theta$, así que el ajuste al entrenamiento empeora (o se mantiene): $J_{train}$ **crece**. $J_{cv}$ es la que tiene forma de U (L5 p.39).\n(b) es la relación invertida; (c) describe $J_{cv}$; (d) olvida que $\\theta$ cambia aunque el término $\\lambda$ no se sume.",
+  "trap": null,
+  "source": "L5 p.39 → predecir efecto"
+ },
+ {
+  "id": "b-M3-009",
+  "module": "M3",
+  "concepts": [
+   "lambda-effect",
+   "overfitting"
+  ],
+  "archetype": "O4",
+  "format": "F8",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A 4th-order polynomial is fitted to the same 5 points with three values of $\\lambda$. The fitted curves are:\n\n<div class=\"fig\"><svg viewBox=\"0 0 450 99\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:520px;width:100%\" font-size=\"10\" fill=\"none\" stroke=\"currentColor\"><line x1=\"18\" y1=\"71\" x2=\"142\" y2=\"71\"/><line x1=\"18\" y1=\"10\" x2=\"18\" y2=\"71\"/><text x=\"4\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">(i)</text><polyline points=\"18.0,58.8 36.6,16.1 55.2,64.9 73.8,19.1 92.4,58.8 111.0,16.1 142.0,52.7\" stroke-width=\"1.6\"/><line x1=\"168\" y1=\"71\" x2=\"292\" y2=\"71\"/><line x1=\"168\" y1=\"10\" x2=\"168\" y2=\"71\"/><text x=\"154\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">(ii)</text><polyline points=\"168.0,58.8 199.0,40.5 230.0,31.4 261.0,27.1 292.0,25.2\" stroke-width=\"1.6\"/><line x1=\"318\" y1=\"71\" x2=\"442\" y2=\"71\"/><line x1=\"318\" y1=\"10\" x2=\"318\" y2=\"71\"/><text x=\"304\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">(iii)</text><polyline points=\"318.0,40.5 442.0,40.5\" stroke-width=\"1.6\"/><text x=\"4\" y=\"96\" fill=\"currentColor\" stroke=\"none\">x: house size,  y: fitted price</text></svg></div>\n\nWhich matching is correct?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\lambda = 0$ → (i), $\\lambda = 1$ → (ii), $\\lambda = 10^8$ → (iii)"
+   },
+   {
+    "id": "b",
+    "text": "$\\lambda = 0$ → (iii), $\\lambda = 1$ → (ii), $\\lambda = 10^8$ → (i)"
+   },
+   {
+    "id": "c",
+    "text": "$\\lambda = 0$ → (ii), $\\lambda = 1$ → (i), $\\lambda = 10^8$ → (iii)"
+   },
+   {
+    "id": "d",
+    "text": "$\\lambda = 0$ → (i), $\\lambda = 1$ → (iii), $\\lambda = 10^8$ → (ii)"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- $\\lambda = 0$ → (i): pasa por todos los puntos, ondulada (sobreajuste).\n- $\\lambda = 1$ → (ii): suave, \"justa\".\n- $\\lambda = 10^8$ → (iii): $\\theta_j \\to 0$, queda $h \\approx \\theta_0$ (subajuste).",
+  "trap": null,
+  "source": "L4 p.37-40 → emparejar figura"
+ },
+ {
+  "id": "b-M3-010",
+  "module": "M3",
+  "concepts": [
+   "overfitting-remedies"
+  ],
+  "archetype": "O12",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A teammate proposes applying PCA to fix an overfitting crack classifier (training error 1%, CV error 18%). What does the course recommend?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "PCA is the first-choice remedy for overfitting"
+   },
+   {
+    "id": "b",
+    "text": "Use regularization (increase $\\lambda$) and/or more data; PCA is for compression and speed, not the first remedy"
+   },
+   {
+    "id": "c",
+    "text": "Decrease $\\lambda$"
+   },
+   {
+    "id": "d",
+    "text": "Add polynomial features"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Gao (S10a ≈52:15): \"PCA is definitely not something that comes to our minds firstly when we want to address the overfitting.\" El remedio es **regularizar** (más $\\lambda$) y/o más datos. PCA sirve para comprimir y acelerar.\n(c) y (d) aumentan la varianza.",
+  "trap": null,
+  "source": "S10a ≈52:15 → conectar PCA-regularización"
+ },
+ {
+  "id": "b-M3-011",
+  "module": "M3",
+  "concepts": [
+   "overfitting"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which statement about underfitting and overfitting is **NOT** true?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Both can happen in linear and in logistic regression"
+   },
+   {
+    "id": "b",
+    "text": "An overfitted model can have $J(\\theta) \\approx 0$ on the training set and still generalize poorly"
+   },
+   {
+    "id": "c",
+    "text": "An underfitted model fits even the training data poorly"
+   },
+   {
+    "id": "d",
+    "text": "Adding more polynomial features cures both underfitting and overfitting"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Más variables polinómicas reducen el subajuste pero **empeoran** el sobreajuste: (d) es la falsa.\n(a) Gao (S04): \"whether for the linear regression model or for logistic regression model, we always may have this overfitting or underfitting problem.\"",
+  "trap": null,
+  "source": "S04 ≈29 min → NOT"
+ },
+ {
+  "id": "b-M3-012",
+  "module": "M3",
+  "concepts": [
+   "regularized-cost"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A student writes the regularized cost as $\\frac{1}{2m}\\big[\\sum_i(h_\\theta(x^{(i)}) - y^{(i)})^2 + \\lambda\\sum_{j=0}^{n}\\theta_j^2\\big]$ and the regularized normal equation as $\\theta = (X^TX + \\lambda I)^{-1}X^Ty$. What is the common mistake?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The factor should be $\\frac{1}{m}$ instead of $\\frac{1}{2m}$"
+   },
+   {
+    "id": "b",
+    "text": "$\\lambda$ should multiply the data term, not the penalty"
+   },
+   {
+    "id": "c",
+    "text": "$\\theta_0$ is penalized: the sum must start at $j = 1$ and the matrix must be $\\mathrm{diag}(0, 1, \\dots, 1)$"
+   },
+   {
+    "id": "d",
+    "text": "There is no mistake"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta_0$ **no se regulariza**: la suma empieza en $j = 1$ y la matriz es $\\mathrm{diag}(0, 1, \\dots, 1)$, con 0 en la posición de $\\theta_0$.",
+  "trap": null,
+  "source": "S03-S04 idea 16 → encontrar el error"
+ },
+ {
+  "id": "b-M3-013",
+  "module": "M3",
+  "concepts": [
+   "lambda-effect",
+   "overfitting-remedies"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A concrete-strength model uses 30 mix features but only 40 specimens. $J_{train} = 0.5$ MPa² and $J_{cv} = 40$ MPa². You must keep all 30 features. What is the best single change?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Increase $\\lambda$"
+   },
+   {
+    "id": "b",
+    "text": "Decrease $\\lambda$"
+   },
+   {
+    "id": "c",
+    "text": "Add pairwise interaction terms"
+   },
+   {
+    "id": "d",
+    "text": "Run gradient descent for more iterations"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$J_{cv} \\gg J_{train} \\approx 0$: alta varianza. Sin quitar variables, el remedio es **subir $\\lambda$**.\n(b) y (c) aumentan la varianza; (d) entrenar más tiempo no cambia el diagnóstico.",
+  "trap": null,
+  "source": "nueva (contexto civil)"
+ },
+ {
+  "id": "b-M3-014",
+  "module": "M3",
+  "concepts": [
+   "lambda-effect"
+  ],
+  "archetype": "O6",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *Increasing $\\lambda$ can make the cross-validation error go down.*",
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Verdadero.** Si el modelo sobreajusta ($\\lambda$ pequeño, lado izquierdo de la U de $J_{cv}$), subir $\\lambda$ reduce la varianza y baja $J_{cv}$. Si se exagera, $J_{cv}$ vuelve a subir (sesgo).",
+  "trap": null,
+  "source": "L5 p.39 → V/F"
+ },
+ {
+  "id": "b-M4-001",
+  "module": "M4",
+  "concepts": [
+   "classification-metrics"
+  ],
+  "archetype": "O13",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A crack detector is tested on 200 images: TP = 45, FP = 15, FN = 5, TN = 135. Compute the $F_1$ score.",
+  "answer": 0.818182,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Precisión $P = 45/(45+15) = 0.75$. Recall $R = 45/(45+5) = 0.90$.\n$F_1 = \\dfrac{2PR}{P+R} = \\dfrac{2(0.75)(0.90)}{1.65} = 0.818$.",
+  "trap": "Recall es TP/(TP + **FN**); en S05 se leyó por error como TP/(TP + FP).",
+  "source": "nueva (hueco del deck: métricas)"
+ },
+ {
+  "id": "b-M4-002",
+  "module": "M4",
+  "concepts": [
+   "classification-metrics"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A bridge-deck delamination detector has recall 0.8 and found TP = 60 delaminated decks. How many delaminated decks did it **miss** (FN)?",
+  "answer": 15.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$R = \\dfrac{TP}{TP + FN}$ → $0.8 = \\dfrac{60}{60 + FN}$ → $60 + FN = 75$ → $FN = 15$.",
+  "trap": null,
+  "source": "nueva → inverso"
+ },
+ {
+  "id": "b-M4-003",
+  "module": "M4",
+  "concepts": [
+   "classification-metrics",
+   "target-error"
+  ],
+  "archetype": "O9",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "Of 1,000 bridge images, only 20 show a critical crack. A \"classifier\" always outputs \"no crack\". What is its accuracy? (Give it as a fraction.)",
+  "answer": 0.98,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Acierta los 980 negativos: accuracy $= 980/1000 = 0.98$. Pero **recall = 0** (no detecta ninguna grieta). Con clases desbalanceadas la accuracy engaña: por eso se fija una métrica única adecuada (F1, recall).",
+  "trap": null,
+  "source": "S05 (desbalance, derivado) → caso extremo"
+ },
+ {
+  "id": "b-M4-004",
+  "module": "M4",
+  "concepts": [
+   "cross-validation"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "After setting aside a test set, 120 examples remain for model selection. With 6-fold cross-validation, how many examples are used for **training** in each round?",
+  "answer": 100.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "6 pliegues de $120/6 = 20$. En cada ronda se valida con 1 pliegue (20) y se entrena con los otros 5: **100**. Se entrenan 6 modelos y se promedia el desempeño.",
+  "trap": "El 80/20 de L5 p.21 vale solo para k = 5.",
+  "source": "L5 p.20-22 → contar"
+ },
+ {
+  "id": "b-M4-005",
+  "module": "M4",
+  "concepts": [
+   "bias-variance",
+   "target-error"
+  ],
+  "archetype": "O5",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A pavement-distress classifier has target error 3%, training error 3.5% and dev error 12%. What kind of problem is this?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "High bias"
+   },
+   {
+    "id": "b",
+    "text": "High variance"
+   },
+   {
+    "id": "c",
+    "text": "Both high bias and high variance"
+   },
+   {
+    "id": "d",
+    "text": "Neither"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Sesgo evitable $= 3.5 - 3 = 0.5$ pp (bajo). Varianza $= 12 - 3.5 = 8.5$ pp (alta) → **alta varianza**. Más datos o más regularización probablemente ayudan.",
+  "trap": null,
+  "source": "deck 8-10 → números nuevos"
+ },
+ {
+  "id": "b-M4-006",
+  "module": "M4",
+  "concepts": [
+   "bias-variance",
+   "remedies"
+  ],
+  "archetype": "O5",
+  "format": "F6",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "Target error 2%, training error 10%, dev error 20%. What kind of problem is this, and would adding more training data help significantly?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "High bias only; more data will not help"
+   },
+   {
+    "id": "b",
+    "text": "High variance only; more data will fix it"
+   },
+   {
+    "id": "c",
+    "text": "Both; more data helps only the variance part and does not lower the 10% training error"
+   },
+   {
+    "id": "d",
+    "text": "Neither; the model is fine"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Sesgo evitable $10 - 2 = 8$ pp y varianza $20 - 10 = 10$ pp: **ambos**. Más datos atacan solo la varianza; no bajan el 10% de entrenamiento. Hay que atacar el sesgo (modelo más grande, más variables, menos $\\lambda$).",
+  "trap": "Sesgo y varianza pueden coexistir; sub- y sobreajuste no (Gao, S05).",
+  "source": "deck 10 → números nuevos"
+ },
+ {
+  "id": "b-M4-007",
+  "module": "M4",
+  "concepts": [
+   "learning-curves"
+  ],
+  "archetype": "O4",
+  "format": "F5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Four learning curves for a bridge-condition classifier:\n\n<div class=\"fig\"><svg viewBox=\"0 0 300 194\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:520px;width:100%\" font-size=\"10\" fill=\"none\" stroke=\"currentColor\"><line x1=\"18\" y1=\"76\" x2=\"142\" y2=\"76\"/><line x1=\"18\" y1=\"10\" x2=\"18\" y2=\"76\"/><text x=\"4\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">A</text><polyline points=\"24.2,66.1 42.8,39.7 80.0,31.1 142.0,29.8\" stroke-width=\"1.6\"/><polyline points=\"24.2,11.3 42.8,21.9 80.0,27.2 142.0,28.5\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><line x1=\"168\" y1=\"76\" x2=\"292\" y2=\"76\"/><line x1=\"168\" y1=\"10\" x2=\"168\" y2=\"76\"/><text x=\"154\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">B</text><polyline points=\"174.2,74.7 205.2,70.7 242.4,66.8 292.0,62.8\" stroke-width=\"1.6\"/><polyline points=\"174.2,11.3 205.2,24.5 242.4,36.4 292.0,46.3\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><line x1=\"18\" y1=\"166\" x2=\"142\" y2=\"166\"/><line x1=\"18\" y1=\"100\" x2=\"18\" y2=\"166\"/><text x=\"4\" y=\"104\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">C</text><polyline points=\"24.2,113.2 80.0,119.8 142.0,123.1\" stroke-width=\"1.6\"/><polyline points=\"24.2,146.2 80.0,142.9 142.0,139.6\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><line x1=\"168\" y1=\"166\" x2=\"292\" y2=\"166\"/><line x1=\"168\" y1=\"100\" x2=\"168\" y2=\"166\"/><text x=\"154\" y=\"104\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">D</text><polyline points=\"168.0,164.0 292.0,164.0\" stroke-width=\"1.6\"/><polyline points=\"168.0,162.7 292.0,162.7\" stroke-width=\"1.6\" stroke-dasharray=\"4 3\"/><text x=\"4\" y=\"191\" fill=\"currentColor\" stroke=\"none\">x: training-set size m,  y: error;  solid = J_train, dashed = J_cv</text></svg></div>\n\nWhich plot shows that collecting more inspection data is **likely to help**?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "A"
+   },
+   {
+    "id": "b",
+    "text": "B"
+   },
+   {
+    "id": "c",
+    "text": "C"
+   },
+   {
+    "id": "d",
+    "text": "D"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- **B**: $J_{train}$ bajo y $J_{cv}$ mucho mayor, con una brecha que se cierra al crecer $m$ → alta varianza → más datos ayudan (L5 p.42).\n- A: ambas convergen pronto a un error alto → alto sesgo → más datos no ayudan (L5 p.41).\n- C: $J_{cv}$ por debajo de $J_{train}$ no es una forma normal.\n- D: ambas en ~0: no hay nada que arreglar.",
+  "trap": null,
+  "source": "deck 8-9 (curvas a mano) → figura"
+ },
+ {
+  "id": "b-M4-008",
+  "module": "M4",
+  "concepts": [
+   "remedies"
+  ],
+  "archetype": "O7",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Your model has **high bias**. Which actions are likely to help? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Add polynomial features"
+   },
+   {
+    "id": "b",
+    "text": "Decrease $\\lambda$"
+   },
+   {
+    "id": "c",
+    "text": "Collect more training data"
+   },
+   {
+    "id": "d",
+    "text": "Use a larger neural network"
+   },
+   {
+    "id": "e",
+    "text": "Increase $\\lambda$"
+   },
+   {
+    "id": "f",
+    "text": "Remove features"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Alto sesgo → hacer el modelo más flexible: variables polinómicas (a), menos $\\lambda$ (b), red más grande (d).\n(c) más datos no ayuda con alto sesgo; (e) más $\\lambda$ y (f) menos variables son remedios de **varianza**.",
+  "trap": null,
+  "source": "L5 p.43 → check all"
+ },
+ {
+  "id": "b-M4-009",
+  "module": "M4",
+  "concepts": [
+   "model-selection",
+   "train-dev-test"
+  ],
+  "archetype": "O10",
+  "format": "F8",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Put the model-selection steps for the polynomial degree $d$ in the correct order:\n(p) report $J_{test}$ of the chosen model; (q) fit $\\theta$ on the training set for each candidate $d$; (r) split the data into train / dev / test; (s) pick the $d$ with the smallest $J_{cv}$; (t) compute $J_{cv}$ for each candidate.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "q → r → t → s → p"
+   },
+   {
+    "id": "b",
+    "text": "r → q → p → s → t"
+   },
+   {
+    "id": "c",
+    "text": "r → q → t → s → p"
+   },
+   {
+    "id": "d",
+    "text": "r → t → q → p → s"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Dividir → ajustar cada $d$ con train → evaluar cada uno en dev → elegir el mínimo $J_{cv}$ → reportar **una vez** $J_{test}$ (L5 p.18). El test se guarda hasta el final (Gao, S05: \"we always save the test set\").",
+  "trap": null,
+  "source": "L5 p.18 → ordenar"
+ },
+ {
+  "id": "b-M4-010",
+  "module": "M4",
+  "concepts": [
+   "hyperparameters"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** a hyperparameter?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The regularization parameter $\\lambda$"
+   },
+   {
+    "id": "b",
+    "text": "The polynomial degree $d$"
+   },
+   {
+    "id": "c",
+    "text": "The weight $\\theta_1$ learned by gradient descent"
+   },
+   {
+    "id": "d",
+    "text": "The SVM parameter $C$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Los **parámetros** ($\\theta$) se aprenden de los datos; los **hiperparámetros** los elige el diseñador con el conjunto de validación ($\\lambda$, $d$, $\\alpha$, $C$, $\\sigma^2$, arquitectura).",
+  "trap": null,
+  "source": "L5 p.19 → NOT"
+ },
+ {
+  "id": "b-M4-011",
+  "module": "M4",
+  "concepts": [
+   "cross-validation"
+  ],
+  "archetype": "O8",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *With 100 samples and 10-fold cross-validation, each round trains on 80 samples and validates on 20.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Cada pliegue tiene 10 muestras; cada ronda entrena con los otros 9 pliegues (**90**) y valida con 10. El 80/20 corresponde a k = 5 (en S05 se dijo por error lo contrario).",
+  "trap": null,
+  "source": "S05 ≈26-30 min (desliz) → V/F"
+ },
+ {
+  "id": "b-M4-012",
+  "module": "M4",
+  "concepts": [
+   "bias-variance"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *Just as a model can have high bias and high variance at the same time, it can also underfit and overfit at the same time.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Gao (S05 ≈1:49): un modelo \"cannot have overfitting and underfitting at the same time, but it could have high variance and high bias problem at the same time\" (ejemplo 15% / 30% con objetivo 5%).",
+  "trap": null,
+  "source": "S05 ≈1:22 / 1:49 → V/F"
+ },
+ {
+  "id": "b-M4-013",
+  "module": "M4",
+  "concepts": [
+   "target-error",
+   "bias-variance"
+  ],
+  "archetype": "O13",
+  "format": "F6",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "Expert inspectors disagree on 6% of crack labels, so the target (human-level) error is 6%. Your model has training error 7% and dev error 8%. What is the best description?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "High bias, because a 7% training error is high"
+   },
+   {
+    "id": "b",
+    "text": "High variance"
+   },
+   {
+    "id": "c",
+    "text": "Both high bias and high variance"
+   },
+   {
+    "id": "d",
+    "text": "Close to the target: about 1 point of avoidable bias and 1 point of variance, so neither is a big problem"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Sesgo evitable $7 - 6 = 1$ pp y varianza $8 - 7 = 1$ pp: ambos pequeños. \"Alto\" se juzga **contra el objetivo**, no en absoluto.\n(a) es el error de juzgar 7% como alto sin mirar el objetivo.",
+  "trap": "Siempre restar el error objetivo antes de diagnosticar.",
+  "source": "deck 8-10 → caso cerca del objetivo"
+ },
+ {
+  "id": "b-M4-014",
+  "module": "M4",
+  "concepts": [
+   "classification-metrics",
+   "target-error"
+  ],
+  "archetype": "O12",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *The metric used to compare models on the validation set must be the same function as the cost minimized during training.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** \"Metric doesn't equal to cost function\" (Gao, S05). Se puede entrenar con entropía cruzada y elegir el modelo por $F_1$; lo importante es fijar **una** métrica única.",
+  "trap": null,
+  "source": "L5 p.25 → V/F"
+ },
+ {
+  "id": "b-M5-001",
+  "module": "M5",
+  "concepts": [
+   "gaussian-kernel"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "Gaussian kernel $f = \\exp\\!\\big(-\\|x - l\\|^2/(2\\sigma^2)\\big)$ with $x = (3, 1)$, landmark $l = (2, 2)$ and $\\sigma^2 = 2$. Compute $f$.",
+  "answer": 0.606531,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\|x - l\\|^2 = 1^2 + 1^2 = 2$. $f = \\exp(-2/4) = e^{-0.5} = 0.607$.",
+  "trap": "Olvidar el 2 de $2\\sigma^2$ (errata de L6 p.35) da $e^{-1} = 0.368$.",
+  "source": "nueva (hueco del deck: valor del kernel)"
+ },
+ {
+  "id": "b-M5-002",
+  "module": "M5",
+  "concepts": [
+   "gaussian-kernel",
+   "sigma-effect"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A point at Euclidean distance 2 from a landmark has Gaussian-kernel feature $f = e^{-1} \\approx 0.368$. What is $\\sigma^2$?",
+  "answer": 2.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\|x - l\\|^2 = 4$. $\\dfrac{4}{2\\sigma^2} = 1$ → $\\sigma^2 = 2$.",
+  "trap": "Usar la distancia (2) en lugar de la distancia al cuadrado (4).",
+  "source": "nueva → inverso"
+ },
+ {
+  "id": "b-M5-003",
+  "module": "M5",
+  "concepts": [
+   "svm-projection"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A hard-margin SVM with $\\theta_0 = 0$ reaches the optimum $\\|\\theta\\| = 0.25$. What is the projection $p^{(i)}$ of the closest positive example onto $\\theta$?",
+  "answer": 4.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "En el vector de soporte la restricción está activa: $p\\,\\|\\theta\\| = 1$ → $p = 1/0.25 = 4$. El margen total es $2/\\|\\theta\\| = 8$.",
+  "trap": "Confundir $\\|\\theta\\|$ con $p$, o usar el punto más lejano en vez del más cercano.",
+  "source": "deck 12 → inverso"
+ },
+ {
+  "id": "b-M5-004",
+  "module": "M5",
+  "concepts": [
+   "hinge-loss"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "SVM with $\\theta = (\\theta_0, \\theta_1, \\theta_2) = (-1,\\ 1,\\ 0)$ and $C = 1$, using $\\text{cost}_1(z) = \\max(0, 1 - z)$ and $\\text{cost}_0(z) = \\max(0, 1 + z)$. Training set: $x = (3, 0)$, $y = 1$; $x = (1.5, 2)$, $y = 1$; $x = (0, 1)$, $y = 0$; $x = (1.2, 0)$, $y = 0$. Compute\n$$J = C\\sum_i\\big[y^{(i)}\\text{cost}_1(\\theta^Tx^{(i)}) + (1 - y^{(i)})\\text{cost}_0(\\theta^Tx^{(i)})\\big] + \\tfrac12\\sum_{j=1}^{n}\\theta_j^2.$$",
+  "answer": 2.2,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$z = \\theta^Tx$: 2, 0.5, −1, 0.2.\n- $y = 1$: $\\text{cost}_1(2) = 0$, $\\text{cost}_1(0.5) = 0.5$.\n- $y = 0$: $\\text{cost}_0(-1) = 0$, $\\text{cost}_0(0.2) = 1.2$.\nHinge total 1.7; $J = 1.7 + \\frac12(1^2 + 0^2) = 2.2$. Los puntos fuera del margen no cuestan nada.",
+  "trap": "Usar $\\theta^Tx \\ge 0$ como \"sin costo\": el hinge exige $\\ge 1$ (o $\\le -1$).",
+  "source": "S05-S06 E18 → números nuevos"
+ },
+ {
+  "id": "b-M5-005",
+  "module": "M5",
+  "concepts": [
+   "svm-by-hand"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "Hard-margin SVM with $A(0, 1)$, $y = -1$; $B(2, 3)$, $y = +1$; $C(0, -1)$, $y = -1$. Find the support vectors and $\\theta$ such that $\\theta^Tx = \\pm1$ on them. What is $\\theta_0$?",
+  "answer": -1.5,
+  "tolerance": {
+   "abs": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "1. Vectores de soporte: $B$ y el negativo más cercano, $A$ ($|AB|^2 = 8 < |CB|^2 = 20$).\n2. $\\theta \\parallel B - A = (2, 2) \\parallel (1, 1)$: $\\theta^Tx = \\theta_0 + a(x_1 + x_2)$.\n3. $A$: $\\theta_0 + a = -1$; $B$: $\\theta_0 + 5a = 1$ → $a = 0.5$, $\\theta_0 = -1.5$.\n4. Comprobar $C$: $-1.5 + 0.5(-1) = -2 \\le -1$ ✔ (no es vector de soporte). Margen $2/\\|\\theta\\| = 2.83 = |AB|$.",
+  "trap": "Escalar mal: $-3 + x_1 + x_2 = 0$ es la misma frontera pero da $\\theta^TA = -2$, no $-1$.",
+  "source": "deck 13 → 3 puntos nuevos"
+ },
+ {
+  "id": "b-M5-006",
+  "module": "M5",
+  "concepts": [
+   "svm-c-lambda"
+  ],
+  "archetype": "O3",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "A regularized objective with $\\lambda = 0.05$ (written in the logistic-regression form with $\\text{cost}_1$/$\\text{cost}_0$) gives the same $\\theta$ as the SVM form $C\\sum[\\cdots] + \\frac12\\sum\\theta_j^2$ when $C$ equals:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "0.05"
+   },
+   {
+    "id": "b",
+    "text": "−0.05"
+   },
+   {
+    "id": "c",
+    "text": "20"
+   },
+   {
+    "id": "d",
+    "text": "40"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Multiplicar un objetivo por una constante positiva no cambia el $\\theta$ óptimo; igualando términos, $C = 1/\\lambda = 20$.\n(d) es el distractor de olvidar el ½; (a)/(b) son el valor y el signo cambiado.",
+  "trap": null,
+  "source": "deck 11 → inverso"
+ },
+ {
+  "id": "b-M5-007",
+  "module": "M5",
+  "concepts": [
+   "svm-c-lambda",
+   "svm-margin"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "One \"×\" outlier lies inside the cluster of \"o\" points. You increase $C$ from 1 to 1000. What will most likely happen?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The margin widens and the outlier is ignored"
+   },
+   {
+    "id": "b",
+    "text": "The margin narrows and the boundary shifts to classify the outlier"
+   },
+   {
+    "id": "c",
+    "text": "The boundary does not change"
+   },
+   {
+    "id": "d",
+    "text": "$\\theta \\to 0$ and the classifier becomes useless"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$C$ grande ≈ $\\lambda$ pequeño: las violaciones cuestan mucho, el modelo se acerca a margen duro y se **dobla** para clasificar el atípico → margen estrecho, alta varianza (L6 p.20; A3 2.4).\n(a) es la relación invertida; (d) ocurre con $C \\to 0$.",
+  "trap": "En S06 se dijo \"when C is too large, we will not care about the penalty\": es al revés.",
+  "source": "S05-S06 E16 → predecir efecto"
+ },
+ {
+  "id": "b-M5-008",
+  "module": "M5",
+  "concepts": [
+   "sigma-effect"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You decrease $\\sigma^2$ of the Gaussian kernel from 4 to 0.1. What happens?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The features vary more smoothly, giving higher bias and lower variance"
+   },
+   {
+    "id": "b",
+    "text": "Each feature falls off faster with distance, giving a more complex boundary: lower bias, higher variance"
+   },
+   {
+    "id": "c",
+    "text": "Nothing changes, because the landmarks are the same"
+   },
+   {
+    "id": "d",
+    "text": "The margin always becomes wider"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\sigma^2$ pequeño, $f$ cae a 0 muy cerca del landmark: rasgos que varían bruscamente, frontera más compleja → **menos sesgo, más varianza** (L6 p.42).\n(a) describe $\\sigma^2$ grande.",
+  "trap": null,
+  "source": "L6 p.42 → predecir efecto"
+ },
+ {
+  "id": "b-M5-009",
+  "module": "M5",
+  "concepts": [
+   "svm-margin",
+   "svm-projection",
+   "svm-practice"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Which statements about SVMs are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$\\theta$ is perpendicular to the decision boundary"
+   },
+   {
+    "id": "b",
+    "text": "Removing a training point that is not a support vector changes the boundary"
+   },
+   {
+    "id": "c",
+    "text": "A hard-margin SVM requires the data to be linearly separable (in its feature space)"
+   },
+   {
+    "id": "d",
+    "text": "A very large $C$ makes a soft-margin SVM behave almost like a hard-margin SVM"
+   },
+   {
+    "id": "e",
+    "text": "SVMs do not require feature scaling"
+   }
+  ],
+  "answer": [
+   "a",
+   "c",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ Gao (S06): \"the θ vector is always perpendicular to the decision boundary.\"\n- (b) ✘ solo los vectores de soporte definen la frontera.\n- (c) ✔ margen duro exige separabilidad lineal (en el espacio de rasgos).\n- (d) ✔ $C$ muy grande castiga tanto las violaciones que se comporta como margen duro.\n- (e) ✘ el SVM usa distancias: hay que escalar (A3 Q6).",
+  "trap": null,
+  "source": "L6 → check all (hueco del deck)"
+ },
+ {
+  "id": "b-M5-010",
+  "module": "M5",
+  "concepts": [
+   "svm-vs-logistic"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You classify inspection reports using $n = 8{,}000$ word features and $m = 600$ reports. Which model does the lecture's guideline suggest?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Logistic regression or an SVM with a linear kernel"
+   },
+   {
+    "id": "b",
+    "text": "SVM with a Gaussian kernel"
+   },
+   {
+    "id": "c",
+    "text": "Add many polynomial features and then use an SVM with a Gaussian kernel"
+   },
+   {
+    "id": "d",
+    "text": "k-means with $K = 2$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$n$ grande frente a $m$ → regresión logística o **SVM sin kernel** (L6 p.47). Con tan pocos ejemplos un kernel gaussiano o un modelo muy flexible sobreajustaría.",
+  "trap": null,
+  "source": "L6 p.47 → contexto civil"
+ },
+ {
+  "id": "b-M5-011",
+  "module": "M5",
+  "concepts": [
+   "gaussian-kernel",
+   "svm-practice"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which statement about SVMs with kernels is **NOT** true?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$f_i \\approx 1$ when $x$ is close to landmark $l^{(i)}$"
+   },
+   {
+    "id": "b",
+    "text": "Landmarks are usually the training examples, so $f \\in \\mathbb{R}^{m+1}$"
+   },
+   {
+    "id": "c",
+    "text": "Any similarity function of two vectors can be used as a kernel"
+   },
+   {
+    "id": "d",
+    "text": "Features should be scaled before using a Gaussian kernel"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "No toda función de similitud es un kernel válido: debe cumplir el **teorema de Mercer** para que la optimización funcione y no diverja (L6 p.34, 45). Por eso (c) es la falsa.",
+  "trap": null,
+  "source": "L6 p.34 → NOT"
+ },
+ {
+  "id": "b-M5-012",
+  "module": "M5",
+  "concepts": [
+   "gaussian-kernel"
+  ],
+  "archetype": "O4",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "An SVM with three landmarks predicts $y = 1$ when $\\theta_0 + \\theta_1 f_1 + \\theta_2 f_2 + \\theta_3 f_3 \\ge 0$, with $\\theta = (-0.5,\\ 1,\\ 0,\\ 1)$. A new point has $f = (0.1,\\ 0.95,\\ 0.2)$. What is the prediction?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$y = 1$, because the point is very close to landmark 2"
+   },
+   {
+    "id": "b",
+    "text": "$y = 0$, because $\\theta^Tf = -0.2$"
+   },
+   {
+    "id": "c",
+    "text": "$y = 1$, because $\\theta^Tf = 0.75$"
+   },
+   {
+    "id": "d",
+    "text": "It cannot be decided without $\\sigma^2$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\theta^Tf = -0.5 + 1(0.1) + 0(0.95) + 1(0.2) = -0.2 < 0$ → $y = 0$. Aunque el punto está casi encima de $l^{(2)}$, su peso es $\\theta_2 = 0$.",
+  "trap": "Estar cerca de un landmark no basta: importa el $\\theta$ de ese landmark.",
+  "source": "deck 14 → datos nuevos"
+ },
+ {
+  "id": "b-M5-013",
+  "module": "M5",
+  "concepts": [
+   "svm-c-lambda"
+  ],
+  "archetype": "O9",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *As $C \\to 0$, the SVM objective is dominated by $\\frac12\\sum\\theta_j^2$, so $\\theta \\to 0$ and the classifier becomes useless (high bias).*",
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Verdadero.** Con $C \\to 0$ el término de hinge pesa nada; minimizar $\\frac12\\|\\theta\\|^2$ lleva $\\theta \\to 0$. Gao (S06): con $C$ demasiado pequeño \"there will be no penalty\" y no se clasifica nada.",
+  "trap": null,
+  "source": "S05-S06 E17 → caso extremo"
+ },
+ {
+  "id": "b-M5-014",
+  "module": "M5",
+  "concepts": [
+   "svm-by-hand"
+  ],
+  "archetype": "O10",
+  "format": "F8",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You solve a hard-margin SVM by hand with three points. Which order of steps is correct?\n(p) write $\\theta \\parallel x_+ - x_-$ for the two support vectors; (q) impose $\\theta^Tx = +1$ and $\\theta^Tx = -1$ on the support vectors and solve; (r) identify the support vectors (closest points of opposite classes); (s) check that every other point satisfies $y\\,\\theta^Tx \\ge 1$.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "p → q → r → s"
+   },
+   {
+    "id": "b",
+    "text": "r → p → q → s"
+   },
+   {
+    "id": "c",
+    "text": "r → q → s → p"
+   },
+   {
+    "id": "d",
+    "text": "s → r → p → q"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "1. Identificar los vectores de soporte (r). 2. $\\theta$ perpendicular a la frontera, paralelo a $x_+ - x_-$ (p). 3. Fijar la **escala** con $\\theta^Tx = \\pm1$ (q). 4. Comprobar el resto de puntos (s): el atajo solo vale si nadie viola su restricción (en el deck, $\\theta^TP_2 = -1.4 \\le -1$).",
+  "trap": "Saltarse (q): la recta $2x_1 + 4x_2 - 11 = 0$ es la frontera correcta, pero sin escalar no cumple $\\theta^Tx = \\pm1$.",
+  "source": "deck 13 → ordenar pasos"
+ },
+ {
+  "id": "b-M6-001",
+  "module": "M6",
+  "concepts": [
+   "forward-prop"
+  ],
+  "archetype": "O13",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A 2-2-1 sigmoid network estimates the probability that a weld is defective from two scaled features $x = (1,\\ 2)$.\n$\\Theta^{(1)} = \\begin{bmatrix}-1 & 2 & 1\\\\ 0.5 & -1 & 1\\end{bmatrix}$ and $\\Theta^{(2)} = \\begin{bmatrix}-2 & 1 & 1\\end{bmatrix}$ (first column = bias weights). Compute $h_\\Theta(x)$.",
+  "answer": 0.442789,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$a^{(1)} = (1, 1, 2)$.\n- $z_1^{(2)} = -1 + 2 + 2 = 3$ → $a_1 = g(3) = 0.9526$.\n- $z_2^{(2)} = 0.5 - 1 + 2 = 1.5$ → $a_2 = g(1.5) = 0.8176$.\n- $z^{(3)} = -2 + 0.9526 + 0.8176 = -0.2299$ → $h = g(-0.2299) = 0.443$.",
+  "trap": "Olvidar la unidad de sesgo $a_0 = 1$ en cada capa.",
+  "source": "deck 16 → red y contexto nuevos"
+ },
+ {
+  "id": "b-M6-002",
+  "module": "M6",
+  "concepts": [
+   "activations",
+   "forward-prop"
+  ],
+  "archetype": "O12",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Same weights as a 2-2-1 network: $\\Theta^{(1)} = \\begin{bmatrix}-1 & 2 & 1\\\\ 0.5 & -1 & 1\\end{bmatrix}$, $\\Theta^{(2)} = \\begin{bmatrix}-2 & 1 & 1\\end{bmatrix}$, input $x = (1, 2)$. Now the hidden units use **ReLU** and the output unit is **linear** (it predicts a deflection in mm). What is the output?",
+  "answer": 2.5,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$z^{(2)} = (3,\\ 1.5)$ → ReLU $= (3,\\ 1.5)$ (ambos positivos).\nSalida lineal: $-2 + 3 + 1.5 = 2.5$ mm. Para regresión la salida no lleva sigmoide (Mei, S07: si no, todo queda entre 0 y 1).",
+  "trap": null,
+  "source": "S07 Q7.7 → conectar activación y tarea"
+ },
+ {
+  "id": "b-M6-003",
+  "module": "M6",
+  "concepts": [
+   "nn-dimensions"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A network has 8 inputs, two hidden layers with 10 and 5 units, and 3 outputs. How many trainable parameters (weights + biases) does it have?",
+  "answer": 163.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Theta^{(j)}$ es $s_{j+1}\\times(s_j + 1)$:\n- $10 \\times 9 = 90$; $5 \\times 11 = 55$; $3 \\times 6 = 18$. Total $= 163$.",
+  "trap": "Sin sesgos daría $80 + 50 + 15 = 145$.",
+  "source": "S07-S08 idea 2 → números nuevos"
+ },
+ {
+  "id": "b-M6-004",
+  "module": "M6",
+  "concepts": [
+   "backprop",
+   "nn-cost"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Output neuron with sigmoid activation and $J = \\frac12(a - y)^2$. Its output is $a = 0.6$, the target is $y = 1$, the incoming activation is $a_{prev} = 0.5$ and the weight is $w = 0.2$. With $\\alpha = 0.5$, what is $w$ after one gradient step?",
+  "answer": 0.224,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\delta = (a - y)\\,a(1 - a) = (-0.4)(0.6)(0.4) = -0.096$.\n$\\partial J/\\partial w = \\delta\\,a_{prev} = -0.048$.\n$w := 0.2 - 0.5(-0.048) = 0.224$ (sube, porque la salida era baja).",
+  "trap": null,
+  "source": "deck 22 → un paso nuevo"
+ },
+ {
+  "id": "b-M6-005",
+  "module": "M6",
+  "concepts": [
+   "backprop",
+   "activations"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "An output unit has **no activation** (linear output) and $J = \\frac12(a - y)^2$. For one example, $\\partial J/\\partial w = -0.15$ for a weight whose incoming activation is $0.5$. If the target is $y = 1.2$, what was the output $a$?",
+  "answer": 0.9,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Salida lineal: $\\partial a/\\partial z = 1$ (la anotación del deck: \"1 if no activation\"), así que $\\delta = a - y$.\n$-0.15 = \\delta \\cdot 0.5$ → $\\delta = -0.3$ → $a = y + \\delta = 0.9$.",
+  "trap": null,
+  "source": "deck 22 (anotación) → inverso"
+ },
+ {
+  "id": "b-M6-006",
+  "module": "M6",
+  "concepts": [
+   "logic-gates"
+  ],
+  "archetype": "O3",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A single sigmoid unit has $\\theta_1 = \\theta_2 = -20$. Which bias $\\theta_0$ makes it compute **NAND** with $|z| \\ge 10$ for every input in $\\{0, 1\\}^2$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "10"
+   },
+   {
+    "id": "b",
+    "text": "30"
+   },
+   {
+    "id": "c",
+    "text": "−10"
+   },
+   {
+    "id": "d",
+    "text": "−30"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "NAND: salida 1 salvo en (1, 1). Con $\\theta_0 = 30$: $z = 30, 10, 10, -10$ → $g \\approx 1, 1, 1, 0$ ✔.\n- $\\theta_0 = 10$ da $10, -10, -10, -30$: NOR.\n- Los negativos dan siempre 0.",
+  "trap": null,
+  "source": "deck 17-19 → inverso"
+ },
+ {
+  "id": "b-M6-007",
+  "module": "M6",
+  "concepts": [
+   "logic-gates"
+  ],
+  "archetype": "O4",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which logic function does the unit $h(x) = g(10 - 20x_1 - 20x_2)$ compute (inputs in $\\{0, 1\\}$)?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "NOR"
+   },
+   {
+    "id": "b",
+    "text": "NAND"
+   },
+   {
+    "id": "c",
+    "text": "XOR"
+   },
+   {
+    "id": "d",
+    "text": "AND"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$z = 10, -10, -10, -30$ → salidas $\\approx 1, 0, 0, 0$: solo (0, 0) da 1 → **NOR** = (NOT $x_1$) AND (NOT $x_2$).",
+  "trap": null,
+  "source": "deck 19 → identificar la compuerta"
+ },
+ {
+  "id": "b-M6-008",
+  "module": "M6",
+  "concepts": [
+   "xor-nonlinear",
+   "activations"
+  ],
+  "archetype": "O6",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *Adding three hidden layers with linear (identity) activations lets a network classify XOR.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Una composición de mapas lineales es lineal: la red sigue siendo un solo clasificador lineal. Mei (S07): sin activación \"it's always linear\", no importa cuántas capas.",
+  "trap": null,
+  "source": "S07 Q7.8 → V/F"
+ },
+ {
+  "id": "b-M6-009",
+  "module": "M6",
+  "concepts": [
+   "backprop"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "In the 2-2-2 network of the backprop example ($w_5$: h1→o1, $w_6$: h2→o1, $w_7$: h1→o2, $w_8$: h2→o2), a student writes\n$$\\delta_{h1} = [\\delta_{o1}w_6 + \\delta_{o2}w_8]\\;a_{h1}(1 - a_{h1}).$$\nWhat is wrong?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The factor $a_{h1}(1 - a_{h1})$ should be removed"
+   },
+   {
+    "id": "b",
+    "text": "The updated weights should be used instead of the old ones"
+   },
+   {
+    "id": "c",
+    "text": "It must use the weights leaving h1, $w_5$ and $w_7$, not $w_6$ and $w_8$"
+   },
+   {
+    "id": "d",
+    "text": "Nothing is wrong"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El $\\delta$ de h1 usa los pesos que **salen de h1**: $\\delta_{h1} = [\\delta_{o1}w_5 + \\delta_{o2}w_7]\\,a_{h1}(1 - a_{h1})$, con los valores **viejos** de $w_5$ y $w_7$. El estudiante usó los de h2.",
+  "trap": null,
+  "source": "S07-S08 idea 8 → encontrar el error"
+ },
+ {
+  "id": "b-M6-010",
+  "module": "M6",
+  "concepts": [
+   "random-init"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "All weights of a 2-hidden-unit network are initialized to **0.5** (not zero). What happens during training?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Training works normally, because the weights are not zero"
+   },
+   {
+    "id": "b",
+    "text": "Gradient descent diverges"
+   },
+   {
+    "id": "c",
+    "text": "Both hidden units stay identical throughout training (symmetry is not broken)"
+   },
+   {
+    "id": "d",
+    "text": "The network converges faster than with random weights"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Cualquier inicialización **idéntica** (0 o una constante) hace que las unidades ocultas calculen lo mismo y reciban la misma actualización: la simetría nunca se rompe. Se inicializa al azar en $[-\\varepsilon, \\varepsilon]$.",
+  "trap": "Creer que el problema es el valor 0 en sí: es la simetría.",
+  "source": "A4 Q3 → caso extremo"
+ },
+ {
+  "id": "b-M6-011",
+  "module": "M6",
+  "concepts": [
+   "gradient-checking"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Which statements about gradient checking are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It is used to verify that backpropagation is implemented correctly"
+   },
+   {
+    "id": "b",
+    "text": "The two-sided difference is more accurate than the one-sided difference"
+   },
+   {
+    "id": "c",
+    "text": "It computes the gradients used to update the weights during training"
+   },
+   {
+    "id": "d",
+    "text": "It should be turned off before training because it is slow"
+   },
+   {
+    "id": "e",
+    "text": "It replaces backpropagation in large networks"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ sirve para **verificar** backprop (A4 Q3.4).\n- (b) ✔ la diferencia centrada $[J(\\theta+\\varepsilon) - J(\\theta-\\varepsilon)]/2\\varepsilon$ es más exacta que la de un lado.\n- (c) ✘ no calcula los gradientes del entrenamiento.\n- (d) ✔ se apaga después: Mei, S07: \"This is really time consuming\".\n- (e) ✘ necesita ~2 pasadas por parámetro: no reemplaza a backprop.",
+  "trap": null,
+  "source": "L7 p.60-63 → check all"
+ },
+ {
+  "id": "b-M6-012",
+  "module": "M6",
+  "concepts": [
+   "nn-dimensions"
+  ],
+  "archetype": "O11",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Layer 2 of a network has 6 units and layer 3 has 4 units. What is the size of $\\Theta^{(2)}$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$4 \\times 7$"
+   },
+   {
+    "id": "b",
+    "text": "$6 \\times 5$"
+   },
+   {
+    "id": "c",
+    "text": "$7 \\times 4$"
+   },
+   {
+    "id": "d",
+    "text": "$4 \\times 6$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\Theta^{(j)}$ es $s_{j+1}\\times(s_j + 1) = 4 \\times (6 + 1) = 4\\times7$. El +1 es el sesgo de la capa **de origen**.",
+  "trap": null,
+  "source": "L7 p.15 → contar"
+ },
+ {
+  "id": "b-M6-013",
+  "module": "M6",
+  "concepts": [
+   "nn-multiclass",
+   "activations"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Network A predicts the mid-span deflection (mm) of a beam. Network B classifies a crack image into 5 damage classes. Which output layers are appropriate?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "A: 1 sigmoid unit; B: 1 unit with $y \\in \\{1, \\dots, 5\\}$"
+   },
+   {
+    "id": "b",
+    "text": "A: 1 linear unit; B: 5 units with one-hot targets"
+   },
+   {
+    "id": "c",
+    "text": "A: 5 units; B: 1 linear unit"
+   },
+   {
+    "id": "d",
+    "text": "A: 1 linear unit; B: 3 units"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Regresión → **1 unidad lineal** (sin sigmoide, que limitaría a (0, 1)). Multiclase → **$K = 5$ unidades** con objetivo one-hot, p. ej. $y = [0\\ 0\\ 1\\ 0\\ 0]^T$ para la clase 3.",
+  "trap": null,
+  "source": "S07 Q7.7 / L7 p.23-25 → contexto civil"
+ },
+ {
+  "id": "b-M6-014",
+  "module": "M6",
+  "concepts": [
+   "neuron-model"
+  ],
+  "archetype": "O12",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "A network with **no hidden layer**, one sigmoid output unit and the cross-entropy cost is equivalent to:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Linear regression"
+   },
+   {
+    "id": "b",
+    "text": "Logistic regression"
+   },
+   {
+    "id": "c",
+    "text": "An SVM with a Gaussian kernel"
+   },
+   {
+    "id": "d",
+    "text": "k-means"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$h = g(\\theta^Tx)$ con costo logístico: es **regresión logística** (S07: \"That's why it's called a logistic unit\"). Por eso no puede resolver XOR.",
+  "trap": null,
+  "source": "S07 Q7.3 → conectar"
+ },
+ {
+  "id": "b-M7-001",
+  "module": "M7",
+  "concepts": [
+   "padding-stride",
+   "conv-output-size"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "A conv layer receives a $32\\times32$ input and outputs $32\\times32$ using a $5\\times5$ kernel with stride 1. How many rows of zero padding are added on **each** side?",
+  "answer": 2.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\lfloor(32 + 2p - 5)/1\\rfloor + 1 = 32$ → $2p = 4$ → $p = 2$. Regla para \"same\" con stride 1: $p = (k - 1)/2$.",
+  "trap": "Contar el relleno de un solo lado en la fórmula (daría $p = 4$).",
+  "source": "deck 26 → inverso"
+ },
+ {
+  "id": "b-M7-002",
+  "module": "M7",
+  "concepts": [
+   "conv-output-size",
+   "pooling"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A $64\\times64\\times3$ image goes through: conv $3\\times3$, stride 1, padding 1 → max pool $2\\times2$, stride 2 → conv $5\\times5$, stride 2, no padding. What is the final height (= width)?",
+  "answer": 14.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "1. $\\lfloor(64 + 2 - 3)/1\\rfloor + 1 = 64$.\n2. Pool: $\\lfloor(64 - 2)/2\\rfloor + 1 = 32$.\n3. $\\lfloor(32 - 5)/2\\rfloor + 1 = \\lfloor13.5\\rfloor + 1 = 14$.",
+  "trap": "Olvidar el piso ⌊ ⌋ en el último paso (daría 14.5).",
+  "source": "deck 26 → cadena de capas"
+ },
+ {
+  "id": "b-M7-003",
+  "module": "M7",
+  "concepts": [
+   "conv-params"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A conv layer takes an RGB input and has 32 filters of size $5\\times5$, each with a bias. How many trainable parameters does it have?",
+  "answer": 2432.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Cada filtro abarca los 3 canales: $5\\cdot5\\cdot3 = 75$ pesos + 1 sesgo = 76. Con 32 filtros: $76\\times32 = 2432$. (No depende del tamaño de la imagen.)",
+  "trap": "Olvidar los canales de entrada ($26\\times32 = 832$) o el sesgo ($75\\times32 = 2400$).",
+  "source": "deck 27-28 (nota \"3 input, 2 output\") → contar"
+ },
+ {
+  "id": "b-M7-004",
+  "module": "M7",
+  "concepts": [
+   "conv-params"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A conv layer with $3\\times3$ kernels has 1,168 trainable parameters (weights + biases) and its input has 8 channels. How many filters does it have?",
+  "answer": 16.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$(3\\cdot3\\cdot8 + 1)\\,F = 73F = 1168$ → $F = 16$ filtros (= 16 canales de salida).",
+  "trap": null,
+  "source": "S07-S08 idea 35 → inverso"
+ },
+ {
+  "id": "b-M7-005",
+  "module": "M7",
+  "concepts": [
+   "correlation-convolution",
+   "classic-filters"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "A $3\\times3$ image patch $\\begin{bmatrix}2 & 0 & 1\\\\ 1 & 3 & 0\\\\ 0 & 1 & 2\\end{bmatrix}$ is filtered with the Sobel mask $w = \\begin{bmatrix}-1 & 0 & 1\\\\ -2 & 0 & 2\\\\ -1 & 0 & 1\\end{bmatrix}$. What is the output value at the centre for a **true convolution** $w * f$ (not cross-correlation)?",
+  "answer": 1.0,
+  "tolerance": {
+   "abs": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Convolución = voltear la máscara 180° y luego correlacionar. Volteada: $\\begin{bmatrix}1 & 0 & -1\\\\ 2 & 0 & -2\\\\ 1 & 0 & -1\\end{bmatrix} = -w$.\nCorrelación con $w$: $(-2 + 1) + (-2) + (2) = -1$. Convolución: $+1$.",
+  "trap": "Sobel no es simétrica: voltearla cambia el signo. Una CNN calcula correlación (Mei, S08).",
+  "source": "deck 25 → máscara y parche nuevos"
+ },
+ {
+  "id": "b-M7-006",
+  "module": "M7",
+  "concepts": [
+   "multichannel-conv"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "One filter of a conv layer acts on 2 input channels (valid, cross-correlation). The top-left $2\\times2$ windows are $C_1 = \\begin{bmatrix}1 & 2\\\\ 0 & 1\\end{bmatrix}$ and $C_2 = \\begin{bmatrix}3 & 1\\\\ 2 & 0\\end{bmatrix}$; the kernels are $K_1 = \\begin{bmatrix}1 & 0\\\\ 0 & 1\\end{bmatrix}$ and $K_2 = \\begin{bmatrix}0 & 1\\\\ -1 & 0\\end{bmatrix}$; the bias is $-0.5$ and a ReLU follows. What is the top-left output?",
+  "answer": 0.5,
+  "tolerance": {
+   "abs": 0.01
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- Canal 1: $1\\cdot1 + 1\\cdot1 = 2$.\n- Canal 2: $1\\cdot1 + (-1)\\cdot2 = -1$.\n- Suma $+$ **un** sesgo: $2 - 1 - 0.5 = 0.5$ → ReLU $= 0.5$.",
+  "trap": null,
+  "source": "deck 27-28 → 2 canales + ReLU"
+ },
+ {
+  "id": "b-M7-007",
+  "module": "M7",
+  "concepts": [
+   "pooling"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Which statements about max pooling ($2\\times2$, stride 2) are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It halves the height and the width"
+   },
+   {
+    "id": "b",
+    "text": "It halves the number of channels"
+   },
+   {
+    "id": "c",
+    "text": "It has no trainable parameters"
+   },
+   {
+    "id": "d",
+    "text": "It gives some invariance to small translations"
+   },
+   {
+    "id": "e",
+    "text": "Applied to an $8\\times8\\times16$ map it gives $4\\times4\\times8$"
+   }
+  ],
+  "answer": [
+   "a",
+   "c",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ reduce alto y ancho a la mitad.\n- (b) ✘ actúa canal por canal: **no** cambia el número de canales (trampa de A4 Q8).\n- (c) ✔ no tiene parámetros entrenables.\n- (d) ✔ submuestrear no cambia el objeto: tolera pequeñas traslaciones.\n- (e) ✘ $8\\times8\\times16$ → $4\\times4\\times16$, no $\\times8$.",
+  "trap": null,
+  "source": "L8 p.40 / A4 Q8 → check all"
+ },
+ {
+  "id": "b-M7-008",
+  "module": "M7",
+  "concepts": [
+   "conv-params",
+   "multichannel-conv"
+  ],
+  "archetype": "O9",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *A $1\\times1$ convolution cannot change the number of channels.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** Cada filtro abarca **todos** los canales de entrada y produce **un** canal de salida. Con $F$ filtros de $1\\times1\\times C_{in}$ se pasa de $C_{in}$ a $F$ canales; solo el alto y el ancho quedan iguales.",
+  "trap": null,
+  "source": "PLAN §11.5 c → caso extremo"
+ },
+ {
+  "id": "b-M7-009",
+  "module": "M7",
+  "concepts": [
+   "multichannel-conv"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "For an RGB input with \"same\" padding, the three channel sums of the top-left window are $10$, $-4$ and $7$, and the bias of the filter is 2. A student writes: output $= 10 + (-4) + 7 + 3\\times2 = 19$. What is the correct output?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "19"
+   },
+   {
+    "id": "b",
+    "text": "15"
+   },
+   {
+    "id": "c",
+    "text": "13"
+   },
+   {
+    "id": "d",
+    "text": "21"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Un filtro tiene **un** sesgo, que se suma una sola vez: $10 - 4 + 7 + 2 = 15$. El estudiante sumó un sesgo por canal.",
+  "trap": null,
+  "source": "deck 28 → encontrar el error"
+ },
+ {
+  "id": "b-M7-010",
+  "module": "M7",
+  "concepts": [
+   "correlation-convolution",
+   "classic-filters"
+  ],
+  "archetype": "O6",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *For the Gaussian blur mask $\\frac{1}{16}\\begin{bmatrix}1 & 2 & 1\\\\ 2 & 4 & 2\\\\ 1 & 2 & 1\\end{bmatrix}$, convolution and cross-correlation give identical outputs.*",
+  "answer": true,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Verdadero.** La máscara es simétrica ante una rotación de 180°, así que voltearla no cambia nada. Con máscaras no simétricas (Sobel, la del deck 1…9) sí difieren (122 vs 118 en el deck).",
+  "trap": null,
+  "source": "L8 p.12 → V/F"
+ },
+ {
+  "id": "b-M7-011",
+  "module": "M7",
+  "concepts": [
+   "padding-stride",
+   "conv-output-size"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A $7\\times7$ input, a $2\\times2$ kernel and **stride 3**, valid padding. What is the output size, and are all pixels used?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$3\\times3$; all pixels are used"
+   },
+   {
+    "id": "b",
+    "text": "$2\\times2$; all pixels are used"
+   },
+   {
+    "id": "c",
+    "text": "$2\\times2$; some rows and columns are never covered"
+   },
+   {
+    "id": "d",
+    "text": "$2.67\\times2.67$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\lfloor(7 - 2)/3\\rfloor + 1 = 1 + 1 = 2$ → $2\\times2$. Las ventanas empiezan en las filas 0 y 3 (cubren 0, 1, 3, 4): las filas/columnas 2, 5 y 6 **nunca** se usan.",
+  "trap": null,
+  "source": "S07-S08 idea 18 → stride > kernel"
+ },
+ {
+  "id": "b-M7-012",
+  "module": "M7",
+  "concepts": [
+   "cnn-architecture"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Why does a CNN usually work better than a fully connected network on $256\\times256$ bridge images?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "A CNN has more parameters, so it can memorize more images"
+   },
+   {
+    "id": "b",
+    "text": "Weight sharing gives far fewer parameters, so it overfits less and exploits local spatial structure"
+   },
+   {
+    "id": "c",
+    "text": "A CNN does not need training data"
+   },
+   {
+    "id": "d",
+    "text": "A CNN removes the need for nonlinear activations"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Compartir pesos: un filtro pequeño se reutiliza en toda la imagen. Ejemplo: 32 filtros $3\\times3$ = 320 parámetros frente a ~6.6 millones de una capa FC de 100 unidades. Menos parámetros → menos sobreajuste (Mei, S08).",
+  "trap": null,
+  "source": "S08 ≈43-48 min → elegir"
+ },
+ {
+  "id": "b-M7-013",
+  "module": "M7",
+  "concepts": [
+   "vanishing-gradient"
+  ],
+  "archetype": "O5",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A 40-layer plain network with sigmoid activations trains its last layers, but the weights of the first layers barely change. What is the problem and a remedy from the lecture?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Vanishing gradient; use ReLU, batch normalization or residual connections"
+   },
+   {
+    "id": "b",
+    "text": "Learning rate too small; multiply $\\alpha$ by 40"
+   },
+   {
+    "id": "c",
+    "text": "Too much pooling; remove all pooling layers"
+   },
+   {
+    "id": "d",
+    "text": "Exploding gradient; use sigmoid in every layer"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El gradiente se multiplica capa a capa (la derivada de la sigmoide es $\\le 0.25$; $0.25^{10} \\approx 10^{-6}$): **se desvanece**. Remedios: ReLU, batch normalization, conexiones residuales (ResNet).\n(b) \"learning rate\" no explica la diferencia entre capas; (c) el pooling no es la causa.",
+  "trap": null,
+  "source": "S08 ≈1:00 → diagnosticar"
+ },
+ {
+  "id": "b-M7-014",
+  "module": "M7",
+  "concepts": [
+   "cnn-architecture"
+  ],
+  "archetype": "O10",
+  "format": "F8",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which order of layers is typical for a CNN classifier such as VGG?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "flatten → conv → pool → softmax → fully connected"
+   },
+   {
+    "id": "b",
+    "text": "softmax → fully connected → pool → conv"
+   },
+   {
+    "id": "c",
+    "text": "conv → softmax → pool → flatten → fully connected"
+   },
+   {
+    "id": "d",
+    "text": "conv + ReLU → pool → (repeat) → flatten → fully connected → softmax"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "[conv (+ReLU) → pool] × N → flatten → fully connected → softmax. El alto y ancho bajan y la profundidad (número de filtros) sube (64 → 128 → 256 → 512).",
+  "trap": null,
+  "source": "L8 p.28, 39 → ordenar"
+ },
+ {
+  "id": "b-M8-001",
+  "module": "M8",
+  "concepts": [
+   "kmeans-algorithm"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "k-means with $K = 2$ on the points $(1,1)$, $(1,3)$, $(3,1)$, $(7,7)$, $(9,7)$. The initial centroids are $\\mu_1 = (1, 1)$ and $\\mu_2 = (3, 1)$. After one cluster-assignment step and one move-centroid step, what is the **$x_1$-coordinate** of $\\mu_2$?",
+  "answer": 6.33333,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Asignación (distancias al cuadrado a $\\mu_1$, $\\mu_2$): $(1,1)$: 0 / 4 → 1; $(1,3)$: 4 / 8 → 1; $(3,1)$: 4 / 0 → 2; $(7,7)$: 72 / 52 → 2; $(9,7)$: 100 / 72 → 2.\nMover: $\\mu_2 = \\text{media}\\{(3,1), (7,7), (9,7)\\} = (19/3,\\ 5) = (6.33,\\ 5)$.",
+  "trap": "Una mala inicialización (dos centroides en el mismo grupo) la corrige el algoritmo en las iteraciones siguientes, pero puede terminar en un óptimo local.",
+  "source": "nueva (hueco: iteración de k-means)"
+ },
+ {
+  "id": "b-M8-002",
+  "module": "M8",
+  "concepts": [
+   "kmeans-cost"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Same data and initial centroids: points $(1,1)$, $(1,3)$, $(3,1)$, $(7,7)$, $(9,7)$; $\\mu_1 = (1,1)$, $\\mu_2 = (3,1)$. After the first assignment step (before moving the centroids), compute the distortion $J = \\frac1m\\sum_i\\|x^{(i)} - \\mu_{c^{(i)}}\\|^2$.",
+  "answer": 25.6,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Distancias al cuadrado al centroide **asignado**: 0, 4, 0, 52, 72. $J = 128/5 = 25.6$.\nTras mover los centroides baja a 8.93: el paso de mover nunca sube $J$.",
+  "trap": "Sumar las distancias a **todos** los centroides (como se dijo en S09): solo cuenta el asignado.",
+  "source": "nueva (costo J a mano)"
+ },
+ {
+  "id": "b-M8-003",
+  "module": "M8",
+  "concepts": [
+   "kmeans-algorithm"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "1-D data $\\{2,\\ 4,\\ 10,\\ 12,\\ x\\}$. After k-means converges with $K = 2$, cluster 2 is $\\{10,\\ 12,\\ x\\}$ with centroid $\\mu_2 = 12$. What is $x$?",
+  "answer": 14.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El centroide es la media: $(10 + 12 + x)/3 = 12$ → $x = 14$.",
+  "trap": null,
+  "source": "S09-S10 idea 2 → inverso"
+ },
+ {
+  "id": "b-M8-004",
+  "module": "M8",
+  "concepts": [
+   "kmeans-cost"
+  ],
+  "archetype": "O9",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "k-means with $K = 1$ on the 1-D data $\\{1,\\ 3,\\ 5,\\ 11\\}$. What is the distortion $J$ at convergence?",
+  "answer": 14.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $K = 1$ el centroide es la media global: $\\mu = 5$. $J = \\frac14(16 + 4 + 0 + 36) = 14$ (la varianza poblacional).",
+  "trap": null,
+  "source": "S09-S10 idea 4 → caso extremo"
+ },
+ {
+  "id": "b-M8-005",
+  "module": "M8",
+  "concepts": [
+   "kmeans-notation"
+  ],
+  "archetype": "O4",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "After k-means converges you have $c^{(4)} = 2$, $c^{(7)} = 2$, $c^{(9)} = 1$. Which statements are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$x^{(4)}$ and $x^{(7)}$ are in the same cluster"
+   },
+   {
+    "id": "b",
+    "text": "The number of clusters is exactly $K = 2$"
+   },
+   {
+    "id": "c",
+    "text": "$\\|x^{(9)} - \\mu_1\\|^2 \\le \\|x^{(9)} - \\mu_2\\|^2$"
+   },
+   {
+    "id": "d",
+    "text": "$x^{(9)}$ is the first centroid $\\mu_1$"
+   }
+  ],
+  "answer": [
+   "a",
+   "c"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ mismo índice → mismo grupo.\n- (b) ✘ solo se sabe que $K \\ge 2$ (S09: \"we cannot tell\").\n- (c) ✔ $c^{(9)} = 1$ significa que $\\mu_1$ es su centroide más cercano.\n- (d) ✘ $c^{(i)}$ es un índice de grupo, no un centroide.",
+  "trap": null,
+  "source": "deck 30 → valores nuevos"
+ },
+ {
+  "id": "b-M8-006",
+  "module": "M8",
+  "concepts": [
+   "kmeans-init",
+   "choosing-k"
+  ],
+  "archetype": "O5",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Single runs of k-means give $J(K) = 500,\\ 210,\\ 90,\\ 120,\\ 70$ for $K = 1, \\dots, 5$. What can you conclude?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "There must be a bug in the code"
+   },
+   {
+    "id": "b",
+    "text": "The correct number of clusters is $K = 3$"
+   },
+   {
+    "id": "c",
+    "text": "The $K = 4$ run got stuck in a local minimum; rerun with multiple random initializations"
+   },
+   {
+    "id": "d",
+    "text": "The learning rate was too large for $K = 4$"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El $J$ **óptimo global** no sube con $K$, así que $J(4) > J(3)$ indica que la corrida con $K = 4$ quedó en un **mínimo local**: repetir con varias inicializaciones y quedarse con el menor $J$.\n(a) un aumento con $K$ no es un error de código (eso es si sube entre iteraciones); (b) conclusión que se pasa.",
+  "trap": null,
+  "source": "deck 32 → tabla"
+ },
+ {
+  "id": "b-M8-007",
+  "module": "M8",
+  "concepts": [
+   "kmeans-cost"
+  ],
+  "archetype": "O4",
+  "format": "F5",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Four plots of the k-means distortion $J$ vs iteration:\n\n<div class=\"fig\"><svg viewBox=\"0 0 300 184\" xmlns=\"http://www.w3.org/2000/svg\" style=\"max-width:520px;width:100%\" font-size=\"10\" fill=\"none\" stroke=\"currentColor\"><line x1=\"18\" y1=\"71\" x2=\"142\" y2=\"71\"/><line x1=\"18\" y1=\"10\" x2=\"18\" y2=\"71\"/><text x=\"4\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">A</text><polyline points=\"18.0,13.1 36.6,13.1 36.6,34.4 61.4,34.4 61.4,43.5 92.4,43.5 92.4,46.6 142.0,46.6\" stroke-width=\"1.6\"/><line x1=\"168\" y1=\"71\" x2=\"292\" y2=\"71\"/><line x1=\"168\" y1=\"10\" x2=\"168\" y2=\"71\"/><text x=\"154\" y=\"14\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">B</text><polyline points=\"168.0,13.1 199.0,34.4 223.8,43.5 236.2,28.3 248.6,46.6 292.0,49.7\" stroke-width=\"1.6\"/><line x1=\"18\" y1=\"156\" x2=\"142\" y2=\"156\"/><line x1=\"18\" y1=\"95\" x2=\"18\" y2=\"156\"/><text x=\"4\" y=\"99\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">C</text><polyline points=\"18.0,137.7 55.2,125.5 92.4,113.3 142.0,107.2\" stroke-width=\"1.6\"/><line x1=\"168\" y1=\"156\" x2=\"292\" y2=\"156\"/><line x1=\"168\" y1=\"95\" x2=\"168\" y2=\"156\"/><text x=\"154\" y=\"99\" fill=\"currentColor\" stroke=\"none\" font-weight=\"bold\">D</text><polyline points=\"168.0,119.4 186.6,131.6 205.2,119.4 223.8,131.6 242.4,119.4 261.0,131.6 279.6,119.4 292.0,125.5\" stroke-width=\"1.6\"/><text x=\"4\" y=\"181\" fill=\"currentColor\" stroke=\"none\">x: iteration,  y: J(c, μ)</text></svg></div>\n\nWhich plot can come from a **correct** implementation?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "A"
+   },
+   {
+    "id": "b",
+    "text": "B"
+   },
+   {
+    "id": "c",
+    "text": "C"
+   },
+   {
+    "id": "d",
+    "text": "D"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Cada paso de k-means minimiza $J$ en un bloque de variables, así que $J$ **nunca sube**; puede quedarse plano (convergencia). Solo A cumple. B, C y D implican un error de código (k-means no tiene tasa de aprendizaje).",
+  "trap": null,
+  "source": "deck 31 → elegir la figura"
+ },
+ {
+  "id": "b-M8-008",
+  "module": "M8",
+  "concepts": [
+   "kmeans-limits"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Weigh-in-motion data (axle spacing vs gross weight) form long, diagonal, elongated groups for different truck classes. k-means splits each elongated group across several clusters. What would you use instead?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "k-means with a larger $K$ and a smaller learning rate"
+   },
+   {
+    "id": "b",
+    "text": "A Gaussian mixture model (GMM)"
+   },
+   {
+    "id": "c",
+    "text": "k-means with all centroids initialized at the same point"
+   },
+   {
+    "id": "d",
+    "text": "Logistic regression on the cluster indices"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "k-means usa solo la distancia a la media → grupos **circulares**. Un GMM modela cada grupo con su covarianza (elipses) y da probabilidades (asignación suave). Gao (S09): \"if you have a not circular distributed [data], you can use GMM\".",
+  "trap": null,
+  "source": "S09-S10 idea 10 → contexto civil"
+ },
+ {
+  "id": "b-M8-009",
+  "module": "M8",
+  "concepts": [
+   "kmeans-init"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "With $m = 4$ training examples, a student sets $K = 6$ and initializes the centroids by picking 6 distinct training examples. What happens?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It works and gives $J = 0$"
+   },
+   {
+    "id": "b",
+    "text": "It is impossible: you cannot pick 6 distinct examples from 4; $K$ must be smaller than $m$"
+   },
+   {
+    "id": "c",
+    "text": "$J$ becomes negative"
+   },
+   {
+    "id": "d",
+    "text": "k-means automatically reduces $K$ to 4"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "No se pueden elegir 6 ejemplos distintos de 4: se requiere $K < m$ (L9 p.28).",
+  "trap": null,
+  "source": "S09-S10 idea 9 → caso extremo"
+ },
+ {
+  "id": "b-M8-010",
+  "module": "M8",
+  "concepts": [
+   "kmeans-init",
+   "choosing-k"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** a recommended practice for k-means?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Initialize the centroids at $K$ distinct, randomly chosen training examples"
+   },
+   {
+    "id": "b",
+    "text": "Run k-means 50–100 times and keep the clustering with the lowest $J$"
+   },
+   {
+    "id": "c",
+    "text": "Choose $K$ with the elbow method and the downstream purpose"
+   },
+   {
+    "id": "d",
+    "text": "Lower the learning rate if $J$ oscillates"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "k-means no tiene tasa de aprendizaje: (d) importa un concepto de GD. (a)-(c) son las recomendaciones de L9 p.30-36.",
+  "trap": null,
+  "source": "L9 p.30-36 → NOT"
+ },
+ {
+  "id": "b-M8-011",
+  "module": "M8",
+  "concepts": [
+   "kmeans-cost"
+  ],
+  "archetype": "O5",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *If $J$ stays exactly the same between two consecutive k-means iterations, the code has a bug.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** $J$ es no creciente; quedarse igual es justamente la **convergencia** (las asignaciones ya no cambian, A5 Q2). Un error de código se ve cuando $J$ **sube**.",
+  "trap": null,
+  "source": "A5 Q2 / deck 31 → V/F"
+ },
+ {
+  "id": "b-M8-012",
+  "module": "M8",
+  "concepts": [
+   "kmeans-algorithm"
+  ],
+  "archetype": "O10",
+  "format": "F8",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which sequence describes one run of k-means?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Pick $K$ random training examples as centroids → assign each point to the closest centroid → move each centroid to the mean of its points → repeat until assignments stop changing"
+   },
+   {
+    "id": "b",
+    "text": "Assign points randomly → compute $J$ → update a learning rate → repeat"
+   },
+   {
+    "id": "c",
+    "text": "Move centroids to the mean of all data → assign points → stop after one iteration"
+   },
+   {
+    "id": "d",
+    "text": "Sort the points by label → average each label → assign"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Inicializar con $K$ ejemplos al azar → asignar ($\\mu$ fijo, actualizar $c$) → mover ($c$ fijo, $\\mu_k$ = media) → repetir hasta que $c$ no cambie (L9 p.24).",
+  "trap": null,
+  "source": "L9 p.8, 24 → ordenar"
+ },
+ {
+  "id": "b-M8-013",
+  "module": "M8",
+  "concepts": [
+   "choosing-k"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A steel fabricator wants to standardize brace lengths into exactly 3 stock sizes. The elbow plot of $J$ vs $K$ suggests $K = 5$. Which $K$ should be used?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$K = 3$, because the downstream purpose fixes it"
+   },
+   {
+    "id": "b",
+    "text": "$K = 5$, because the elbow is always the correct answer"
+   },
+   {
+    "id": "c",
+    "text": "$K = m$, because it gives $J = 0$"
+   },
+   {
+    "id": "d",
+    "text": "$K = 1$, to minimize the number of sizes"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "No hay un $K$ \"correcto\": depende del uso final (ejemplo de las tallas S/M/L). Gao (S09 ≈1:35): \"you can use that elbow method... but still you need to think of your application.\"",
+  "trap": null,
+  "source": "L9 p.36 (tallas) → contexto civil"
+ },
+ {
+  "id": "b-M8-014",
+  "module": "M8",
+  "concepts": [
+   "unsupervised"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 1,
+  "type": "multi",
+  "prompt": "Which of the following are **unsupervised** learning methods? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "k-means"
+   },
+   {
+    "id": "b",
+    "text": "PCA"
+   },
+   {
+    "id": "c",
+    "text": "Anomaly detection"
+   },
+   {
+    "id": "d",
+    "text": "Logistic regression"
+   },
+   {
+    "id": "e",
+    "text": "Gaussian mixture models"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c",
+   "e"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "k-means, PCA, detección de anomalías y GMM trabajan con $\\{x^{(i)}\\}$ sin etiquetas. La regresión logística necesita $y$. El clustering **no** es el único método no supervisado (deck 29).",
+  "trap": null,
+  "source": "deck 29 → check all"
+ },
+ {
+  "id": "b-M9-001",
+  "module": "M9",
+  "concepts": [
+   "pca-variance-retained",
+   "pca-covariance"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "For mean-normalized 2-D data the covariance matrix is $C = \\begin{bmatrix}6 & 2\\\\ 2 & 3\\end{bmatrix}$. What fraction of the variance does $k = 1$ retain?",
+  "answer": 0.777778,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Sin vectores propios: $\\lambda_1 + \\lambda_2 = \\mathrm{tr}\\,C = 9$ y $\\lambda_1\\lambda_2 = \\det C = 14$ → $\\lambda = 7,\\ 2$.\nRetenida $= 7/9 = 0.778$ (77.8%).",
+  "trap": "Dividir entre el valor propio pequeño o entre $\\det C$.",
+  "source": "deck 35 → atajo traza/determinante"
+ },
+ {
+  "id": "b-M9-002",
+  "module": "M9",
+  "concepts": [
+   "pca-variance-retained"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "2-D PCA with $k = 1$ retains exactly 95% of the variance, and $S_{11} = 9.5$. What is $S_{22}$?",
+  "answer": 0.5,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\dfrac{9.5}{9.5 + S_{22}} = 0.95$ → $9.5 + S_{22} = 10$ → $S_{22} = 0.5$.",
+  "trap": null,
+  "source": "S09-S10 idea 15 → inverso"
+ },
+ {
+  "id": "b-M9-003",
+  "module": "M9",
+  "concepts": [
+   "pca-variance-retained"
+  ],
+  "archetype": "O4",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "PCA on $n = 5$ features gives $S = \\mathrm{diag}(6,\\ 2.5,\\ 0.9,\\ 0.4,\\ 0.2)$. What is the smallest $k$ that retains at least 95% of the variance?",
+  "answer": 4.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Total 10. Acumulado: 0.60, 0.85, 0.94, **0.98**, 1.00 → $k = 4$ (con $k = 3$ queda 94% < 95%).",
+  "trap": "Sumar sin dividir por el total, o quedarse con $k = 3$ porque \"casi\" llega.",
+  "source": "L10 p.30 → tabla"
+ },
+ {
+  "id": "b-M9-004",
+  "module": "M9",
+  "concepts": [
+   "pca-projection"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "The first principal direction is $u^{(1)} = (0.6,\\ 0.8)$. A mean-normalized example is $x = (2,\\ 1)$. With $k = 1$, what is $z = U_{reduce}^Tx$?",
+  "answer": 2.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$z = 0.6\\cdot2 + 0.8\\cdot1 = 2.0$. Reconstrucción: $x_{approx} = U_{reduce}z = (1.2,\\ 1.6)$.",
+  "trap": null,
+  "source": "deck 35 paso 5 → números nuevos"
+ },
+ {
+  "id": "b-M9-005",
+  "module": "M9",
+  "concepts": [
+   "pca-projection"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "$m = 1{,}000$ examples with $n = 50$ features are compressed with PCA to $k = 5$. To be able to reconstruct, you store $Z$ and $U_{reduce}$ (ignore the $n$ feature means). How many numbers are stored?",
+  "answer": 5250.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$Z$ es $m\\times k = 1000\\times5 = 5000$; $U_{reduce}$ es $n\\times k = 50\\times5 = 250$. Total 5250, frente a 50 000 originales (10.5%).",
+  "trap": null,
+  "source": "S09-S10 idea 21 → contar"
+ },
+ {
+  "id": "b-M9-006",
+  "module": "M9",
+  "concepts": [
+   "pca-vs-regression",
+   "pca-preprocessing",
+   "pca-covariance"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Which statements about PCA are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It minimizes the squared orthogonal projection error"
+   },
+   {
+    "id": "b",
+    "text": "It uses the labels $y$ to choose the directions"
+   },
+   {
+    "id": "c",
+    "text": "Mean normalization is required before computing the covariance"
+   },
+   {
+    "id": "d",
+    "text": "The number of examples is reduced from $m$ to $k$"
+   },
+   {
+    "id": "e",
+    "text": "Eigenvalues are sorted in descending order and the largest are kept"
+   }
+  ],
+  "answer": [
+   "a",
+   "c",
+   "e"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ minimiza el error de proyección **ortogonal** (no el vertical de la regresión).\n- (b) ✘ no usa etiquetas.\n- (c) ✔ hay que centrar (y escalar si las unidades difieren).\n- (d) ✘ siguen siendo $m$ ejemplos; baja la dimensión.\n- (e) ✔ se ordenan de mayor a menor y se conservan los mayores.",
+  "trap": null,
+  "source": "L10 → check all"
+ },
+ {
+  "id": "b-M9-007",
+  "module": "M9",
+  "concepts": [
+   "pca-preprocessing"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A student runs PCA on the points $(1, 5)$, $(3, 7)$, $(5, 9)$: \"$C = X^TX/(m-1) = \\begin{bmatrix}17.5 & 35.5\\\\ 35.5 & 77.5\\end{bmatrix}$, then eigen-decompose $C$.\" What is wrong?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "He should divide by $m$ instead of $m - 1$"
+   },
+   {
+    "id": "b",
+    "text": "The data were not mean-normalized; the matrix is not a covariance matrix"
+   },
+   {
+    "id": "c",
+    "text": "He should eigen-decompose $X$ instead of $C$"
+   },
+   {
+    "id": "d",
+    "text": "Nothing is wrong"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Las medias son 3 y 7, no 0: hay que **centrar** primero. Centrado: $(-2,-2), (0,0), (2,2)$ → $C = \\begin{bmatrix}4 & 4\\\\ 4 & 4\\end{bmatrix}$, valores propios 8 y 0 (los puntos están en una recta: $k = 1$ retiene el 100%).",
+  "trap": null,
+  "source": "S09-S10 idea 18 → datos nuevos"
+ },
+ {
+  "id": "b-M9-008",
+  "module": "M9",
+  "concepts": [
+   "pca-preprocessing"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "You run PCA on two bridge features without any scaling: span (10–60 m) and deck area (10⁴–10⁵ mm² units). What will the first principal component look like?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "An equal mix of both features"
+   },
+   {
+    "id": "b",
+    "text": "Almost aligned with the span axis"
+   },
+   {
+    "id": "c",
+    "text": "Almost aligned with the deck-area axis, because its variance dominates"
+   },
+   {
+    "id": "d",
+    "text": "Unaffected by scaling, because PCA is scale-invariant"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La varianza del área es órdenes de magnitud mayor: domina la covarianza y $u^{(1)}$ queda casi en el eje del área. Por eso hay que **escalar** cuando las unidades difieren (L10, paso 1).",
+  "trap": null,
+  "source": "L10 p.16 → predecir efecto"
+ },
+ {
+  "id": "b-M9-009",
+  "module": "M9",
+  "concepts": [
+   "pca-misuse"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which PCA workflow is correct?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Fit PCA on all the data, then split into train / CV / test"
+   },
+   {
+    "id": "b",
+    "text": "Fit PCA on the training set and apply the same mapping (means and $U_{reduce}$) to CV and test"
+   },
+   {
+    "id": "c",
+    "text": "Fit separate PCAs on the train, CV and test sets"
+   },
+   {
+    "id": "d",
+    "text": "Fit PCA on the test set to choose $k$"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Se ajusta (medias, escala, $U_{reduce}$) **solo con train** y se aplica el mismo mapeo a validación y test. Gao (S10a ≈49:32): \"we still don't want our model to see anything on the validation set or the test set.\"",
+  "trap": null,
+  "source": "L10 p.33 → comparar"
+ },
+ {
+  "id": "b-M9-010",
+  "module": "M9",
+  "concepts": [
+   "pca-projection"
+  ],
+  "archetype": "O9",
+  "format": "F3",
+  "difficulty": 2,
+  "type": "tf",
+  "prompt": "True or false: *With $k = n$, the new features $Z$ are identical to the original $X$.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** $Z = XU$ es una **rotación** de $X$ (otras coordenadas). Lo que es idéntico es la **reconstrucción** $X_{re} = XUU^T = X$ y la varianza retenida es 100%.",
+  "trap": "En S10a se dijo que con $k = n$ \"the new feature will be exactly same\": es impreciso.",
+  "source": "deck 36 → V/F"
+ },
+ {
+  "id": "b-M9-011",
+  "module": "M9",
+  "concepts": [
+   "pca-projection"
+  ],
+  "archetype": "O11",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "PCA with $m = 200$ examples, $n = 12$ features and $k = 3$. What are the sizes of $U_{reduce}$ and $Z$?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "$12\\times3$ and $200\\times3$"
+   },
+   {
+    "id": "b",
+    "text": "$12\\times12$ and $200\\times12$"
+   },
+   {
+    "id": "c",
+    "text": "$3\\times12$ and $3\\times200$"
+   },
+   {
+    "id": "d",
+    "text": "$200\\times3$ and $12\\times3$"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$U_{reduce} = [u^{(1)}\\ u^{(2)}\\ u^{(3)}]$ es $n\\times k = 12\\times3$; $Z = XU_{reduce}$ es $m\\times k = 200\\times3$.",
+  "trap": null,
+  "source": "deck 33 → contar"
+ },
+ {
+  "id": "b-M9-012",
+  "module": "M9",
+  "concepts": [
+   "pca-vs-regression"
+  ],
+  "archetype": "O12",
+  "format": "F5",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "A scatter of 2-D points has a fitted line. Which error segments does PCA minimize?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Vertical segments from each point to the line"
+   },
+   {
+    "id": "b",
+    "text": "Horizontal segments"
+   },
+   {
+    "id": "c",
+    "text": "Perpendicular (orthogonal) segments from each point to the line"
+   },
+   {
+    "id": "d",
+    "text": "Segments from each point to the origin"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "PCA minimiza los segmentos **perpendiculares** a la recta y trata las dos variables por igual. La regresión lineal minimiza los segmentos **verticales** (en $y$). Gao (S10a ≈12:02): \"PCA is not linear regression\".",
+  "trap": null,
+  "source": "L10 p.13 → figura descrita"
+ },
+ {
+  "id": "b-M9-013",
+  "module": "M9",
+  "concepts": [
+   "pca-misuse",
+   "pca-purpose"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "An SHM project classifies damage from 10,000-dimensional acceleration spectra. What should be the first step?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Train on the original features first; apply PCA only if training is too slow or memory is a problem"
+   },
+   {
+    "id": "b",
+    "text": "Always apply PCA first, keeping 99% of the variance"
+   },
+   {
+    "id": "c",
+    "text": "Apply PCA with $k = 2$ to prevent overfitting"
+   },
+   {
+    "id": "d",
+    "text": "Fit PCA on the test set to see which components matter"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Gao (S10a ≈53:14-55:55): primero correr el modelo con los datos originales; usar PCA solo si es lento o falta memoria (\"we don't want to use it at the very beginning\").",
+  "trap": null,
+  "source": "S10a ≈53-56 min → contexto civil"
+ },
+ {
+  "id": "b-M9-014",
+  "module": "M9",
+  "concepts": [
+   "pca-purpose"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** a good reason to apply PCA?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Compress the data to save memory"
+   },
+   {
+    "id": "b",
+    "text": "Speed up a learning algorithm"
+   },
+   {
+    "id": "c",
+    "text": "Visualize high-dimensional data in 2-D"
+   },
+   {
+    "id": "d",
+    "text": "Prevent overfitting as the first choice"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Usos válidos: comprimir, acelerar el aprendizaje, visualizar en 2D/3D. Usarlo como primer remedio contra el sobreajuste es mal uso: para eso está la regularización (L10 p.35).",
+  "trap": null,
+  "source": "L10 p.33-35 / A5 Q8 → NOT"
+ },
+ {
+  "id": "b-M10-001",
+  "module": "M10",
+  "concepts": [
+   "q-update"
+  ],
+  "archetype": "O2",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Q-learning with $\\alpha = 0.2$ and $\\gamma = 0.9$. Currently $Q(s, a) = 2$. The agent receives $R = 1$ and lands in $s'$, where $\\max_{a'} Q(s', a') = 5$. What is the updated $Q(s, a)$?",
+  "answer": 2.7,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Objetivo $= R + \\gamma\\max Q(s',\\cdot) = 1 + 4.5 = 5.5$. Error TD $= 5.5 - 2 = 3.5$.\n$Q \\leftarrow 2 + 0.2(3.5) = 2.7$. Con $\\alpha < 1$ el valor se acerca al objetivo poco a poco.",
+  "trap": "Con $\\alpha = 1$ el valor se reemplaza por 5.5; no confundir los dos casos.",
+  "source": "deck 38 → α < 1 (hueco)"
+ },
+ {
+  "id": "b-M10-002",
+  "module": "M10",
+  "concepts": [
+   "q-update",
+   "return-discount"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "Rooms example with $\\alpha = 1$: after the first update $Q(B, F) = 100$ (all other entries are still 0). The agent then moves from D to B with reward $R(D, B) = 0$, and the update gives $Q(D, B) = 90$. What is $\\gamma$?",
+  "answer": 0.9,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\alpha = 1$: $Q(D,B) = R(D,B) + \\gamma\\max\\{Q(B,D),\\ Q(B,F)\\} = 0 + \\gamma\\cdot100 = 90$ → $\\gamma = 0.9$.",
+  "trap": "El máximo es sobre las acciones disponibles **desde B** (el estado siguiente).",
+  "source": "deck 39 → inverso (γ)"
+ },
+ {
+  "id": "b-M10-003",
+  "module": "M10",
+  "concepts": [
+   "return-discount"
+  ],
+  "archetype": "O13",
+  "format": "F4",
+  "difficulty": 2,
+  "type": "numeric",
+  "prompt": "An inspection drone receives rewards $-1, -1, -1, +20$ in its first four steps (energy cost per move, then a bonus for finishing). With $\\gamma = 0.5$, what is the discounted return $G = R_t + \\gamma R_{t+1} + \\gamma^2R_{t+2} + \\gamma^3R_{t+3}$?",
+  "answer": 0.75,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$G = -1 - 0.5 - 0.25 + 0.125(20) = -1.75 + 2.5 = 0.75$.",
+  "trap": "La suma sin descuento daría 17: el retorno del curso es **con descuento** (L11 p.12-14).",
+  "source": "nueva (hueco: retorno con descuento)"
+ },
+ {
+  "id": "b-M10-004",
+  "module": "M10",
+  "concepts": [
+   "epsilon-greedy"
+  ],
+  "archetype": "O3",
+  "format": "F4",
+  "difficulty": 3,
+  "type": "numeric",
+  "prompt": "ε-greedy over 4 actions: with probability ε the agent picks one of the 4 actions uniformly at random (the greedy action included); otherwise it picks the greedy action. The greedy action is chosen with total probability 0.9. What is ε?",
+  "answer": 0.133333,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$P(\\text{greedy}) = 1 - \\varepsilon + \\varepsilon/4 = 1 - 0.75\\varepsilon = 0.9$ → $\\varepsilon = 0.1/0.75 = 0.133$.",
+  "trap": "Poner $1 - \\varepsilon = 0.9$ (ε = 0.1) olvida que la rama aleatoria también puede elegir la acción greedy.",
+  "source": "L11 p.21 → inverso"
+ },
+ {
+  "id": "b-M10-005",
+  "module": "M10",
+  "concepts": [
+   "dqn",
+   "q-table-path"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "A tabular Q-learner for a traffic signal discretizes 3 continuous state variables into 20 bins each and has 4 actions. How many entries does the Q-table have?",
+  "answer": 32000.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$20^3 \\times 4 = 32\\,000$. La tabla crece exponencialmente con el número de variables de estado: por eso se usa una red (DQN) que da $Q$ para todas las acciones a partir de $S$.",
+  "trap": null,
+  "source": "A6 (30⁴×2) → contar"
+ },
+ {
+  "id": "b-M10-006",
+  "module": "M10",
+  "concepts": [
+   "return-discount",
+   "q-table-path"
+  ],
+  "archetype": "O9",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "In the rooms problem (α = 1, F has a self-loop with reward 100), you set $\\gamma = 0$. After convergence, which statement is true?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "All Q-values are 0"
+   },
+   {
+    "id": "b",
+    "text": "Only $Q(B,F)$, $Q(E,F)$ and $Q(F,F)$ are non-zero, so an agent in C cannot find a route to F"
+   },
+   {
+    "id": "c",
+    "text": "$Q(C, D) = 100$"
+   },
+   {
+    "id": "d",
+    "text": "The table diverges"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Con $\\gamma = 0$ el agente es **miope**: $Q = R$. Solo $Q(B,F) = Q(E,F) = Q(F,F) = 100$; todo lo demás es 0, así que desde C o D todas las opciones empatan y no se aprende una ruta.",
+  "trap": null,
+  "source": "deck 41 → caso extremo γ = 0"
+ },
+ {
+  "id": "b-M10-007",
+  "module": "M10",
+  "concepts": [
+   "q-update",
+   "model-free"
+  ],
+  "archetype": "O8",
+  "format": "F6",
+  "difficulty": 3,
+  "type": "mc",
+  "prompt": "$Q(S_1, a_1) = 4$, $R = 2$, and in the next state the Q-values are 3, 4 and 7. ε-greedy then actually takes the action with $Q = 3$. With $\\alpha = 0.5$ and $\\gamma = 0.9$, a student writes: $Q(S_1, a_1) = 4 + 0.5(2 + 0.9\\cdot3 - 4) = 4.35$. What is wrong, and what is the Q-learning result?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Nothing; 4.35 is correct"
+   },
+   {
+    "id": "b",
+    "text": "$\\alpha$ should be 1, so the result is 4.7"
+   },
+   {
+    "id": "c",
+    "text": "The target must use $\\max_a Q(S_2, a) = 7$, giving 6.15"
+   },
+   {
+    "id": "d",
+    "text": "The reward should not be discounted, giving 4.85"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Q-learning es **off-policy**: el objetivo usa $\\max_a Q(S_2, a) = 7$, no la acción que se ejecuta después.\n$4 + 0.5(2 + 0.9\\cdot7 - 4) = 4 + 0.5(4.3) = 6.15$. Lo del estudiante es la regla on-policy (tipo SARSA).",
+  "trap": null,
+  "source": "L11 p.23 → encontrar el error"
+ },
+ {
+  "id": "b-M10-008",
+  "module": "M10",
+  "concepts": [
+   "model-free",
+   "epsilon-greedy",
+   "rl-terms"
+  ],
+  "archetype": "O1",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "Which statements about Q-learning are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It is model-free"
+   },
+   {
+    "id": "b",
+    "text": "It is off-policy: it behaves ε-greedily but updates toward $\\max_a Q(s', a)$"
+   },
+   {
+    "id": "c",
+    "text": "It requires the transition matrix $\\mathcal{P}^a_{ss'}$"
+   },
+   {
+    "id": "d",
+    "text": "Decreasing ε over training increases exploitation"
+   },
+   {
+    "id": "e",
+    "text": "The reward is an error that the agent tries to minimize"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "d"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "- (a) ✔ es **model-free**: no necesita $P$ ni $R$ conocidos.\n- (b) ✔ es **off-policy**: actúa con ε-greedy pero actualiza hacia el máximo.\n- (c) ✘ eso es el enfoque basado en modelo (programación dinámica).\n- (d) ✔ bajar ε → más explotación (A6 Q7).\n- (e) ✘ la recompensa se **maximiza** (retorno acumulado); no es un error que se minimiza.",
+  "trap": null,
+  "source": "A6 quiz → check all (hueco)"
+ },
+ {
+  "id": "b-M10-009",
+  "module": "M10",
+  "concepts": [
+   "q-table-path"
+  ],
+  "archetype": "O4",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Part of a converged Q-table (rows = current room, columns = room moved to):\n\n| | B | C | D | E | F |\n|---|---|---|---|---|---|\n| B | – | – | 320 | – | 500 |\n| C | – | – | 320 | – | – |\n| D | 400 | 256 | – | 400 | – |\n| E | – | – | 320 | – | 500 |\n\nStarting from C and always taking the action with the highest Q, which paths to F are optimal?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Only C→D→B→F"
+   },
+   {
+    "id": "b",
+    "text": "Only C→D→E→F"
+   },
+   {
+    "id": "c",
+    "text": "Both C→D→B→F and C→D→E→F"
+   },
+   {
+    "id": "d",
+    "text": "C→D→C→D→B→F"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Desde C solo hay C→D (320). En D, $Q(D,B) = Q(D,E) = 400$: **empate**. Luego B→F y E→F valen 500. Ambos caminos C→D→B→F y C→D→E→F son óptimos (el deck dice \"eg.\" por eso).",
+  "trap": "La diapositiva muestra solo C→D→B→F, pero hay empate.",
+  "source": "deck 41 → leer la tabla"
+ },
+ {
+  "id": "b-M10-010",
+  "module": "M10",
+  "concepts": [
+   "policy-value",
+   "return-discount"
+  ],
+  "archetype": "O1",
+  "format": "F8",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Match each definition to reward, return or value: (i) the mean return over many episodes; (ii) the feedback for a single action; (iii) the total discounted reward until the end of one episode.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "(i) value, (ii) reward, (iii) return"
+   },
+   {
+    "id": "b",
+    "text": "(i) return, (ii) reward, (iii) value"
+   },
+   {
+    "id": "c",
+    "text": "(i) reward, (ii) value, (iii) return"
+   },
+   {
+    "id": "d",
+    "text": "(i) value, (ii) return, (iii) reward"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "L11 p.14: recompensa = una acción; retorno = total con descuento de un episodio; valor = retorno medio (esperado). La política óptima maximiza el **valor**.",
+  "trap": null,
+  "source": "L11 p.14 → emparejar"
+ },
+ {
+  "id": "b-M10-011",
+  "module": "M10",
+  "concepts": [
+   "model-free"
+  ],
+  "archetype": "O7",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which method is **model-based** in the sense of the slides?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Q-learning"
+   },
+   {
+    "id": "b",
+    "text": "Deep Q-Network"
+   },
+   {
+    "id": "c",
+    "text": "Dynamic-programming planning with known transition probabilities and rewards"
+   },
+   {
+    "id": "d",
+    "text": "ε-greedy exploration"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Basado en modelo = planificar (programación dinámica) con el MDP **conocido** ($P$ y $R$). Q-learning y DQN son sin modelo: estiman valores interactuando con el entorno (L11 p.17).",
+  "trap": null,
+  "source": "L11 p.17 → comparar"
+ },
+ {
+  "id": "b-M10-012",
+  "module": "M10",
+  "concepts": [
+   "dqn"
+  ],
+  "archetype": "O1",
+  "format": "F7",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** part of the Deep Q-Network training loop described in the slides?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Storing transitions in an experience-replay memory"
+   },
+   {
+    "id": "b",
+    "text": "Sampling random batches from the replay memory"
+   },
+   {
+    "id": "c",
+    "text": "Copying the Q-network weights to the target network every T steps"
+   },
+   {
+    "id": "d",
+    "text": "Training the target network at every step"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "La red objetivo se mantiene **fija** y se copia de la red Q cada T pasos (\"fixed target to chase\", \"more stable training\"). Solo se entrena la red Q.",
+  "trap": null,
+  "source": "L11 p.32-33 → NOT"
+ },
+ {
+  "id": "b-M10-013",
+  "module": "M10",
+  "concepts": [
+   "rl-terms"
+  ],
+  "archetype": "O13",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "An adaptive traffic-signal controller changes the phase every 10 s to reduce queues. Which formulation is correct?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "State = reward; action = queue length; agent = the cars"
+   },
+   {
+    "id": "b",
+    "text": "Agent = controller; state = queue lengths and current phase; action = keep or switch phase; reward = minus total delay"
+   },
+   {
+    "id": "c",
+    "text": "The policy assigns rewards to the states; the agent is the intersection"
+   },
+   {
+    "id": "d",
+    "text": "It is supervised learning with the optimal phase labelled at every step"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Agente = controlador; entorno = la intersección; estado = colas y fase actual; acción = mantener o cambiar fase; recompensa = menos la cola o el retraso (la diseña el ingeniero).\n(a) la recompensa no es el estado; (c) la política elige acciones, no asigna recompensas.",
+  "trap": null,
+  "source": "S09-S10 idea 28 → contexto civil"
+ },
+ {
+  "id": "b-M10-014",
+  "module": "M10",
+  "concepts": [
+   "return-discount",
+   "bellman"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "In the rooms problem the normalized converged values are $\\hat Q = 100\\gamma^d$ (d = moves still needed after the action). What happens to the normalized table if $\\gamma$ is increased from 0.8 to 0.9?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "It becomes flatter (100, 90, 81, 72.9); the greedy policy is the same"
+   },
+   {
+    "id": "b",
+    "text": "It becomes steeper (100, 70, 49, …)"
+   },
+   {
+    "id": "c",
+    "text": "All entries become 100"
+   },
+   {
+    "id": "d",
+    "text": "The greedy path from C changes to C→D→C→D→B→F"
+   }
+  ],
+  "answer": "a",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "$\\gamma = 0.8$: 100, 80, 64, 51.2. $\\gamma = 0.9$: 100, 90, 81, 72.9 → más plana: el futuro pesa más. (Los valores **crudos** crecen: $Q(F,F) = 100/(1-\\gamma)$ pasa de 500 a 1000.) La política greedy no cambia.",
+  "trap": null,
+  "source": "deck 41 → predecir efecto de γ"
+ },
+ {
+  "id": "b-M11-001",
+  "module": "M11",
+  "concepts": [
+   "in-context-learning"
+  ],
+  "archetype": "O1",
+  "format": "F1",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "In few-shot in-context learning:",
+  "choices": [
+   {
+    "id": "a",
+    "text": "The model is fine-tuned on the examples"
+   },
+   {
+    "id": "b",
+    "text": "The examples are placed in the prompt and no gradient updates are performed"
+   },
+   {
+    "id": "c",
+    "text": "The reward model is retrained"
+   },
+   {
+    "id": "d",
+    "text": "The context window is cleared before each example"
+   }
+  ],
+  "answer": "b",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Los ejemplos van en el prompt y **no hay actualización de pesos** (\"No gradient updates are performed\", L12 p.23). La tarea se infiere de las demostraciones.",
+  "trap": null,
+  "source": "L12 p.23"
+ },
+ {
+  "id": "b-M11-002",
+  "module": "M11",
+  "concepts": [
+   "in-context-learning"
+  ],
+  "archetype": "O6",
+  "format": "F1",
+  "difficulty": 2,
+  "type": "mc",
+  "prompt": "A prompt deliberately maps sports → \"animal\", vegetables → \"sport\" and animals → \"plant/vegetable\". The query is \"dog:\". What does an in-context-learning model most likely output?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "animal"
+   },
+   {
+    "id": "b",
+    "text": "sport"
+   },
+   {
+    "id": "c",
+    "text": "plant/vegetable"
+   },
+   {
+    "id": "d",
+    "text": "It refuses to answer"
+   }
+  ],
+  "answer": "c",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "El modelo sigue el mapeo del prompt, no su conocimiento del mundo (L12 p.25, etiquetas invertidas): perro es un animal → \"plant/vegetable\".",
+  "trap": null,
+  "source": "L12 p.25 → predecir"
+ },
+ {
+  "id": "b-M11-003",
+  "module": "M11",
+  "concepts": [
+   "llm-training"
+  ],
+  "archetype": "O12",
+  "format": "F2",
+  "difficulty": 2,
+  "type": "multi",
+  "prompt": "RLHF connects LLM training with reinforcement learning. Which statements about RLHF (InstructGPT) are true? Check all that apply.",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Step 1 fine-tunes the model on human demonstrations (SFT)"
+   },
+   {
+    "id": "b",
+    "text": "The reward model is trained from human rankings of several outputs"
+   },
+   {
+    "id": "c",
+    "text": "PPO, an RL algorithm, optimizes the policy against the reward model"
+   },
+   {
+    "id": "d",
+    "text": "In step 3 a human rates every output in real time"
+   }
+  ],
+  "answer": [
+   "a",
+   "b",
+   "c"
+  ],
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Paso 1: ajuste supervisado con demostraciones (SFT). Paso 2: el modelo de recompensa se entrena con **rankings** humanos. Paso 3: PPO optimiza la política contra ese modelo de recompensa.\n(d) en el paso 3 la recompensa la da el modelo, no un humano en tiempo real.",
+  "trap": null,
+  "source": "L12 p.27 → conectar con RL"
+ },
+ {
+  "id": "b-M11-004",
+  "module": "M11",
+  "concepts": [
+   "agentic-ai"
+  ],
+  "archetype": "O11",
+  "format": "F4",
+  "difficulty": 1,
+  "type": "numeric",
+  "prompt": "An engineering firm has 5 AI clients and 7 tools. With MCP, how many connections are needed (instead of one bespoke integration per client-tool pair)?",
+  "answer": 12.0,
+  "tolerance": {
+   "rel": 0.02
+  },
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "Llamada de funciones a mano: $M\\times N = 35$ integraciones. MCP: $M + N = 5 + 7 = 12$ (L12 p.57).",
+  "trap": null,
+  "source": "L12 p.57 → contar"
+ },
+ {
+  "id": "b-M11-005",
+  "module": "M11",
+  "concepts": [
+   "transformer-attention"
+  ],
+  "archetype": "O1",
+  "format": "F3",
+  "difficulty": 1,
+  "type": "tf",
+  "prompt": "True or false: *Transformers process tokens strictly one after another, passing a hidden state like an RNN.*",
+  "answer": false,
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "**Falso.** La RNN pasa un estado oculto paso a paso; la atención \"lets the model relate any two positions directly, however far apart they are in the sequence\" (L12 p.19) y es más paralelizable.",
+  "trap": null,
+  "source": "L12 p.16-19 → V/F"
+ },
+ {
+  "id": "b-M11-006",
+  "module": "M11",
+  "concepts": [
+   "agentic-ai"
+  ],
+  "archetype": "O13",
+  "format": "F7",
+  "difficulty": 1,
+  "type": "mc",
+  "prompt": "Which of the following is **NOT** listed in the lecture as a plausible use of agentic AI in civil-engineering practice today?",
+  "choices": [
+   {
+    "id": "a",
+    "text": "Design checking that reports only the exceptions"
+   },
+   {
+    "id": "b",
+    "text": "SHM triage: turning an alarm into a drafted inspection request"
+   },
+   {
+    "id": "c",
+    "text": "Driving FE/CFD batches through tools"
+   },
+   {
+    "id": "d",
+    "text": "Final sign-off of a bridge load rating under professional liability"
+   }
+  ],
+  "answer": "d",
+  "tolerance": null,
+  "unit": null,
+  "modelAnswer": null,
+  "explanation": "L12 p.70: plausibles: revisar diseños reportando excepciones, triage de SHM, lanzar lotes de FE/CFD, RFIs. No plausible: \"engineering judgement under liability\". \"The agent drafts. A licensed engineer is accountable.\"",
+  "trap": null,
+  "source": "L12 p.70 → NOT"
+ }
+]

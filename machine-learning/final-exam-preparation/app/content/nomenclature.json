@@ -1,0 +1,538 @@
+{
+ "groups": [
+  {
+   "title": "Datos y regresión lineal",
+   "rows": [
+    {
+     "concept": "Número de ejemplos",
+     "notation": "$m$",
+     "notes": "Filas de $X$. En L3 p.53 (métricas) usan $n$ para las muestras: es un choque."
+    },
+    {
+     "concept": "Número de variables",
+     "notation": "$n$",
+     "notes": "Sin contar $x_0$."
+    },
+    {
+     "concept": "Ejemplo $i$-ésimo",
+     "notation": "$(x^{(i)}, y^{(i)})$",
+     "notes": "El superíndice entre paréntesis indexa **ejemplos**, no es una potencia. $(x^{(5)}, y^{(5)})$ = quinto ejemplo (A2 Q3)."
+    },
+    {
+     "concept": "Variable $j$ del ejemplo $i$",
+     "notation": "$x_j^{(i)}$",
+     "notes": "El subíndice indexa **variables**."
+    },
+    {
+     "concept": "Unidad de sesgo",
+     "notation": "$x_0 = 1$",
+     "notes": "Se agrega antes de cualquier $\\theta^Tx$; $x \\in \\mathbb{R}^{n+1}$."
+    },
+    {
+     "concept": "Matriz de diseño",
+     "notation": "$X \\in \\mathbb{R}^{m\\times(n+1)}$",
+     "notes": "Primera columna de unos; filas $(x^{(i)})^T$."
+    },
+    {
+     "concept": "Hipótesis",
+     "notation": "$h_\\theta(x) = \\theta^Tx = \\theta_0 + \\theta_1x_1 + \\dots + \\theta_nx_n$",
+     "notes": ""
+    },
+    {
+     "concept": "Costo (error cuadrático)",
+     "notation": "$J(\\theta) = \\frac{1}{2m}\\sum_{i=1}^{m}(h_\\theta(x^{(i)}) - y^{(i)})^2$",
+     "notes": "El ½ es por comodidad al derivar; no cambia el $\\theta$ óptimo. Convexo."
+    },
+    {
+     "concept": "Ecuación normal",
+     "notation": "$\\theta = (X^TX)^{-1}X^Ty$",
+     "notes": "Sin $\\alpha$ ni iteraciones; no existe si $X^TX$ es singular."
+    },
+    {
+     "concept": "Tasa de aprendizaje",
+     "notation": "$\\alpha$",
+     "notes": "Paso de GD: $\\theta_j := \\theta_j - \\alpha\\,\\partial J/\\partial\\theta_j$, simultáneo."
+    },
+    {
+     "concept": "Actualización de GD",
+     "notation": "$\\theta_j := \\theta_j - \\alpha\\frac1m\\sum_i(h_\\theta(x^{(i)}) - y^{(i)})x_j^{(i)}$",
+     "notes": "Para $j = 0..n$ a la vez."
+    },
+    {
+     "concept": "Escalado",
+     "notation": "$x' = \\frac{x - x_{min}}{x_{max} - x_{min}}$; $x' = \\frac{x - \\mu}{\\sigma}$",
+     "notes": "Min-max y estandarización (L3 p.69 escribe $u_i$ por $\\mu_i$)."
+    },
+    {
+     "concept": "Métricas de regresión",
+     "notation": "$MSE = \\frac1n\\sum(\\hat y_i - y_i)^2$, $MAE$, $R^2 = 1 - \\frac{RSS}{TSS}$",
+     "notes": "Llevan $1/n$ y no ½: no son el costo."
+    }
+   ]
+  },
+  {
+   "title": "Logística y softmax",
+   "rows": [
+    {
+     "concept": "Sigmoide",
+     "notation": "$g(z) = \\frac{1}{1 + e^{-z}}$",
+     "notes": "Algunas diapositivas la llaman $\\sigma(z)$. $g(0) = 0.5$; $g(\\pm10) \\approx 1$ o $0$."
+    },
+    {
+     "concept": "Hipótesis logística",
+     "notation": "$h_\\theta(x) = g(\\theta^Tx) = P(y = 1 \\mid x; \\theta)$",
+     "notes": "Probabilidad de la clase positiva."
+    },
+    {
+     "concept": "Frontera de decisión",
+     "notation": "$\\theta^Tx = 0$",
+     "notes": "Con umbral 0.5; $y = 1$ donde $\\theta^Tx \\ge 0$. Con umbral $t$: $\\theta^Tx = \\ln\\frac{t}{1-t}$."
+    },
+    {
+     "concept": "Log-odds",
+     "notation": "$\\ln\\frac{\\pi}{1 - \\pi} = \\theta^Tx$",
+     "notes": "Lineal en $x$."
+    },
+    {
+     "concept": "Costo de un ejemplo",
+     "notation": "$-y\\log h_\\theta(x) - (1 - y)\\log(1 - h_\\theta(x))$",
+     "notes": "**log = natural**."
+    },
+    {
+     "concept": "Costo total",
+     "notation": "$J(\\theta) = -\\frac1m\\sum_i[y^{(i)}\\log h + (1 - y^{(i)})\\log(1 - h)]$",
+     "notes": "Con $1/m$ (L4 p.15-16 pone $1/2m$ por error)."
+    },
+    {
+     "concept": "Derivada de la sigmoide",
+     "notation": "$g'(z) = g(z)(1 - g(z))$",
+     "notes": "Máximo 0.25 en $z = 0$."
+    },
+    {
+     "concept": "Uno contra todos",
+     "notation": "$h_\\theta^{(i)}(x) = P(y = i \\mid x; \\theta)$",
+     "notes": "$K$ clasificadores; las salidas no suman 1."
+    },
+    {
+     "concept": "Softmax",
+     "notation": "$P(y = j \\mid x; \\theta) = \\frac{e^{\\theta_j^Tx}}{\\sum_{k=1}^{K}e^{\\theta_k^Tx}}$",
+     "notes": "Un modelo; suman 1. Las diapositivas reusan $j$ en el denominador."
+    }
+   ]
+  },
+  {
+   "title": "Regularización y evaluación",
+   "rows": [
+    {
+     "concept": "Parámetro de regularización",
+     "notation": "$\\lambda$",
+     "notes": "Penaliza $\\theta_1..\\theta_n$; **no** $\\theta_0$."
+    },
+    {
+     "concept": "Costo regularizado (lineal)",
+     "notation": "$J = \\frac{1}{2m}\\Big[\\sum_i(h_\\theta(x^{(i)}) - y^{(i)})^2 + \\lambda\\sum_{j=1}^{n}\\theta_j^2\\Big]$",
+     "notes": "La suma empieza en $j = 1$."
+    },
+    {
+     "concept": "GD regularizado",
+     "notation": "$\\theta_j := \\theta_j(1 - \\alpha\\frac{\\lambda}{m}) - \\alpha\\frac1m\\sum_i(h - y)x_j^{(i)}$",
+     "notes": "Para $j \\ge 1$; $\\theta_0$ sin factor."
+    },
+    {
+     "concept": "Ecuación normal regularizada",
+     "notation": "$\\theta = (X^TX + \\lambda\\,\\mathrm{diag}(0, 1, \\dots, 1))^{-1}X^Ty$",
+     "notes": "0 en la posición de $\\theta_0$."
+    },
+    {
+     "concept": "Errores por conjunto",
+     "notation": "$J_{train}$, $J_{cv}$, $J_{test}$",
+     "notes": "Con $1/(2m_{\\cdot})$ y **sin** el término $\\lambda$."
+    },
+    {
+     "concept": "Grado del polinomio",
+     "notation": "$d$",
+     "notes": "Hiperparámetro elegido con validación."
+    },
+    {
+     "concept": "Validación cruzada",
+     "notation": "$k$ pliegues; LOOCV: $k = m$",
+     "notes": "Desempeño $= \\frac1k\\sum_i \\text{performance}_i$."
+    },
+    {
+     "concept": "Error objetivo",
+     "notation": "target error (p. ej. nivel humano)",
+     "notes": "Sesgo ≈ train − objetivo; varianza ≈ dev − train."
+    },
+    {
+     "concept": "Matriz de confusión",
+     "notation": "TP, FP, FN, TN",
+     "notes": "Precisión $= \\frac{TP}{TP + FP}$; recall $= \\frac{TP}{TP + FN}$; $F_1 = \\frac{2PR}{P + R}$."
+    }
+   ]
+  },
+  {
+   "title": "SVM y kernels",
+   "rows": [
+    {
+     "concept": "Costos hinge",
+     "notation": "$\\text{cost}_1(z)$, $\\text{cost}_0(z)$",
+     "notes": "También \"penalty\" o $\\text{cost}_2$ según la diapositiva; cero si $z \\ge 1$ ($y = 1$) o $z \\le -1$ ($y = 0$)."
+    },
+    {
+     "concept": "Parámetro del SVM",
+     "notation": "$C$",
+     "notes": "Actúa como $1/\\lambda$."
+    },
+    {
+     "concept": "Objetivo",
+     "notation": "$\\min_\\theta C\\sum_i[y^{(i)}\\text{cost}_1(\\theta^Tx^{(i)}) + (1 - y^{(i)})\\text{cost}_0(\\theta^Tx^{(i)})] + \\frac12\\sum_{j=1}^{n}\\theta_j^2$",
+     "notes": ""
+    },
+    {
+     "concept": "Etiquetas",
+     "notation": "$y \\in \\{0, 1\\}$ o $y \\in \\{-1, +1\\}$",
+     "notes": "El deck mezcla las dos (diapositivas 12 y 13)."
+    },
+    {
+     "concept": "Norma de $\\theta$",
+     "notation": "$\\|\\theta\\|$",
+     "notes": "Margen total $2/\\|\\theta\\|$."
+    },
+    {
+     "concept": "Proyección",
+     "notation": "$p^{(i)}$",
+     "notes": "$\\theta^Tx^{(i)} = p^{(i)}\\|\\theta\\|$; restricción $p^{(i)}\\|\\theta\\| \\ge 1$ (o $\\le -1$)."
+    },
+    {
+     "concept": "Landmarks",
+     "notation": "$l^{(i)}$",
+     "notes": "Normalmente $l^{(i)} = x^{(i)}$."
+    },
+    {
+     "concept": "Rasgo con kernel gaussiano",
+     "notation": "$f_i = \\exp\\!\\big(-\\frac{\\|x - l^{(i)}\\|^2}{2\\sigma^2}\\big)$",
+     "notes": "$f \\in \\mathbb{R}^{m+1}$ con $f_0 = 1$. L6 p.35 olvida el 2."
+    },
+    {
+     "concept": "Ancho del kernel",
+     "notation": "$\\sigma^2$",
+     "notes": "Varianza (no desviación estándar)."
+    }
+   ]
+  },
+  {
+   "title": "Redes neuronales",
+   "rows": [
+    {
+     "concept": "Activación de la unidad $i$ en la capa $j$",
+     "notation": "$a_i^{(j)}$",
+     "notes": "$a^{(1)} = x$; se agrega $a_0^{(j)} = 1$."
+    },
+    {
+     "concept": "Pesos de la capa $j$ a la $j+1$",
+     "notation": "$\\Theta^{(j)} \\in \\mathbb{R}^{s_{j+1}\\times(s_j + 1)}$",
+     "notes": "Primera columna = pesos del sesgo."
+    },
+    {
+     "concept": "Entrada ponderada",
+     "notation": "$z^{(l+1)} = \\Theta^{(l)}a^{(l)}$",
+     "notes": "$a^{(l+1)} = g(z^{(l+1)})$."
+    },
+    {
+     "concept": "Unidades y capas",
+     "notation": "$s_l$ (sin el sesgo), $L$ capas, $K$ salidas",
+     "notes": ""
+    },
+    {
+     "concept": "Salida",
+     "notation": "$h_\\Theta(x) = a^{(L)}$",
+     "notes": "L7 p.17 escribe $h_\\theta$."
+    },
+    {
+     "concept": "Error de backprop",
+     "notation": "$\\delta^{(l)}$",
+     "notes": "Salida (MSE + sigmoide): $\\delta = (a - y)a(1 - a)$; oculta: $\\delta_j = (\\sum_k\\delta_k\\Theta_{kj})a_j(1 - a_j)$."
+    },
+    {
+     "concept": "Gradiente de un peso",
+     "notation": "$\\frac{\\partial J}{\\partial\\Theta_{kj}^{(l)}} = \\delta_k^{(l+1)}a_j^{(l)}$",
+     "notes": "δ de destino × activación de origen."
+    },
+    {
+     "concept": "Ejemplo de mattmazur",
+     "notation": "$w_1 \\dots w_8$, $b_1$, $b_2$; $i_1, i_2$; $h_1, h_2$; $o_1, o_2$",
+     "notes": "$w_5$: h1→o1, $w_6$: h2→o1, $w_7$: h1→o2, $w_8$: h2→o2."
+    },
+    {
+     "concept": "Gradient checking",
+     "notation": "$\\frac{J(\\theta + \\varepsilon) - J(\\theta - \\varepsilon)}{2\\varepsilon}$",
+     "notes": "Solo para verificar."
+    },
+    {
+     "concept": "Inicialización",
+     "notation": "$\\Theta_{ji}^{(l)} \\in [-\\varepsilon, \\varepsilon]$",
+     "notes": "Al azar, para romper la simetría."
+    }
+   ]
+  },
+  {
+   "title": "CNN",
+   "rows": [
+    {
+     "concept": "Imagen y máscara",
+     "notation": "$f$, $w$",
+     "notes": "La máscara se indexa desde su centro: $i, j = -k..k$."
+    },
+    {
+     "concept": "Correlación cruzada",
+     "notation": "$S[f] = w \\otimes f$, $S[f](m,n) = \\sum_{i,j}w(i,j)f(m + i, n + j)$",
+     "notes": "Sin voltear. Es lo que calcula una CNN."
+    },
+    {
+     "concept": "Convolución",
+     "notation": "$S[f] = w * f$, $S[f](m,n) = \\sum_{i,j}w(i,j)f(m - i, n - j)$",
+     "notes": "Máscara girada 180°."
+    },
+    {
+     "concept": "Tamaño de salida",
+     "notation": "$\\lfloor\\frac{n + p_{arriba} + p_{abajo} - k}{s}\\rfloor + 1$",
+     "notes": "Aquí $n$ es el tamaño de la imagen y $k$ el del kernel."
+    },
+    {
+     "concept": "Padding y stride",
+     "notation": "$p$, $s$; 'valid', 'same'",
+     "notes": "'Same' con stride 1: $p = (k - 1)/2$."
+    },
+    {
+     "concept": "Parámetros de una capa conv",
+     "notation": "$(k_h k_w C_{in} + 1)\\,C_{out}$",
+     "notes": "Un sesgo por filtro; pooling: 0."
+    },
+    {
+     "concept": "Canales",
+     "notation": "$C_{in}$, $C_{out}$",
+     "notes": "$C_{out}$ = número de filtros."
+    }
+   ]
+  },
+  {
+   "title": "k-means",
+   "rows": [
+    {
+     "concept": "Número de grupos",
+     "notation": "$K$",
+     "notes": "Debe ser $K < m$."
+    },
+    {
+     "concept": "Índice del grupo de $x^{(i)}$",
+     "notation": "$c^{(i)} = \\arg\\min_k\\|x^{(i)} - \\mu_k\\|^2$",
+     "notes": "Un índice, no una etiqueta dada."
+    },
+    {
+     "concept": "Centroide $k$",
+     "notation": "$\\mu_k \\in \\mathbb{R}^n$",
+     "notes": "Algunas diapositivas escriben $u_k$. Sin $x_0$."
+    },
+    {
+     "concept": "Centroide asignado a $x^{(i)}$",
+     "notation": "$\\mu_{c^{(i)}}$",
+     "notes": ""
+    },
+    {
+     "concept": "Distorsión",
+     "notation": "$J(c^{(1)}, \\dots, c^{(m)}, \\mu_1, \\dots, \\mu_K) = \\frac1m\\sum_i\\|x^{(i)} - \\mu_{c^{(i)}}\\|^2$",
+     "notes": "Con $1/m$, sin ½. Nunca sube entre iteraciones. L9 p.25 rotula el eje $J(\\theta)$ por error."
+    }
+   ]
+  },
+  {
+   "title": "PCA",
+   "rows": [
+    {
+     "concept": "Matriz de covarianza",
+     "notation": "$C = \\frac{1}{m-1}X^TX$ (o $\\Sigma$)",
+     "notes": "Con $X$ centrada. Con $1/m$ cambian los $S_{ii}$ pero no $U$, $Z$ ni la varianza retenida."
+    },
+    {
+     "concept": "Descomposición",
+     "notation": "$[U, S, V] = \\text{svd}(C)$",
+     "notes": "$U \\in \\mathbb{R}^{n\\times n}$; L10 p.17 escribe `[S,U] = eig(C)` (orden invertido)."
+    },
+    {
+     "concept": "Valores propios",
+     "notation": "$S_{11} \\ge S_{22} \\ge \\dots$",
+     "notes": "Ordenar de mayor a menor."
+    },
+    {
+     "concept": "Matriz reducida",
+     "notation": "$U_{reduce} = [u^{(1)} \\cdots u^{(k)}] \\in \\mathbb{R}^{n\\times k}$",
+     "notes": ""
+    },
+    {
+     "concept": "Nuevas variables",
+     "notation": "$z^{(i)} = U_{reduce}^Tx^{(i)} \\in \\mathbb{R}^k$; $Z = XU_{reduce}$ ($m\\times k$)",
+     "notes": "Siguen siendo $m$ ejemplos."
+    },
+    {
+     "concept": "Reconstrucción",
+     "notation": "$x_{approx}^{(i)} = U_{reduce}z^{(i)}$; $X_{re} = ZU_{reduce}^T$",
+     "notes": "Exacta solo con $k = n$."
+    },
+    {
+     "concept": "Varianza retenida",
+     "notation": "$\\frac{\\sum_{i=1}^{k}S_{ii}}{\\sum_{i=1}^{n}S_{ii}} \\ge 0.99$",
+     "notes": "Nunca mayor que 1."
+    }
+   ]
+  },
+  {
+   "title": "Aprendizaje por refuerzo",
+   "rows": [
+    {
+     "concept": "Estado, acción, recompensa",
+     "notation": "$s$, $a$, $r$; $S_t$, $A_t$, $R_t$",
+     "notes": "Convención del curso: la recompensa de la acción en $t$ es $R_t$ (no $R_{t+1}$)."
+    },
+    {
+     "concept": "MDP",
+     "notation": "$\\langle S, A, P, R, \\gamma\\rangle$",
+     "notes": "$\\mathcal{P}^a_{ss'} = \\mathbb{P}[S_{t+1} = s' \\mid S_t = s, A_t = a]$."
+    },
+    {
+     "concept": "Factor de descuento",
+     "notation": "$\\gamma \\in [0, 1]$",
+     "notes": ""
+    },
+    {
+     "concept": "Retorno",
+     "notation": "$G_t = R_t + \\gamma R_{t+1} + \\gamma^2R_{t+2} + \\dots = \\sum_{k=0}^{\\infty}\\gamma^kR_{t+k}$",
+     "notes": "Con descuento."
+    },
+    {
+     "concept": "Política",
+     "notation": "$a = \\pi(s)$; $\\pi(a \\mid s)$",
+     "notes": "Estado → acción (determinista o estocástica)."
+    },
+    {
+     "concept": "Valor y valor de acción",
+     "notation": "$v_\\pi(s) = \\mathbb{E}_\\pi[G_t \\mid S_t = s]$; $q_\\pi(s, a)$ o $Q(s, a)$",
+     "notes": "Retorno esperado."
+    },
+    {
+     "concept": "Actualización de Q-learning",
+     "notation": "$Q(S_t, A_t) \\leftarrow Q(S_t, A_t) + \\alpha\\big(R_t + \\gamma\\max_aQ(S_{t+1}, a) - Q(S_t, A_t)\\big)$",
+     "notes": "Con $\\alpha = 1$: $Q = R_t + \\gamma\\max_aQ(S_{t+1}, a)$."
+    },
+    {
+     "concept": "Exploración",
+     "notation": "$\\varepsilon$ (o $\\varepsilon_t$)",
+     "notes": "ε-greedy: $P(\\text{greedy}) = 1 - \\varepsilon + \\varepsilon/|\\mathcal{A}|$."
+    },
+    {
+     "concept": "Matriz de recompensas",
+     "notation": "$R$",
+     "notes": "Filas = estado (habitación), columnas = acción (habitación destino); \"–\" = sin puerta."
+    },
+    {
+     "concept": "Q-table normalizada",
+     "notation": "$\\hat Q = 100\\,Q/\\max Q$",
+     "notes": "Solo para mostrar; la política no cambia."
+    }
+   ]
+  },
+  {
+   "title": "LLMs y agentes",
+   "rows": [
+    {
+     "concept": "Atención",
+     "notation": "$Q$, $K$, $V$ (query, key, value); $h$ cabezas",
+     "notes": "Solo en la figura de L12 p.19; no hay fórmula impresa."
+    },
+    {
+     "concept": "Integraciones",
+     "notation": "$M\\times N$ (llamada de funciones) vs $M + N$ (MCP)",
+     "notes": "$M$ clientes, $N$ herramientas."
+    },
+    {
+     "concept": "Post-entrenamiento",
+     "notation": "SFT, RM, PPO (RLHF)",
+     "notes": "Demostraciones → modelo de recompensa con rankings → PPO."
+    }
+   ]
+  }
+ ],
+ "clashes": [
+  {
+   "symbol": "$\\alpha$",
+   "meanings": "Tasa de aprendizaje de GD · tasa de aprendizaje de Q-learning (cuánto reemplaza el valor nuevo al viejo) · en sklearn (`MLPClassifier`, `Ridge`) es la **penalización L2** (≈ $\\lambda$), no la tasa de aprendizaje."
+  },
+  {
+   "symbol": "$\\lambda$",
+   "meanings": "Parámetro de regularización · valor propio en álgebra lineal (los de PCA se escriben $S_{ii}$) · no confundir con $C = 1/\\lambda$ del SVM."
+  },
+  {
+   "symbol": "$\\sigma$",
+   "meanings": "Sigmoide en algunas diapositivas ($\\sigma(z) = g(z)$) · ancho del kernel gaussiano ($\\sigma^2$ es la varianza) · desviación estándar en la estandarización."
+  },
+  {
+   "symbol": "$C$",
+   "meanings": "Parámetro del SVM ($C = 1/\\lambda$) · matriz de covarianza en PCA · número de canales $C_{in}$, $C_{out}$ en CNN · habitación C en el ejemplo de Q-learning."
+  },
+  {
+   "symbol": "$S$",
+   "meanings": "Matriz diagonal de valores propios en PCA ($S_{ii}$) · imagen resultante $S[f]$ en CNN · estado $S_t$ en RL · \"S: Safe/Start\" en Frozen Lake."
+  },
+  {
+   "symbol": "$\\delta$",
+   "meanings": "Error de backprop $\\delta^{(l)}$ · umbral de la pérdida de Huber."
+  },
+  {
+   "symbol": "$n$",
+   "meanings": "Número de variables · tamaño de la imagen en la fórmula de salida · número de muestras en L3 p.53 y en las lecturas de PCA (L10 p.19-22) · índice $n$ en $S[f](m, n)$."
+  },
+  {
+   "symbol": "$m$",
+   "meanings": "Número de ejemplos · índice de fila $m$ en $S[f](m, n)$ de la correlación."
+  },
+  {
+   "symbol": "$k$ / $K$",
+   "meanings": "$K$ grupos en k-means y $k$ como índice de grupo ($\\mu_k$) · $k$ componentes en PCA · $k$ pliegues en validación cruzada · tamaño del kernel $k$ en CNN · $K$ clases en softmax y redes."
+  },
+  {
+   "symbol": "$p$",
+   "meanings": "Proyección $p^{(i)}$ en SVM · padding $p$ en CNN · número de variables en las lecturas de PCA."
+  },
+  {
+   "symbol": "$\\varepsilon$",
+   "meanings": "Probabilidad de explorar en ε-greedy · rango de la inicialización aleatoria · paso de gradient checking · ancho de la pérdida ε-insensible."
+  },
+  {
+   "symbol": "$Q$",
+   "meanings": "Valor de acción $Q(s, a)$ en RL · query de la atención ($Q$, $K$, $V$) en transformers."
+  },
+  {
+   "symbol": "$R$",
+   "meanings": "Recompensa $R_t$ · matriz de recompensas $R$ del ejemplo de habitaciones · $R^2$ (métrica de regresión)."
+  },
+  {
+   "symbol": "$A$ / $F$",
+   "meanings": "Acción $A_t$ / conjunto de acciones vs habitación A · habitación F (meta) vs casilla \"F: Frozen\" en Frozen Lake vs número de filtros $F$."
+  },
+  {
+   "symbol": "$J$",
+   "meanings": "Costo de regresión/logística $J(\\theta)$ · distorsión de k-means $J(c, \\mu)$ (no tiene $\\theta$) · costo de la red $J(\\Theta)$."
+  },
+  {
+   "symbol": "$\\theta$ / $\\Theta$",
+   "meanings": "Parámetros de un modelo lineal o logístico ($\\theta$) · matrices de pesos de una red ($\\Theta^{(j)}$) · ángulo en la fórmula de proyección $\\|v\\|\\cos\\theta$ (L6 p.22)."
+  },
+  {
+   "symbol": "$h$",
+   "meanings": "Hipótesis $h_\\theta(x)$ · unidad oculta $h_1$, $h_2$ (mattmazur) · número de cabezas de atención · estado oculto de una RNN."
+  },
+  {
+   "symbol": "$U$",
+   "meanings": "Matriz de vectores propios de PCA · pesos entrada→oculta $U$ de una RNN (L12 p.16)."
+  }
+ ]
+}

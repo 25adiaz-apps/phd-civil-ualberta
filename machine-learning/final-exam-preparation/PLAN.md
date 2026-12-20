@@ -16,12 +16,14 @@ Modelo: la app de Structural Reliability ([`../../structural-reliability/final-e
 |---|---|---|
 | F0 | Análisis de todo el material (7 informes) y este plan | ✅ hecho (19-dic) |
 | P | **Paquete impreso** para el examen con apuntes abiertos (§10.5) | ✅ hecho (19-dic) |
-| F1 | MVP: app copiada y adaptada de la de Reliability, repo privado, **Set 001 (diagnóstico)**, gimnasio de cálculo | ⏳ siguiente |
-| F2 | Estudio: 12 módulos, widgets, trampas, banco rápido, guía del paquete impreso, día del examen | ⏳ |
-| F3 | Ciclo 1: diagnóstico del Set 001 → Set 002 dirigido | ⏳ |
+| F1 | MVP: app copiada y adaptada de la de Reliability, repo privado, **Set 001 (diagnóstico)**, gimnasio de cálculo | ✅ hecho (19–20 dic) |
+| F2 | Estudio: 12 módulos, 11 widgets, trampas, banco rápido, nomenclatura, día del examen | ✅ hecho (20 dic) |
+| F3 | Ciclo 1: diagnóstico del Set 001 → Set 002 dirigido | ⏳ espera que el usuario resuelva el Set 001 |
 | F4 | Simulacro (`sim-001`) + ciclo 2 → Set 003 de confirmación | ⏳ |
 
-**Próximo paso:** F1. El usuario crea el token fine-grained del repo nuevo (o agrega el repo al token actual) cuando la app esté publicada.
+**Próximo paso:** el usuario agrega `machine-learning-exam-data` a su token fine-grained (Contents: Read and write), lo pega en Ajustes y resuelve el **Set 001** en modo examen. Después: `git -C data pull`, `python tools/analyze.py set-001`, diagnóstico `diag-001.md` y Set 002.
+
+**App publicada:** https://25adiaz-apps.github.io/phd-civil-ualberta/machine-learning/final-exam-preparation/app/
 
 ---
 
@@ -535,17 +537,17 @@ final-exam-preparation/
 **Prioridad: que el usuario practique cálculo a mano y formatos variados cuanto antes.**
 
 ### F1: MVP (19–20 dic)
-- [ ] Copiar y adaptar la app de Reliability (prefijo `mlx:`, títulos, repo de datos, service worker nuevo).
-- [ ] Crear el repo privado `machine-learning-exam-data` y clonarlo en `data/`.
-- [ ] Tipos nuevos `figure` y `spot`; `coverage.json`; tablas por operación y formato en `analyze.py`.
-- [ ] **Set 001, diagnóstico** (≈24 ítems, ≈60 min, modo examen), con todos los temas ★★★, al menos 8 operaciones y todos los formatos; la mitad numérica a mano.
-- [ ] **Gimnasio de cálculo** con los drills de mayor peso: convolución/tamaño de salida, forward/backprop, Q-learning, PCA 2×2, kernel gaussiano y SVM, k-means, softmax/logística, sesgo/varianza.
+- [x] Copiar y adaptar la app de Reliability (prefijo `mlx:`, títulos, repo de datos, service worker nuevo).
+- [x] Crear el repo privado `machine-learning-exam-data` y clonarlo en `data/`.
+- [x] Figuras SVG dentro de enunciados y opciones (tipo `figure` resuelto como `mc` con SVG); "encontrar el error" como multipart (paso con error + valor correcto); `misconceptions` por opción falsa (la app muestra el concepto erróneo); `coverage.json`; tablas por operación, formato y gimnasio en `analyze.py`; `verify_set.py` controla operaciones, formatos, isomorfos y consecutivos.
+- [x] **Set 001, diagnóstico** (≈24 ítems, ≈60 min, modo examen), con todos los temas ★★★, al menos 8 operaciones y todos los formatos; la mitad numérica a mano.
+- [x] **Gimnasio de cálculo** con los drills de mayor peso: convolución/tamaño de salida, forward/backprop, Q-learning, PCA 2×2, kernel gaussiano y SVM, k-means, softmax/logística, sesgo/varianza.
 
 ### F2: estudio (20 dic)
-- [ ] Módulos por prioridad: M7, M6, M10, M5, M9, M8, M4, M2, M3, M1, M0, M11.
-- [ ] Widgets clave: ventana deslizante de CNN, forward/backward paso a paso, Q-learning en el grafo, margen y C, kernel gaussiano, k-means, proyección PCA, curvas de aprendizaje y diagnosticador, GD con α, frontera logística.
-- [ ] Trampas (§6), nomenclatura (§8), banco rápido.
-- [ ] Guía del paquete impreso (dónde está cada fórmula) y página del día del examen.
+- [x] Módulos por prioridad: M7, M6, M10, M5, M9, M8, M4, M2, M3, M1, M0, M11.
+- [x] Widgets: `gd-alpha`, `sigmoid`, `boundary`, `biasvar`, `kernel`, `nn-forward`, `conv`, `kmeans`, `pca`, `qlearn`, `remedy-tree`.
+- [x] Trampas (§6), nomenclatura (§8), banco rápido.
+- [x] Página del día del examen (la guía del paquete impreso quedó como PDF aparte, §10.5).
 
 ### F3: ciclo 1 (20–21 dic)
 - [ ] Diagnóstico del Set 001 → `diag-001.md` + `mastery.json` + `coverage.json`.
@@ -587,3 +589,4 @@ final-exam-preparation/
 |---|---|
 | 2026-12-19 | Revisión del plan y la app de Reliability. Lectura completa del deck de ejemplo (46 diapositivas) y de las tareas 1–6. Extracción del zip (fechas y temas reales: las carpetas no coinciden con el contenido). Análisis profundo con 7 agentes en paralelo: 6 informes por bloque de sesiones y 1 del deck y las tareas, con todos los cálculos verificados en Python (`source-analysis/`). Diagnóstico privado de las tareas A3–A6 en `data/diagnostics/diag-000-assignments.md`. Se escribió este plan. |
 | 2026-12-19 | Respuestas del usuario a §14 (examen confirmado, apuntes abiertos). **Paquete impreso** (§10.5): revisión visual de las ≈690 diapositivas, selección de 169, PDF de 91 páginas con índice, ayudas de cálculo, correcciones, respuestas de quizzes y curvas. Con los correos de los profesores (solo apuntes del curso anotados): versión nueva de 4 por página (48 páginas) solo con diapositivas, usando las del deck de ejemplo donde se repiten, y guía aparte para copiar a mano. |
+| 2026-12-19/20 | **App completa (F1 + F2).** Copia adaptada de Reliability (prefijo `mlx:`, repo privado `machine-learning-exam-data` creado y clonado en `data/`). Motor con `misconceptions` por opción, figuras SVG y tags de operación/formato. **Gimnasio de cálculo** (`app/js/gym.js`): 18 tipos de ejercicio con números aleatorios, verificados con 300 semillas cada uno y contra numpy. 11 widgets. Contenido escrito con 5 agentes en paralelo y verificado en Python: 12 módulos, banco de 153 ítems (13 operaciones, 8 formatos), 42 trampas, nomenclatura, día del examen. **Set 001** (diagnóstico, 24 ítems, 60 min, 13 operaciones, 8 formatos, 2 isomorfos) y **sim-001** (simulacro de 2.5 h, 30 ítems por tema) con generadores que calculan y verifican cada clave. Prueba con Playwright: todas las páginas sin errores de JS ni de KaTeX. |

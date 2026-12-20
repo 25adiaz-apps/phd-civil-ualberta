@@ -1,0 +1,422 @@
+[
+ {
+  "id": "t01",
+  "module": "M1",
+  "wrong": "La regresión lineal con costo cuadrático puede tener varios mínimos locales, según dónde empiece el descenso de gradiente.",
+  "right": "El costo $J(\\theta)$ de la regresión lineal es **convexo** (un tazón): todo mínimo local es el global. GD con un $\\alpha$ adecuado siempre llega al mismo $J$ mínimo.",
+  "example": "Datos $(1,1),(2,2),(4,4)$ con $h = \\theta_1 x$: $J(0) = 3.5$, $J(1) = 0$, $J(2) = 3.5$. Es una parábola con un único mínimo en $\\theta_1 = 1$.",
+  "quote": "“We don't have a local minimum in linear regression problem, because it's just quadratic. There's only one global minimum.” — Mei, S02 ≈2:00–2:09",
+  "source": "deck 2 / S02",
+  "link": "#/estudio/M1/convexity-linreg"
+ },
+ {
+  "id": "t02",
+  "module": "M1",
+  "wrong": "Se puede actualizar $\\theta_0$ y usar ese valor nuevo para calcular la derivada respecto de $\\theta_1$.",
+  "right": "La actualización es **simultánea**: todas las derivadas se calculan con el $\\theta$ viejo y después se asignan a la vez (variables temporales).",
+  "example": "Datos $(1,1),(2,3)$, $\\theta = (0,0)$, $\\alpha = 0.1$: simultáneo da $\\theta_1 = 0.35$; secuencial (usando $\\theta_0 = 0.2$) da $0.32$, que es incorrecto.",
+  "quote": "“Just keep in mind, this has to be simultaneous update because once you update the theta zero, your cost will change.” — Mei, S02 ≈1:49–1:57",
+  "source": "L3 p.23 / S02",
+  "link": "#/estudio/M1/gd-simultaneous"
+ },
+ {
+  "id": "t03",
+  "module": "M1",
+  "wrong": "Un $\\alpha$ más grande siempre converge más rápido; si $J$ sube, el problema es un mínimo local.",
+  "right": "$\\alpha$ grande → oscila o **diverge** ($J$ sube); $\\alpha$ pequeño → baja en cada iteración pero lento. Si $J$ sube con las iteraciones en batch GD, hay que **bajar $\\alpha$**.",
+  "example": "$h = \\theta_1 x$ con datos $(1,2),(2,4)$: la iteración es $\\theta_1 \\leftarrow \\theta_1 - 2.5\\alpha(\\theta_1 - 2)$. Converge si $\\alpha < 0.8$; con $\\alpha = 0.8$ oscila entre 0 y 4; con $\\alpha = 0.9$ diverge.",
+  "quote": "“Learning rate is very important for the convergence. Too large, it may not converge. Too small, it takes too long.” — Mei, S02 ≈1:57–2:00",
+  "source": "L3 p.27 / S02",
+  "link": "#/estudio/M1/learning-rate"
+ },
+ {
+  "id": "t04",
+  "module": "M1",
+  "wrong": "La ecuación normal siempre funciona y basta con poner las variables en $X$.",
+  "right": "No usa $\\alpha$ ni iteraciones, pero invertir $X^TX$ es caro si $n$ es grande, hay que **rehacerla** con datos nuevos y **no existe** si $X^TX$ es singular ($m < n + 1$ o variables redundantes). Nunca olvidar la **columna de unos** ($x_0 = 1$).",
+  "example": "4 casas con 4 variables + sesgo: $X$ es $4\\times5$, $X^TX$ es $5\\times5$ con rango 4 → singular (la tabla de L3 p.63).",
+  "quote": "“have to calculate everything” (con un dato nuevo, la ecuación normal se rehace) — Mei, S03 ≈18 min",
+  "source": "L3 p.63, p.67 / S03",
+  "link": "#/estudio/M1/normal-equation"
+ },
+ {
+  "id": "t05",
+  "module": "M1",
+  "wrong": "El escalado de variables cambia el mínimo y es obligatorio para la ecuación normal.",
+  "right": "El escalado **acelera GD** (contornos redondos en vez de alargados). No cambia el ajuste de la regresión lineal y la ecuación normal no lo necesita.",
+  "example": "Tamaños 1000–3000 ft², $\\mu = 2000$, $\\sigma = 500$: $x = 2500$ → min-max $0.75$, estandarizado $1.0$.",
+  "quote": "“So always keep in mind that try to keep the scale about the same level.” — Mei, S03 ≈25 min",
+  "source": "L3 p.68-69 / S03",
+  "link": "#/estudio/M1/feature-scaling"
+ },
+ {
+  "id": "t06",
+  "module": "M1",
+  "wrong": "La métrica con que se evalúa el modelo debe ser la misma función que el costo con que se entrena.",
+  "right": "**El costo no es la métrica.** Se entrena minimizando $J$ y se evalúa con la métrica elegida ($R^2$, MAE, $F_1$…).",
+  "example": "$y = (2,4,6)$, $\\hat y = (3,4,5)$: $J = \\frac{1}{2m}\\text{RSS} = 2/6 = 0.333$, pero $R^2 = 1 - 2/8 = 0.75$.",
+  "quote": "“Loss function [/] cost function is not [a] metric … If you use the R square [to] measure the performance of the model, doesn't mean that you have to use R square to train the model.” — Mei, S02 ≈2:31–2:37",
+  "source": "S02 / S05 / L5 p.25",
+  "link": "#/estudio/M1/regression-metrics"
+ },
+ {
+  "id": "t07",
+  "module": "M2",
+  "wrong": "Para la logística se puede usar el error cuadrático; y el log puede ser en base 10.",
+  "right": "MSE con la sigmoide da un costo **no convexo** (mínimos locales); por eso se usa entropía cruzada, que es convexa. Log = **logaritmo natural**.",
+  "example": "$y = 1$, $h = 0.8$: costo $= -\\ln 0.8 = 0.223$. Con $\\log_{10}$ saldría $0.097$ (incorrecto).",
+  "quote": "“This is the the natural log… We always use the natural.” — Gao, S03 ≈1:13",
+  "source": "deck 5 / A2 2.1 / S03",
+  "link": "#/estudio/M2/logistic-cost"
+ },
+ {
+  "id": "t08",
+  "module": "M2",
+  "wrong": "La clase $y = 1$ siempre queda a la derecha (o arriba) de la frontera.",
+  "right": "$h_\\theta(x) \\ge 0.5 \\Leftrightarrow \\theta^Tx \\ge 0$. La frontera es $\\theta^Tx = 0$ y hay que **evaluar un punto** para ver de qué lado queda $y = 1$; un coeficiente negativo invierte el lado.",
+  "example": "$\\theta = [4, 0, -1]$: frontera $x_2 = 4$ (horizontal). En $(0,0)$, $\\theta^Tx = 4 > 0$ → $y = 1$ **debajo** de la recta.",
+  "quote": "“We need to find out which side we should assign the positive class and which side should be the negative class.” — Gao, S03 ≈1:04",
+  "source": "deck 4 / S03",
+  "link": "#/estudio/M2/decision-boundary"
+ },
+ {
+  "id": "t09",
+  "module": "M2",
+  "wrong": "En uno contra todos, las salidas son probabilidades que suman 1, igual que en softmax.",
+  "right": "Uno contra todos entrena $K$ clasificadores **independientes**: sus salidas **no suman 1** y no son excluyentes. Softmax es un solo modelo y sus probabilidades **sí suman 1**. En ambos se predice la mayor.",
+  "example": "Uno contra todos: $0.6, 0.2, 0.9$ (suma 1.7). Softmax con $z = (1, 0, 2)$: $0.245, 0.090, 0.665$ (suma 1).",
+  "quote": null,
+  "source": "S04 / L4 p.31",
+  "link": "#/estudio/M2/one-vs-all"
+ },
+ {
+  "id": "t10",
+  "module": "M3",
+  "wrong": "Un $\\lambda$ muy grande no puede hacer daño: solo elimina más sobreajuste.",
+  "right": "$\\lambda$ enorme → $\\theta_1, \\dots, \\theta_n \\to 0$ y $h \\approx \\theta_0$: **subajusta incluso el entrenamiento** (alto sesgo). Respuesta C del deck 6.",
+  "example": "$y = (3, 5, 10)$ con $\\lambda = 10^{10}$: el modelo predice $\\approx 6$ (la media) para cualquier $x$.",
+  "quote": "“As long as we see there is a regularization term, we know that [it can] help with overfitting problem, and this this is just a lambda we choose it wrongly.” — Gao, S04 ≈52 min",
+  "source": "deck 6 / S04",
+  "link": "#/estudio/M3/lambda-effect"
+ },
+ {
+  "id": "t11",
+  "module": "M3",
+  "wrong": "$\\theta_0$ se regulariza como los demás, o bien no se actualiza.",
+  "right": "**$\\theta_0$ no se regulariza** (la suma empieza en $j = 1$; la matriz es $\\mathrm{diag}(0, 1, \\dots, 1)$), pero **sí se actualiza** con el paso normal de GD, sin el factor $(1 - \\alpha\\lambda/m)$.",
+  "example": "Datos $(0,1),(1,1),(2,4)$, $\\lambda = 1$: con $\\mathrm{diag}(0,1)$, $\\theta = (1, 1)$. Con $\\lambda I$ (error) saldría $\\theta = (0.6, 1.2)$.",
+  "quote": null,
+  "source": "L4 p.38-43 / S04",
+  "link": "#/estudio/M3/regularized-cost"
+ },
+ {
+  "id": "t12",
+  "module": "M3",
+  "wrong": "Para corregir el sobreajuste, lo primero es aplicar PCA.",
+  "right": "El remedio contra el sobreajuste es la **regularización** (y más datos). PCA sirve para comprimir, acelerar y visualizar; como remedio \"might work OK, but isn't a good way\".",
+  "example": "Clasificador con error de entrenamiento 1% y de validación 18%: subir $\\lambda$ o conseguir más datos, no PCA.",
+  "quote": "“PCA is definitely not something that comes to our minds firstly when we want to address the overfitting.” — Gao, S10a ≈52:15",
+  "source": "L10 p.35 / S10",
+  "link": "#/estudio/M3/overfitting-remedies"
+ },
+ {
+  "id": "t13",
+  "module": "M4",
+  "wrong": "Los hiperparámetros se eligen con el error de test (o con el de entrenamiento).",
+  "right": "Se eligen con el conjunto de **validación** (dev/CV). El test se usa **una sola vez** al final; si se usa para elegir, su error es una estimación **optimista**.",
+  "example": "Elegir el grado $d$ con el menor $J_{test}$ y reportar ese mismo $J_{test}$: la estimación queda sesgada a la baja (L5 p.14).",
+  "quote": "“And keep in mind, we always save the test set before we know which model we want to use.” — Gao, S05 ≈1:29–1:37",
+  "source": "deck 15 / L5 p.14-18",
+  "link": "#/estudio/M4/train-dev-test"
+ },
+ {
+  "id": "t14",
+  "module": "M4",
+  "wrong": "Más datos siempre mejoran un modelo que funciona mal.",
+  "right": "Con **alto sesgo** más datos **no ayudan** (las curvas ya convergieron a un error alto). Con **alta varianza** sí suelen ayudar (la brecha se cierra al crecer $m$).",
+  "example": "Objetivo 5%: train 15% / dev 16% → alto sesgo, más datos no. Train 6% / dev 16% → alta varianza, más datos sí.",
+  "quote": null,
+  "source": "deck 8-10 / L5 p.41-42 / A3 Q4",
+  "link": "#/estudio/M4/learning-curves"
+ },
+ {
+  "id": "t15",
+  "module": "M4",
+  "wrong": "Un error de entrenamiento del 7% siempre es \"alto sesgo\"; un error de train parecido al de dev significa que el modelo está bien.",
+  "right": "Se juzga **contra el error objetivo**: sesgo evitable ≈ train − objetivo; varianza ≈ dev − train.",
+  "example": "Objetivo 5%: 15/16 → sesgo (10 pp vs 1 pp); 6/16 → varianza (1 vs 10); 15/30 → ambos (10 vs 15).",
+  "quote": "“You should always set a target error before you do any optimization ... this is just something you need to keep in mind.” — Gao, S05 ≈49–56 min",
+  "source": "deck 8-10 / S05",
+  "link": "#/estudio/M4/target-error"
+ },
+ {
+  "id": "t16",
+  "module": "M4",
+  "wrong": "Más $\\lambda$ o más datos sirven para el alto sesgo.",
+  "right": "**Sesgo** → más variables, términos polinómicos, **menos** $\\lambda$, modelo más grande. **Varianza** → más datos, menos variables, **más** $\\lambda$, parada temprana, modelo más pequeño.",
+  "example": "Train 15% / dev 16% (objetivo 5%): agregar variables o bajar $\\lambda$; recolectar más datos no reduce el 15%.",
+  "quote": null,
+  "source": "L5 p.43 / A3 1.2",
+  "link": "#/estudio/M4/remedies"
+ },
+ {
+  "id": "t17",
+  "module": "M5",
+  "wrong": "$C$ y $\\lambda$ no están relacionados; un $C$ grande da un margen más ancho.",
+  "right": "**$C = 1/\\lambda$**. $C$ grande ≈ $\\lambda$ pequeño → margen estrecho, sensible a atípicos (alta varianza). $C$ pequeño → margen ancho, más sesgo.",
+  "example": "$\\lambda = 0.05$ equivale a $C = 20$. Con un atípico, subir $C$ de 1 a 1000 dobla la frontera para clasificarlo (A3 2.4).",
+  "quote": "“And keep in mind, largely if we choose too large C, it might have lower bias [and] high variance. And if we choose a small C, it may have higher bias [and] low variance.” — Gao, S06 ≈1:39",
+  "source": "deck 11 / L6 p.42 / A3 Q10",
+  "link": "#/estudio/M5/svm-c-lambda"
+ },
+ {
+  "id": "t18",
+  "module": "M5",
+  "wrong": "Un $\\sigma^2$ pequeño da una frontera más suave.",
+  "right": "$\\sigma^2$ **grande** → rasgos que varían suavemente, más **sesgo**. $\\sigma^2$ **pequeño** → caen rápido con la distancia, frontera compleja, más **varianza**.",
+  "example": "$\\|x - l\\|^2 = 2$: $f = 0.135$ ($\\sigma^2 = 0.5$), $0.368$ ($\\sigma^2 = 1$), $0.717$ ($\\sigma^2 = 3$).",
+  "quote": null,
+  "source": "L6 p.37, 42",
+  "link": "#/estudio/M5/sigma-effect"
+ },
+ {
+  "id": "t19",
+  "module": "M5",
+  "wrong": "$\\theta$ es paralelo a la frontera y $\\|\\theta\\|$ se obtiene con el punto más lejano.",
+  "right": "$\\theta$ es **perpendicular** a la frontera. En el óptimo, $p^{(i)}\\|\\theta\\| = 1$ con el vector de soporte (el **más cercano**): $\\|\\theta\\| = 1/p$, margen total $2/\\|\\theta\\|$.",
+  "example": "Puntos más cercanos con $p = \\pm2$ → $\\|\\theta\\| = 1/2$ y margen total 4 (deck 12).",
+  "quote": "“The θ vector is always perpendicular to the decision boundary. So this is a property of SVM.” — Gao, S06 ≈56–59 min",
+  "source": "deck 12 / S06",
+  "link": "#/estudio/M5/svm-projection"
+ },
+ {
+  "id": "t20",
+  "module": "M5",
+  "wrong": "El SVM no necesita escalar las variables.",
+  "right": "Con kernel gaussiano las distancias $\\|x - l\\|^2$ las domina la variable de mayor escala: hay que **escalar**. \"SVM doesn't require feature scaling\" es la respuesta NOT de A3 Q6.",
+  "example": "Luz 20 m vs 50 m y área 50 000 vs 51 000: $\\|x - l\\|^2 = 30^2 + 1000^2$; la gran diferencia de luz es solo el 0.09% de la distancia.",
+  "quote": null,
+  "source": "A3 Q6 / L6 p.45",
+  "link": "#/estudio/M5/svm-practice"
+ },
+ {
+  "id": "t21",
+  "module": "M5",
+  "wrong": "Quitar cualquier punto de entrenamiento cambia la frontera del SVM.",
+  "right": "Solo los **vectores de soporte** definen la frontera. Quitar otro punto no la mueve; quitar un vector de soporte puede moverla (y el margen puede crecer).",
+  "example": "$P_1(1,1)$, $P_2(2,0)$, $P_3(2,3)$: $\\theta^TP_2 = -1.4$ (fuera del margen); quitar $P_2$ no cambia nada, quitar $P_1$ sí.",
+  "quote": "“You don't need to think of the larger one. You just need to make sure the smallest one, the closest data point, can have the largest distance, the largest projection.” — Gao, S06 ≈1:00:48",
+  "source": "A3 Q7 / L6 p.4",
+  "link": "#/estudio/M5/svm-margin"
+ },
+ {
+  "id": "t22",
+  "module": "M6",
+  "wrong": "Varias capas sin activación (o con activación lineal) ya dan un modelo no lineal.",
+  "right": "Sin activación no lineal en cada capa, la red entera equivale a **un solo modelo lineal** (o a una logística si solo la salida es sigmoide).",
+  "example": "Red 3-3-1 del deck sin activaciones $= 0.74 + 0.28x_1 + 0.21x_2 - 0.31x_3$; en $x = (1,2,3)$ da $0.51$.",
+  "quote": "“We need the Nonlinear nonlinearity in every single layer … Otherwise … it reduces to what logistic regression model.” — Mei, S07 ≈34 min",
+  "source": "S07 / L7 p.26",
+  "link": "#/estudio/M6/activations"
+ },
+ {
+  "id": "t23",
+  "module": "M6",
+  "wrong": "Inicializar todos los pesos en cero (o en una misma constante) solo hace más lento el entrenamiento.",
+  "right": "Con pesos idénticos todas las unidades ocultas calculan lo mismo y reciben la misma actualización: la **simetría** nunca se rompe. Hay que inicializar **al azar** en $[-\\varepsilon, \\varepsilon]$.",
+  "example": "Red 2-2-1 con todo en cero: las dos unidades ocultas dan 0.5 y sus pesos siguen iguales tras cada iteración; con 0.5 en todos pasa lo mismo.",
+  "quote": "“Zero go that way, zero go back. Everything is zero all the time.” — Mei, S07 ≈1:37–1:43",
+  "source": "A4 Q3 / L7 p.65",
+  "link": "#/estudio/M6/random-init"
+ },
+ {
+  "id": "t24",
+  "module": "M6",
+  "wrong": "Gradient checking calcula los gradientes con que se entrena la red.",
+  "right": "Gradient checking solo **verifica** backprop (comparando con $[J(\\theta+\\varepsilon) - J(\\theta-\\varepsilon)]/2\\varepsilon$) y luego se **apaga**: es muy lento.",
+  "example": "$J = \\theta^3$ en $\\theta = 1$, $\\varepsilon = 0.01$: centrada $3.0001$, de un lado $3.0301$ (real 3).",
+  "quote": "“This is really time consuming.” — Mei, S07 ≈1:37",
+  "source": "A4 Q4 / L7 p.60-63",
+  "link": "#/estudio/M6/gradient-checking"
+ },
+ {
+  "id": "t25",
+  "module": "M6",
+  "wrong": "Una sola neurona (perceptrón) puede aprender XOR si se entrena lo suficiente.",
+  "right": "XOR/XNOR **no son linealmente separables**: una neurona es un clasificador lineal. Hace falta al menos una capa oculta.",
+  "example": "XNOR = OR(AND($x$), NOR($x$)) con AND $(-30, 20, 20)$, NOR $(10, -20, -20)$ y OR $(-10, 20, 20)$.",
+  "quote": "“You cannot draw a line to separate them. It's not linearly separable problem.” — Mei, S07 ≈53–60 min",
+  "source": "deck 19 / S07",
+  "link": "#/estudio/M6/xor-nonlinear"
+ },
+ {
+  "id": "t26",
+  "module": "M7",
+  "wrong": "Una CNN hace convolución en sentido estricto (voltea el kernel), así que correlación y convolución dan lo mismo.",
+  "right": "\"A CNN actually does cross-correlation\": la **correlación** no voltea la máscara; la **convolución** la gira 180°. Con pesos aprendidos da igual, pero con una máscara **dada** y no simétrica los resultados difieren.",
+  "example": "Imagen 5×5 y máscara 1…9 del deck: correlación $122$ (y $137$, no 138); convolución $118$.",
+  "quote": "“But one thing you need to keep in mind is that it's actually doing cross correlation, not convolution.” — Mei, S08 ≈41 min",
+  "source": "deck 24-25 / L8 p.16",
+  "link": "#/estudio/M7/correlation-convolution"
+ },
+ {
+  "id": "t27",
+  "module": "M7",
+  "wrong": "Tamaño de salida $= (n - k)/s + 1$, sin piso y con el relleno de un solo lado; 'same' conserva el tamaño siempre.",
+  "right": "$\\lfloor(n + p_{arriba} + p_{abajo} - k)/s\\rfloor + 1$. El relleno se cuenta en **ambos** lados y hay **piso**. 'Same' conserva el tamaño solo con stride 1; 'valid' no agrega relleno.",
+  "example": "5×6, $k = 3$, $s = 2$, valid: alto $\\lfloor 2/2\\rfloor + 1 = 2$; ancho $\\lfloor 3/2\\rfloor + 1 = 2$ → $2\\times2$.",
+  "quote": "“We need to precisely calculate the input output size. Otherwise, if they do not match, we'll not be able to actually get the code work.” — Mei, S08 ≈1:19",
+  "source": "deck 26 / L8 p.35-36",
+  "link": "#/estudio/M7/conv-output-size"
+ },
+ {
+  "id": "t28",
+  "module": "M7",
+  "wrong": "Con varios canales de entrada cada canal da su propia salida, con su propio sesgo.",
+  "right": "Un filtro abarca **todos** los canales: se **suman** los productos de los canales y se agrega **un** sesgo por filtro. Un filtro = un canal de salida.",
+  "example": "Deck 28: $308 + (-498) + 164 + 1 = -25$ (sin sesgo, $-26$; con un sesgo por canal sería incorrecto).",
+  "quote": "“Each filter you have three channels as input channel … multiple filters as output, that's output channel.” — Mei, S08 ≈1:19",
+  "source": "deck 27-28 / L8 p.37-38",
+  "link": "#/estudio/M7/multichannel-conv"
+ },
+ {
+  "id": "t29",
+  "module": "M7",
+  "wrong": "Max pooling reduce el número de canales y tiene pesos que se entrenan.",
+  "right": "Pooling reduce **alto y ancho**, actúa canal por canal (**no** cambia los canales) y **no tiene parámetros** entrenables.",
+  "example": "Max 2×2, stride 2 sobre $[[3,1,3,5],[1,2,7,9],[8,1,3,5],[2,10,2,1]]$ → $[[3,9],[10,5]]$. Un mapa $8\\times8\\times16$ queda $4\\times4\\times16$.",
+  "quote": "“The only parameter there is the stride … usually stride is two.” — Mei, S08 ≈1:31–1:37",
+  "source": "A4 Q8 / L8 p.40",
+  "link": "#/estudio/M7/pooling"
+ },
+ {
+  "id": "t30",
+  "module": "M8",
+  "wrong": "Si el costo de k-means sube en alguna iteración, la tasa de aprendizaje es muy grande.",
+  "right": "k-means **no tiene tasa de aprendizaje**. Cada paso minimiza $J$ en un bloque de variables, así que $J$ **nunca sube**; si sube, hay un **error de código**.",
+  "example": "Puntos $(1,1),(2,1),(1,2),(4,3),(5,4),(4,5)$ con $\\mu_1 = (1,1)$, $\\mu_2 = (5,4)$: $J = 1.0$ y tras mover los centroides $J = 0.667$.",
+  "quote": "“We also need to keep in mind the cost function shouldn't go up, shouldn't increase.” — Gao, S09 ≈44 min",
+  "source": "deck 31 / S09",
+  "link": "#/estudio/M8/kmeans-cost"
+ },
+ {
+  "id": "t31",
+  "module": "M8",
+  "wrong": "Si $J$ con $K = 5$ es mayor que con $K = 3$, hay un error, o el $K$ correcto es 3.",
+  "right": "El $J$ **óptimo global** no sube con $K$, pero cada corrida llega solo a un **mínimo local**. Se repite con varias inicializaciones al azar y se toma el menor $J$.",
+  "example": "$J(K) = 820, 310, 140, 190$ para $K = 1..4$: la corrida con $K = 4$ quedó atascada; repetirla.",
+  "quote": "“At least try some different random initialization for different points and also for different k numbers.” — Gao, S09 ≈1:02:40",
+  "source": "deck 32 / S09",
+  "link": "#/estudio/M8/kmeans-init"
+ },
+ {
+  "id": "t32",
+  "module": "M8",
+  "wrong": "k-means sirve para cualquier forma de grupo y el codo siempre da el $K$ correcto.",
+  "right": "k-means asume grupos más o menos **esféricos** (usa solo la distancia a la media); para grupos alargados, GMM. No hay un $K$ \"correcto\": depende del **uso final**.",
+  "example": "Tallas: S/M/L ($K = 3$) o XS–XL ($K = 5$) con los mismos datos. Datos de pesaje en movimiento alargados → GMM.",
+  "quote": "“There is no rule of thumb that we should choose k equals to any value. We can use that elbow method to help us make decision… but still you need to think of your application.” — Gao, S09 ≈1:35",
+  "source": "L9 p.33-37 / A5 Q5",
+  "link": "#/estudio/M8/kmeans-limits"
+ },
+ {
+  "id": "t33",
+  "module": "M9",
+  "wrong": "PCA es lo mismo que ajustar una recta por regresión lineal.",
+  "right": "PCA minimiza el error de proyección **ortogonal** y trata todas las variables por igual, sin etiquetas. La regresión minimiza el error **vertical** en $y$.",
+  "example": "En una nube 2D con su recta: PCA mide los segmentos perpendiculares; la regresión, los verticales.",
+  "quote": "“So one thing we need to keep in mind is that PCA is not linear regression…” — Gao, S10a ≈12 min",
+  "source": "A5 Q6 / L10 p.13",
+  "link": "#/estudio/M9/pca-vs-regression"
+ },
+ {
+  "id": "t34",
+  "module": "M9",
+  "wrong": "PCA se puede ajustar con todos los datos y sin centrarlos.",
+  "right": "Antes de PCA: **centrar** (restar la media) y **escalar** si las unidades difieren. Ajustar el mapeo **solo con train** y aplicar el mismo a validación y test.",
+  "example": "$(2,3),(4,4),(6,8)$ sin centrar da una \"C\" falsa $[[28, 35],[35, 44.5]]$; centrados (medias 4 y 5) dan $C = [[4,5],[5,7]]$.",
+  "quote": "“Everything we do is to the training dataset. Definitely, we still don't want our model to see anything on the validation set or the test set.” — Gao, S10a ≈49:32",
+  "source": "A5 Q7 / L10 p.16, 33",
+  "link": "#/estudio/M9/pca-preprocessing"
+ },
+ {
+  "id": "t35",
+  "module": "M9",
+  "wrong": "PCA reduce el número de ejemplos a $k$; con $k = n$ los nuevos $z$ son iguales a $x$.",
+  "right": "Se obtienen $z^{(1)}, \\dots, z^{(m)} \\in \\mathbb{R}^k$: siguen siendo **$m$ ejemplos**, con $k \\le n$. Con $k = n$ la **reconstrucción** es exacta y se retiene el 100%, pero $Z = XU$ es una rotación de $X$.",
+  "example": "$m = 500$, $n = 40$, $k = 6$: $U_{reduce}$ es $40\\times6$ y $Z$ es $500\\times6$.",
+  "quote": "“Because when we are doing dimensionality reduction, we won't cut or remove any data points. So the data points should be the same as our original amount of data.” — Gao, S10a ≈5:24",
+  "source": "deck 33, 36 / S10",
+  "link": "#/estudio/M9/pca-projection"
+ },
+ {
+  "id": "t36",
+  "module": "M9",
+  "wrong": "Da igual el orden de los valores propios; se puede conservar el vector de menor error.",
+  "right": "Ordenar los valores propios de **mayor a menor** y conservar los $k$ mayores: el de mayor valor propio es la dirección de mayor varianza (menor error de proyección).",
+  "example": "Deck 35: $S = (7.9395,\\ 0.0605)$; con $u^{(1)}$ se retiene $7.9395/8 = 99.24\\%$; con el otro, solo 0.76%.",
+  "quote": "“Just something keep in mind: you always follow the descending order to put all of your eigenvalues, and then you will keep the larger one.” — Gao, S10a ≈34 min",
+  "source": "A5 Q10 / L10 p.26",
+  "link": "#/estudio/M9/pca-covariance"
+ },
+ {
+  "id": "t37",
+  "module": "M10",
+  "wrong": "La recompensa es un error que el agente minimiza.",
+  "right": "El agente **maximiza** la recompensa acumulada (el retorno con descuento, o su valor esperado). Una recompensa negativa es un castigo, no un \"error\".",
+  "example": "Dron: recompensas $-1, -1, -1, +20$ con $\\gamma = 0.5$ → $G = 0.75$; el agente busca rutas que hagan $G$ lo más grande posible.",
+  "quote": null,
+  "source": "L11 p.9, 14 / A6 Q3",
+  "link": "#/estudio/M10/rl-terms"
+ },
+ {
+  "id": "t38",
+  "module": "M10",
+  "wrong": "Al bajar ε el agente explora más.",
+  "right": "Con probabilidad ε **explora** (acción al azar) y con $1 - \\varepsilon$ **explota** (la de mayor $Q$). Al bajar ε durante el entrenamiento, el agente **explota más**.",
+  "example": "ε = 0.2 con 4 acciones (la rama aleatoria incluye la greedy): $P(\\text{greedy}) = 0.8 + 0.2/4 = 0.85$.",
+  "quote": null,
+  "source": "A6 Q6-7 / L11 p.21",
+  "link": "#/estudio/M10/epsilon-greedy"
+ },
+ {
+  "id": "t39",
+  "module": "M10",
+  "wrong": "Q-learning necesita el modelo del entorno y usa la acción que realmente toma después.",
+  "right": "Q-learning es **sin modelo** (model-free) y **off-policy**: actúa con ε-greedy, pero el objetivo usa $\\max_a Q(s', a)$, el mejor valor del **estado siguiente**.",
+  "example": "$Q = 4$, $R = 2$, Q siguientes $3, 4, 7$, $\\alpha = 0.5$, $\\gamma = 0.9$: Q-learning da $6.15$; usar la acción tomada ($Q = 3$) da $4.35$ (incorrecto).",
+  "quote": null,
+  "source": "A6 Q9-10 / L11 p.17, 23",
+  "link": "#/estudio/M10/model-free"
+ },
+ {
+  "id": "t40",
+  "module": "M10",
+  "wrong": "γ solo cambia un poco los números; con γ = 1 todo sigue finito.",
+  "right": "γ cerca de 0 → agente **miope** (solo ve la recompensa inmediata). γ → 1 sin estado terminal (o con un lazo con recompensa) → valores que **crecen sin límite**.",
+  "example": "Habitaciones: γ = 0.8 → $Q(F,F) = 100/(1 - 0.8) = 500$; γ = 0 → solo las entradas hacia F valen 100 y desde C no hay ruta; γ = 1 → $Q(F,F)$ crece 200 por barrido.",
+  "quote": null,
+  "source": "deck 41 / L11 p.14",
+  "link": "#/estudio/M10/return-discount"
+ },
+ {
+  "id": "t41",
+  "module": "M0",
+  "wrong": "Todas las preguntas tienen una sola respuesta correcta; \"NOT\" se lee de pasada.",
+  "right": "Leer si dice **\"check all that apply\"** (varias) o es de una sola respuesta: lo indicarán. **Subrayar NOT / FALSE** antes de mirar las opciones.",
+  "example": "A2 Q7: \"$g(a) \\ge 1/2$\" y \"$g(a) \\ge 0$\" son ambas verdaderas cuando $a \\ge 0$; en una de selección múltiple se marcan las dos.",
+  "quote": "“For final exam, we also have like single choice and multiple choice, and we will notify you, so you will notice.” — Gao, S09 ≈32 min",
+  "source": "S09 / A3 Q5-6 / A6 Q1, Q5",
+  "link": "#/estudio/M0/exam-format"
+ },
+ {
+  "id": "t42",
+  "module": "M0",
+  "wrong": "En los cálculos basta con escribir el resultado final.",
+  "right": "Escribir la fórmula y **cada paso intermedio**: las cadenas (forward → backward → actualización; $Q(B,F) \\to Q(D,B)$) dan crédito parcial y un error temprano se arrastra.",
+  "example": "Habitaciones: $Q(B,F) = 100$ primero y luego $Q(D,B) = 0 + 0.8\\cdot100 = 80$. Si se calcula $Q(D,B)$ antes, sale 0: el orden importa.",
+  "quote": null,
+  "source": "deck 20-23, 38-39",
+  "link": "#/estudio/M0/exam-format"
+ }
+]
