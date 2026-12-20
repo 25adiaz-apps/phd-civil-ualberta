@@ -10,17 +10,18 @@ Modelo: la app de Structural Reliability ([`../../structural-reliability/final-e
 
 ## 0. Estado actual y próximo paso
 
-**Fecha del examen final: probablemente martes 22 de diciembre de 2026** (S06: "right now it says December 22, but I'm not sure"; S10: el departamento fija la fecha y no se cambia). **Falta confirmarla** (§14). Hoy es sábado 19-dic: quedan ≈3 días. Por eso el desarrollo va en un **sprint de examen** (§13).
+**Examen final (confirmado): martes 22 de diciembre de 2026, 2.5 h, aula 1-001, calculadora no programable, apuntes abiertos.** Quedan ≈3 días. Por eso el desarrollo va en un **sprint de examen** (§13).
 
 | Fase | Contenido | Estado |
 |---|---|---|
 | F0 | Análisis de todo el material (7 informes) y este plan | ✅ hecho (19-dic) |
-| F1 | MVP: app copiada y adaptada de la de Reliability, repo privado, **Set 001 (diagnóstico)**, gimnasio de cálculo | ⏳ espera las respuestas de §14 |
-| F2 | Estudio: 12 módulos, widgets, trampas, banco rápido, hoja resumen (si está permitida), día del examen | ⏳ |
+| P | **Paquete impreso** para el examen con apuntes abiertos (§10.5) | ✅ hecho (19-dic) |
+| F1 | MVP: app copiada y adaptada de la de Reliability, repo privado, **Set 001 (diagnóstico)**, gimnasio de cálculo | ⏳ siguiente |
+| F2 | Estudio: 12 módulos, widgets, trampas, banco rápido, guía del paquete impreso, día del examen | ⏳ |
 | F3 | Ciclo 1: diagnóstico del Set 001 → Set 002 dirigido | ⏳ |
 | F4 | Simulacro (`sim-001`) + ciclo 2 → Set 003 de confirmación | ⏳ |
 
-**Próximo paso:** el usuario responde las preguntas de §14; después se arranca F1.
+**Próximo paso:** F1. El usuario crea el token fine-grained del repo nuevo (o agrega el repo al token actual) cuando la app esté publicada.
 
 ---
 
@@ -82,14 +83,16 @@ No se dieron (aunque estén en el sílabo o en las notas automáticas): análisi
 | Aspecto | Lo que se sabe | Fuente |
 |---|---|---|
 | Peso | **30%** de la nota. No hubo parcial. | S01 |
-| Fecha | **22-dic** (tentativa; el departamento fija la fecha y no se cambia) | S06 00:00–02:54; S10b 0:21–1:40 |
+| Fecha | **Martes 22-dic, 2.5 h, aula 1-001** (confirmado) | Usuario, 19-dic |
 | Tipo | "**objective**": "single choice and multiple choice, and we will notify you" (se indicará cuándo hay varias respuestas correctas) | S09 ≈32:09–33:00 |
 | Parecido | "**something similar, but it won't be the same question we had on the slides**" | S09 ≈32:48 |
 | Ejemplos oficiales | Deck de 46 diapositivas: ≈55% **cálculo a mano**, ≈36% selección (V/F con "why", simple, "check all that apply", elegir figura), ≈9% diagnóstico sesgo/varianza | `assignments-and-samples.md` §0 |
 | Temas del deck | Supervisado clásico 35% · NN/DL 32.5% · No supervisado 20% · RL 12.5% · **LLMs 0%** · métricas 0% · GD solo 0% | idem §0.1 |
 | Fuera de examen (dicho) | Derivación del gradiente de la logística ("we won't include it in the final"); cálculos de GMM ("we won't have kind of calculation for this part"); diapositivas de SVD ("not mandatory"); representación de imágenes ("not a computer vision class") | S04; S09 ≈1:47; S10a ≈26:51; S08 |
 | RL | Nivel introductorio ("some basic things") | S10b |
-| Duración, lugar, calculadora, hoja resumen | **Desconocido** (preguntas de §14) | — |
+| Calculadora | **No programable** | Usuario, 19-dic |
+| Material permitido | **Apuntes abiertos**: se lleva el paquete impreso de §10.5 | Usuario, 19-dic |
+| Clases | La última fue S11 (20-nov), sin transcripción porque el usuario no asistió. No hubo más información del examen. | Usuario, 19-dic |
 
 **Lo más probable:** un examen como el deck de ejemplo: las mismas **plantillas de cálculo** con números o contextos nuevos, más preguntas conceptuales al estilo de los quizzes de Andrew Ng (Coursera), varias del tipo "check all that apply". El orden de prioridad sale del deck: SVM, CNN, Q-learning, forward/backprop, k-means y PCA pesan más que LLMs y métricas.
 
@@ -281,7 +284,7 @@ Prioridad para el final: ★★★ muy probable (está en el deck) · ★★ pro
 - Transformer y atención (idea), entrenamiento por predicción de la siguiente palabra, aprendizaje en contexto, RLHF, flujos agénticos, evaluación, MCP, ingeniería de contexto, aplicaciones civiles.
 - Solo conceptual (no está en el deck ni en las tareas).
 
-Presentaciones de estudiantes (árboles de decisión y random forest, aprendizaje semisupervisado, IA explicable, zero/few-shot, transformers, ética, seguridad): **fuera del plan** salvo que el usuario diga otra cosa (§14).
+Presentaciones de estudiantes (árboles de decisión y random forest, aprendizaje semisupervisado, IA explicable, zero/few-shot, transformers, ética, seguridad): **fuera del plan** (confirmado por el usuario, §14).
 
 ---
 
@@ -355,8 +358,8 @@ Lista completa en el Apéndice A de cada informe (≈190 en total). Las que pued
 4. **Ejercicios:** sets de Claude (diagnóstico, refuerzo, simulacro), en modo práctica o examen.
 5. **Gimnasio de cálculo** (nuevo, §10.3).
 6. **Banco rápido:** preguntas cortas con repetición espaciada local. Semilla: ≈230 ideas de los informes + 50 ítems de quiz de las tareas + quizzes de clase.
-7. **Simulacro final** con el formato y la duración del examen.
-8. **Hoja resumen** (solo si está permitida, §14).
+7. **Simulacro final** con el formato y la duración del examen (2.5 h), usando el paquete impreso.
+8. **Paquete impreso** (§10.5): índice y dónde está cada fórmula, para encontrarla rápido en el examen.
 9. **Nomenclatura** (§8) y **Ajustes**.
 
 ### 10.3 Gimnasio de cálculo (nuevo)
@@ -387,7 +390,14 @@ Sirve solo para la **fluidez mecánica**. La variedad la ponen los sets de Claud
 
 ### 10.4 Idioma
 
-Se propone (pendiente de confirmar, §14): **enunciados de los ejercicios en inglés**, como en el examen, porque el examen castiga la lectura imprecisa ("NOT", "check all that apply", "in a typical setting"). **Explicaciones, estudio y retroalimentación en español**, con el término en inglés la primera vez.
+Confirmado: **enunciados de los ejercicios en inglés**, como en el examen, porque el examen castiga la lectura imprecisa ("NOT", "check all that apply", "in a typical setting"). **Explicaciones, estudio y retroalimentación en español**, con el término en inglés la primera vez.
+
+### 10.5 Paquete impreso para el examen (apuntes abiertos)
+
+`print/build_print_pack.py` genera `print/ML-final-exam-slides.pdf` (91 páginas Letter, 2 diapositivas por página; **no se sube a git** porque contiene las diapositivas del curso). Lee los mazos directamente de `files/sessions.zip` y del deck de ejemplo.
+- **Página 1:** índice por tema. **Página 2:** ayudas de cálculo (fórmulas dispersas o solo dichas en clase: ecuación normal de un rasgo, inversa 2×2, valores propios 2×2, parámetros de una capa conv, ε-greedy…). **Página 3:** correcciones de las diapositivas incluidas y respuestas verificadas de todos los quizzes del paquete. **Página 4:** curvas que las diapositivas dejan en blanco (curvas de aprendizaje, error vs d y vs λ, J vs iteraciones, codo, costos logístico y hinge, kernel gaussiano).
+- **169 diapositivas en 12 temas**, elegidas viéndolas una por una: fórmulas, reglas de decisión, ejemplos resueltos y quizzes. Fuera: portadas, historia, aplicaciones, Python, derivación del gradiente logístico, GMM (salvo la comparación con k-means) y SVD; de LLMs, solo 3 diapositivas de resumen.
+- La selección está en la lista `SECTIONS` del script. Para cambiarla, editar la lista y volver a ejecutar.
 
 ---
 
@@ -523,7 +533,7 @@ final-exam-preparation/
 - [ ] Módulos por prioridad: M7, M6, M10, M5, M9, M8, M4, M2, M3, M1, M0, M11.
 - [ ] Widgets clave: ventana deslizante de CNN, forward/backward paso a paso, Q-learning en el grafo, margen y C, kernel gaussiano, k-means, proyección PCA, curvas de aprendizaje y diagnosticador, GD con α, frontera logística.
 - [ ] Trampas (§6), nomenclatura (§8), banco rápido.
-- [ ] Hoja resumen (si está permitida) y página del día del examen.
+- [ ] Guía del paquete impreso (dónde está cada fórmula) y página del día del examen.
 
 ### F3: ciclo 1 (20–21 dic)
 - [ ] Diagnóstico del Set 001 → `diag-001.md` + `mastery.json` + `coverage.json`.
@@ -534,6 +544,7 @@ final-exam-preparation/
 - [ ] Ciclo 2 → Set 003 corto de confirmación.
 
 ### 13.1 Estrategia para el día del examen (se muestra en la app)
+0. Llevar el paquete impreso (§10.5). Ir primero a la página 2 (fórmulas) y a la 3 (correcciones); no copiar números de una diapositiva sin mirar la página 3.
 1. Leer si la pregunta es de una o de varias respuestas ("check all that apply"); subrayar NOT/FALSE.
 2. En los cálculos, escribir la fórmula primero y cada paso intermedio: las cadenas dan crédito parcial.
 3. Agregar x₀ = 1 antes de cualquier θᵀx; log natural; sigmoide en ±10 ≈ 0 o 1.
@@ -544,17 +555,17 @@ final-exam-preparation/
 
 ---
 
-## 14. Decisiones pendientes (preguntas al usuario)
+## 14. Decisiones (respondidas por el usuario el 19-dic)
 
-| # | Pregunta | Por qué importa |
+| # | Pregunta | Respuesta |
 |---|---|---|
-| 1 | ¿Fecha, hora, lugar y **duración** del examen confirmados? (¿22-dic?) | Calendario del sprint y duración del simulacro |
-| 2 | ¿Se permite **calculadora**? ¿De qué tipo? | ≈55% del deck es cálculo a mano |
-| 3 | ¿Se permite **hoja resumen** (o es a libro cerrado)? | Si se permite, la guía de la hoja es un entregable central |
-| 4 | **Idioma de los enunciados:** ¿inglés (propuesto) o español? | §10.4 |
-| 5 | ¿Mismo esquema que Reliability (repo privado + token fine-grained)? Se necesita un token para el repo nuevo (o editar el actual y agregarle `machine-learning-exam-data`). | §10.1 |
-| 6 | ¿Hubo clases después del 20-nov o correos de los profesores con más información del examen? | §3 |
-| 7 | ¿Se incluyen los temas de las presentaciones de estudiantes? (propuesto: no) | §7 |
+| 1 | Fecha, lugar y duración | Martes 22-dic, aula 1-001, 2.5 h |
+| 2 | Calculadora | No programable |
+| 3 | Hoja resumen | Apuntes abiertos → paquete impreso de diapositivas (§10.5) |
+| 4 | Idioma de los enunciados | Inglés; explicaciones en español |
+| 5 | Repo privado + token | Sí, mismo esquema que Reliability (`machine-learning-exam-data`) |
+| 6 | Clases o correos después del 20-nov | No: S11 fue la última y no tiene transcripción |
+| 7 | Temas de presentaciones de estudiantes | No se incluyen |
 
 ---
 
@@ -563,3 +574,4 @@ final-exam-preparation/
 | Fecha | Qué se hizo |
 |---|---|
 | 2026-12-19 | Revisión del plan y la app de Reliability. Lectura completa del deck de ejemplo (46 diapositivas) y de las tareas 1–6. Extracción del zip (fechas y temas reales: las carpetas no coinciden con el contenido). Análisis profundo con 7 agentes en paralelo: 6 informes por bloque de sesiones y 1 del deck y las tareas, con todos los cálculos verificados en Python (`source-analysis/`). Diagnóstico privado de las tareas A3–A6 en `data/diagnostics/diag-000-assignments.md`. Se escribió este plan. |
+| 2026-12-19 | Respuestas del usuario a §14 (examen confirmado, apuntes abiertos). **Paquete impreso** (§10.5): revisión visual de las ≈690 diapositivas, selección de 169, PDF de 91 páginas con índice, ayudas de cálculo, correcciones, respuestas de quizzes y curvas. |

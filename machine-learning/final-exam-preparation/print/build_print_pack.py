@@ -1,0 +1,502 @@
+"""Build the printable slide pack for the open-notes final exam.
+
+Reads the lecture decks straight from files/sessions.zip and the sample-questions
+deck from files/final-exam-sample-questions/, places the selected slides two per
+Letter page (grouped by topic, each topic on a new page), and prepends four pages
+of my own: index, calculation aids, slide corrections + quiz answers, and the
+curves that the slides leave blank.
+
+Usage (from this folder):
+    python build_print_pack.py
+Output: ML-final-exam-slides.pdf (gitignored: it contains course material).
+"""
+
+import io
+import re
+import zipfile
+from pathlib import Path
+
+import numpy as np
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_pdf import PdfPages
+import pymupdf
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+SESSIONS_ZIP = ROOT / "files" / "sessions.zip"
+SAMPLE_PDF = ROOT / "files" / "final-exam-sample-questions" / "CIV E 779 - Final Exam - Sample Questions.pdf"
+OUT_PDF = HERE / "ML-final-exam-slides.pdf"
+
+FONT = "C:/Windows/Fonts/arial.ttf"
+FONT_BOLD = "C:/Windows/Fonts/arialbd.ttf"
+
+# ---------------------------------------------------------------------------
+# Selection: (section title, [(deck, slide number), ...])
+# Deck "L<n>" is Lecture n; "SQ" is the Final Exam Sample Questions deck.
+# ---------------------------------------------------------------------------
+SECTIONS = [
+    ("1. Linear algebra (for PCA and the normal equation)",
+     [("L2", p) for p in [10, 22, 23, 36]]),
+    ("2. Linear regression and gradient descent",
+     [("L3", p) for p in [11, 14, 16, 23, 27, 33, 44, 46, 49, 52, 53, 66, 67, 69, 70]]
+     + [("SQ", 2), ("SQ", 3)]),
+    ("3. Logistic regression, one-vs-all and softmax",
+     [("L4", p) for p in [5, 6, 7, 8, 9, 10, 12, 17, 18, 19, 23, 28, 30, 31]]),
+    ("4. Regularization",
+     [("L4", p) for p in [35, 36, 38, 39, 40, 42, 43, 44, 45]]),
+    ("5. Model evaluation, metrics and bias/variance",
+     [("L5", p) for p in [12, 16, 17, 19, 21, 25, 26, 27, 32, 33, 34, 35, 36, 38, 41, 42, 43, 44]]),
+    ("6. Support vector machines and kernels",
+     [("L6", p) for p in [5, 6, 8, 10, 12, 15, 16, 18, 20, 22, 24, 25, 30, 34, 36, 37, 38, 39,
+                          41, 42, 46, 47]]),
+    ("7. Neural networks: forward pass and backpropagation",
+     [("L7", p) for p in [13, 15, 17, 20, 21, 22, 25, 26, 31, 41, 42, 45, 49, 51, 54, 56, 58, 59,
+                          62, 65, 66, 69]]),
+    ("8. Deep learning and CNNs",
+     [("L8", p) for p in [8, 9, 10, 16, 17, 23, 25, 30, 31, 34, 35, 36, 37, 38, 40, 41, 43, 44]]),
+    ("9. Clustering: k-means",
+     [("L9", p) for p in [5, 20, 23, 24, 25, 28, 30, 31, 34, 35, 36, 37, 44]]),
+    ("10. Principal component analysis",
+     [("L10", p) for p in [6, 10, 14, 16, 17, 18, 23, 24, 26, 28, 29, 30, 31, 35, 36]]),
+    ("11. Reinforcement learning and Q-learning",
+     [("L11", p) for p in [9, 14, 15, 17, 21, 22, 23, 24, 26, 27, 28, 29, 32, 33]]),
+    ("12. LLMs and agentic AI",
+     [("L12", p) for p in [10, 13, 71]]),
+]
+
+
+def load_decks():
+    """Return {"L<n>": pymupdf.Document, "SQ": pymupdf.Document}."""
+    decks = {}
+    with zipfile.ZipFile(SESSIONS_ZIP) as z:
+        for info in z.infolist():
+            name = info.filename
+            if "diapositivas" not in name or not name.lower().endswith(".pdf"):
+                continue
+            match = re.search(r"Lecture (\d+)", name)
+            key = "L" + match.group(1)
+            if key in decks:
+                continue  # the same deck appears in two session folders
+            decks[key] = pymupdf.open(stream=z.read(info), filetype="pdf")
+    decks["SQ"] = pymupdf.open(SAMPLE_PDF)
+    return decks
+
+
+def deck_label(deck, slide):
+    if deck == "SQ":
+        return f"Sample Questions · slide {slide}"
+    return f"Lecture {deck[1:]} · slide {slide}"
+
+
+# ---------------------------------------------------------------------------
+# Supplement pages (matplotlib, Letter size)
+# ---------------------------------------------------------------------------
+BLUE = "#1f4e9c"
+RED = "#b3261e"
+GREY = "#555555"
+
+
+def write_lines(fig, lines, x, y_top, size=8.6, gap=1.55):
+    """Write lines top-down. A line starting with '#' is a bold blue heading."""
+    y = y_top
+    step = size * gap / (11 * 72)  # figure fraction per line
+    tall_marks = (r"\frac", r"\sum", r"\max", r"\min", r"\exp")
+    for line in lines:
+        if line == "":
+            y -= step * 0.5
+            continue
+        if line.startswith("#"):
+            y -= step * 0.35
+            fig.text(x, y, line[1:].strip(), fontsize=size + 1.6, fontweight="bold", color=BLUE,
+                     va="top")
+            y -= step
+        elif any(mark in line for mark in tall_marks):
+            # lines with fractions or big operators need about twice the height
+            y -= step * 0.45
+            fig.text(x, y, line, fontsize=size, va="top", color="black")
+            y -= step * 1.85
+        else:
+            fig.text(x, y, line, fontsize=size, va="top", color="black")
+            y -= step
+    return y
+
+
+def page_title(fig, title, subtitle=None):
+    fig.text(0.06, 0.965, title, fontsize=14, fontweight="bold", va="top")
+    if subtitle:
+        fig.text(0.06, 0.94, subtitle, fontsize=8.5, color=GREY, va="top", linespacing=1.4)
+
+
+def aids_page(pdf):
+    fig = plt.figure(figsize=(8.5, 11))
+    page_title(fig, "Ayudas de cálculo",
+               "Fórmulas que el examen usa y que en las diapositivas están dispersas o solo se dijeron en clase.\n"
+               "Notación de los profesores (Andrew Ng).")
+    left = [
+        "#Regresión lineal",
+        r"$h_\theta(x)=\theta^Tx$,  con $x_0=1$;   $J=\frac{1}{2m}\sum_i(h_\theta(x^{(i)})-y^{(i)})^2$",
+        r"Ecuación normal: $\theta=(X^TX)^{-1}X^Ty$  (X con columna de unos)",
+        r"Un solo rasgo: $\theta_1=\frac{\sum(x-\bar{x})(y-\bar{y})}{\sum(x-\bar{x})^2}$,  $\theta_0=\bar{y}-\theta_1\bar{x}$",
+        "Inversa 2×2: [[a, b], [c, d]]⁻¹ = 1/(ad − bc) · [[d, −b], [−c, a]]",
+        r"GD: $\theta_j:=\theta_j-\alpha\frac{1}{m}\sum_i(h_\theta(x^{(i)})-y^{(i)})x_j^{(i)}$  (todos a la vez)",
+        r"Regularizado: $\theta_j:=\theta_j(1-\alpha\frac{\lambda}{m})-\alpha\frac{1}{m}\sum_i(h_\theta(x^{(i)})-y^{(i)})x_j^{(i)}$",
+        r"     ($\theta_0$ no se regulariza)",
+        "J de la regresión lineal es convexa: un solo mínimo (sin óptimos locales).",
+        "",
+        "#Logística y softmax",
+        r"$g(z)=\frac{1}{1+e^{-z}}$;  $g(0)=0.5$,  $g(\pm4.6)\approx0.99/0.01$,  $g(\pm10)\approx1/0$",
+        r"Frontera: $\theta^Tx=0$;  predice $y=1$ si $\theta^Tx\geq0$",
+        r"Costo: $-\ln h$ si $y=1$;  $-\ln(1-h)$ si $y=0$   (log natural)",
+        r"$J=-\frac{1}{m}\sum_i[y\ln h+(1-y)\ln(1-h)]$",
+        r"Softmax: $P(y=j\,|\,x)=\frac{e^{\theta_j^Tx}}{\sum_{k=1}^{K}e^{\theta_k^Tx}}$   (suman 1)",
+        "",
+        "One-vs-all: K clasificadores independientes; elegir el de mayor h.",
+        "",
+        "#Evaluación, sesgo y varianza",
+        "Precision = TP/(TP+FP)   Recall = TP/(TP+FN)",
+        "Accuracy = (TP+TN)/total   F1 = 2·P·R/(P+R)",
+        "Sesgo ≈ error de train − error objetivo",
+        "Varianza ≈ error de dev − error de train",
+        "Alto sesgo: más datos NO ayuda",
+        "     → modelo más complejo, más rasgos, λ↓",
+        "Alta varianza: más datos SÍ ayuda",
+        "     → λ↑, menos rasgos, modelo más simple",
+        "Elegir d, λ, C, σ² con el error de validación (dev), nunca con el de test.",
+        "",
+        "#SVM",
+        r"$C=1/\lambda$;  margen $=2/\Vert\theta\Vert$",
+        r"Restricción: $p^{(i)}\Vert\theta\Vert\geq1$ ($y=1$),  $\leq-1$ ($y=-1$)  →  $\Vert\theta\Vert=1/p$",
+        r"Margen duro con 2 vectores de soporte: $\theta\parallel(x_+-x_-)$,",
+        r"     $\theta^Tx_++\theta_0=1$,   $\theta^Tx_-+\theta_0=-1$",
+        r"Gaussiano: $f=\exp\left(-\frac{\Vert x-l\Vert^2}{2\sigma^2}\right)$;  $f\approx1$ cerca de $l$, $\approx0$ lejos",
+        "C grande o σ² pequeño → bajo sesgo, alta varianza (y al revés)",
+        "Distancia punto–recta: |a·x₀ + b·y₀ + c| / √(a² + b²)",
+        "n grande frente a m → logística o SVM lineal;",
+        "     n pequeño y m intermedio → SVM con kernel gaussiano",
+    ]
+    right = [
+        "#Redes neuronales",
+        r"$a^{(1)}=x$,  $z^{(l+1)}=\Theta^{(l)}a^{(l)}$,  $a^{(l+1)}=g(z^{(l+1)})$;  agregar $a_0=1$",
+        r"$\Theta^{(l)}$ es $s_{l+1}\times(s_l+1)$;  parámetros $=\sum_l s_{l+1}(s_l+1)$",
+        r"$g'(z)=a(1-a)$",
+        r"Ejemplo de clase, $J=\frac{1}{2}\sum_k(a_k-y_k)^2$:",
+        r"     $\delta^{out}=(a-y)\,a(1-a)$;   $\partial J/\partial w=\delta\cdot a_{prev}$",
+        r"     $\delta^{hid}_j=(\sum_k\delta_k w_{kj})\,a_j(1-a_j)$;   $w:=w-\alpha\,\partial J/\partial w$",
+        "Compuertas (sesgo, x₁, x₂): AND (−30, 20, 20); OR (−10, 20, 20);",
+        "     NOT (10, −20); NAND y NOR: los mismos pesos con el signo cambiado",
+        "Inicializar en cero → unidades ocultas idénticas (simetría): usar aleatorio.",
+        "Gradient checking: [J(θ+ε) − J(θ−ε)] / 2ε; apagarlo antes de entrenar.",
+        "",
+        "#CNN",
+        "Salida = ⌊(N + P_inicio + P_fin − K) / S⌋ + 1",
+        "     'valid': P = 0;   'same' con S = 1: P = (K − 1)/2",
+        "Parámetros de una capa = (K·K·C_in + 1)·C_out",
+        "Correlación: el kernel tal cual.  Convolución: kernel girado 180°.",
+        "La CNN hace correlación (para la red da igual).",
+        "Multicanal: sumar los C_in productos + sesgo → 1 número por filtro",
+        "Pooling: sin parámetros, por canal; 2×2, S = 2 → alto y ancho a la mitad",
+        "Gradiente que desaparece/explota: ReLU, batch norm, ResNet",
+        "",
+        "#k-means",
+        r"$c^{(i)}=\arg\min_k\Vert x^{(i)}-\mu_k\Vert^2$;   $\mu_k$ = media de los puntos del cluster k",
+        r"$J=\frac{1}{m}\sum_i\Vert x^{(i)}-\mu_{c^{(i)}}\Vert^2$:  nunca sube entre iteraciones",
+        "Iniciar con K ejemplos distintos al azar (K < m);",
+        "     repetir muchas veces y quedarse con el menor J",
+        "J óptimo baja al aumentar K; si J(K grande) > J(K chico): óptimo local",
+        "",
+        "#PCA (2×2 a mano)",
+        r"1) centrar (restar la media);  2) $C=\frac{1}{m-1}X^TX$",
+        r"3) $\lambda=\frac{tr\pm\sqrt{tr^2-4\,det}}{2}$",
+        "     vector propio de [[a, b], [b, d]]: (b, λ − a), normalizado",
+        r"4) $U_{reduce}$ = vectores de los k mayores λ;  5) $Z=XU_{reduce}$",
+        r"6) $X_{approx}=ZU_{reduce}^T$",
+        r"Varianza retenida $=\sum_{i=1}^{k}S_{ii}\,/\sum_{i=1}^{n}S_{ii}$",
+        "",
+        "     (k = n → 100 % y reconstrucción exacta)",
+        "PCA minimiza el error de proyección (ortogonal), no el MSE vertical.",
+        "",
+        "#RL y Q-learning",
+        r"Retorno: $G_t=R_t+\gamma R_{t+1}+\gamma^2R_{t+2}+\ldots$,  $0\leq\gamma\leq1$",
+        r"$Q(s,a)\leftarrow Q(s,a)+\alpha\,[R+\gamma\max_{a'}Q(s',a')-Q(s,a)]$",
+        r"Con $\alpha=1$:  $Q(s,a)=R+\gamma\max_{a'}Q(s',a')$",
+        "ε-greedy: P(acción greedy) = 1 − ε + ε/|A|;  ε alto = explorar",
+        "Off-policy: actúa con ε-greedy y actualiza con el máximo.",
+        "α: cuánto pesa lo nuevo frente a lo viejo; γ: cuánto vale el futuro.",
+    ]
+    write_lines(fig, left, 0.05, 0.895, size=7.4, gap=1.5)
+    write_lines(fig, right, 0.525, 0.895, size=7.4, gap=1.5)
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
+def corrections_page(pdf):
+    fig = plt.figure(figsize=(8.5, 11))
+    page_title(fig, "Correcciones de las diapositivas y respuestas de los quizzes",
+               "Verificado en Python. Si una diapositiva de este paquete no coincide con esta hoja, vale esta hoja.")
+    corrections = [
+        "#Correcciones",
+        "L3 diap. 70: el segundo coeficiente es θ₂:  y = θ₀ + θ₁x + θ₂x²  y  y = θ₀ + θ₁x + θ₂√x",
+        "L4 diap. 38: λΣθ_j² va FUERA de la suma sobre i; en la logística, Σ va de j = 1 a n",
+        "L5 diap. 12: el segundo término del error de test es (1 − y)·log(1 − h)",
+        "L5 diap. 25: relative squared error = Σ(y − ŷ)² / Σ(y − ȳ)²",
+        "L5 diap. 36 y 38, L7 diap. 42: Σθ_j² va de j = 1 a n (θ₀ no se regulariza)",
+        "L6 diap. 5: distancia = |a·x₀ + b·y₀ + c| / √(a² + b²)   (sin c² en la raíz)",
+        "L6 diap. 36: f = exp(−‖x − l‖² / (2σ²))   (falta el 2 en las líneas de abajo)",
+        "L6 diap. 41: con landmarks = ejemplos, Σθ_j² va de j = 1 a m",
+        "L7 diap. 56: z_h1 = 0.15·0.05 + 0.20·0.10 + 0.35 = 0.3775 (no 0.3375); a_h1 = 0.5933 está bien",
+        "L8 diap. 9, correlación (resultado 3×3):  [122 137 152; 148 133 118; 122 137 152]",
+        "L8 diap. 10, convolución (resultado 3×3):  [118 133 148; 152 137 122; 118 133 148]",
+        "L10 diap. 17: el orden es [U, S] = eig(C), y eig da los λ de menor a mayor (svd, de mayor a menor)",
+        "L10 diap. 26: S₂₂ = 0.0605 (no 0.0604)",
+        "L10 diap. 30: el denominador es Σ de i = 1 a n de S_ii",
+        "L11 diap. 21: con ε-greedy, P(acción greedy) = 1 − ε + ε/|A|",
+        "L11 diap. 22: Q-learning usa max_a Q(S', a) (diap. 23), no la acción que se tomará después",
+        "L11 diap. 26–29: 500/400/320/256 suponen que F NO es terminal (lazo F→F con recompensa 100).",
+        "     Si F es terminal: 100/80/64/51.2.  Desde C empatan C→D→B→F y C→D→E→F.",
+        "",
+        "#Respuestas de los quizzes de este paquete",
+        "Sample diap. 2 (óptimos locales en regresión lineal): False. J es convexa: un solo mínimo.",
+        "Sample diap. 3: m = −467.2 + 0.740·v   (v̄ = 2423.75, m̄ = 1326.25, Sxx = 42587.5, Sxy = 31512.5)",
+        "L4 diap. 10: A  (θᵀx = 6 − x₁ ≥ 0 → y = 1 si x₁ ≤ 6)",
+        "L4 diap. 18: ∞;  0;  −ln 0.8 = 0.223",
+        "L4 diap. 30: P = 0.346, 0.023, 0.631 → clase 3",
+        "L4 diap. 39: c  (λ enorme → θ₁…θₙ ≈ 0, h ≈ θ₀: no ajusta ni el training set)",
+        "L5 diap. 33: alto sesgo (train 15 % vs objetivo 5 %; dev − train = 1 %). Más datos no ayuda.",
+        "L5 diap. 34: alta varianza (dev − train = 10 %). Más datos sí ayuda.",
+        "L5 diap. 35: alto sesgo y alta varianza.",
+        "L6 diap. 16: c (C = 1/λ)      L6 diap. 25: B (p = 2 → ‖θ‖ = 1/2)      L6 diap. 46: B",
+        "L6 diap. 30: θ₀ = −11/5, θ₁ = 2/5, θ₂ = 4/5  →  frontera x₁ + 2x₂ = 5.5",
+        "L6 diap. 38: P y Q → y = 1 (0.4 > 0);  R → y = 0 (−0.5 < 0)",
+        "L7 diap. 17: 0.426, 0.599, 0.525 → h = g(0.9274) = 0.717",
+        "L8 diap. 36: 2×2  (⌊(5 − 3)/2⌋ + 1 = 2;  ⌊(6 − 3)/2⌋ + 1 = 2)",
+        "L8 diap. 37–38: 308 − 498 + 164 + 1 = −25",
+        "L8 diap. 40: max [3 9; 10 5];  promedio [1.75 6; 5.25 2.75]",
+        "L9 diap. 5: A, B, C      L9 diap. 20: A, B, D      L9 diap. 25: D",
+        "L9 diap. 31: C      L9 diap. 35: C",
+        "L10 diap. 6: C      L10 diap. 10: B, D      L10 diap. 31: A, B, C",
+        "L10 diap. 26: λ = (8 ± √(64 − 1.92))/2 = 7.9395 y 0.0605;  u₁ = (0.838, 0.545);  99.2 % retenido",
+        "L11 diap. 26–27 (α = 1, γ = 0.8): Q(B,F) = 100 + 0.8·0 = 100;  Q(D,B) = 0 + 0.8·100 = 80",
+    ]
+    write_lines(fig, corrections, 0.05, 0.915, size=7.9, gap=1.62)
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
+def curves_page(pdf):
+    fig, axes = plt.subplots(3, 3, figsize=(8.5, 11))
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.88, bottom=0.08, hspace=0.55, wspace=0.35)
+    page_title(fig, "Curvas que las diapositivas dejan en blanco",
+               "Dibujos propios e ilustrativos (las formas, no los números).\n"
+               "En L3 diap. 27, L5 diap. 39–42, L6 diap. 9–10 y L9 diap. 34 los ejes vienen vacíos.")
+    m = np.linspace(1, 50, 200)
+
+    ax = axes[0, 0]
+    ax.plot(m, 0.30 - 0.12 * np.exp(-m / 8), color=BLUE, label=r"$J_{train}$")
+    ax.plot(m, 0.32 + 0.6 * np.exp(-m / 6), color=RED, label=r"$J_{cv}$")
+    ax.axhline(0.10, ls="--", color=GREY, lw=0.8)
+    ax.text(30, 0.12, "objetivo", fontsize=7, color=GREY)
+    ax.set_title("Curva de aprendizaje: alto sesgo", fontsize=8.5)
+    ax.set_xlabel("m (tamaño del training set)", fontsize=7.5)
+    ax.set_ylabel("error", fontsize=7.5)
+    ax.text(18, 0.55, "se juntan arriba:\nmás datos no ayuda", fontsize=6.8)
+
+    ax = axes[0, 1]
+    ax.plot(m, 0.02 + 0.10 * (1 - np.exp(-m / 15)), color=BLUE, label=r"$J_{train}$")
+    ax.plot(m, 0.25 + 0.6 * np.exp(-m / 12), color=RED, label=r"$J_{cv}$")
+    ax.axhline(0.10, ls="--", color=GREY, lw=0.8)
+    ax.set_title("Curva de aprendizaje: alta varianza", fontsize=8.5)
+    ax.set_xlabel("m (tamaño del training set)", fontsize=7.5)
+    ax.text(18, 0.55, "brecha grande que se\ncierra: más datos ayuda", fontsize=6.8)
+
+    d = np.linspace(1, 10, 200)
+    ax = axes[0, 2]
+    ax.plot(d, 0.9 * np.exp(-d / 2.2) + 0.03, color=BLUE)
+    ax.plot(d, 0.9 * np.exp(-d / 2.2) + 0.03 + 0.012 * (d - 1) ** 2, color=RED)
+    ax.set_title("Error vs grado del polinomio d", fontsize=8.5)
+    ax.set_xlabel("d", fontsize=7.5)
+    ax.text(1.2, 0.05, "alto sesgo", fontsize=6.8)
+    ax.text(6.3, 0.85, "alta varianza", fontsize=6.8)
+
+    lam = np.linspace(0, 10, 200)
+    ax = axes[1, 0]
+    ax.plot(lam, 0.03 + 0.07 * lam, color=BLUE)
+    ax.plot(lam, 0.35 - 0.10 * lam + 0.012 * lam ** 2 + 0.07 * lam * 0.6, color=RED)
+    ax.set_title(r"Error vs $\lambda$", fontsize=8.5)
+    ax.set_xlabel(r"$\lambda$", fontsize=7.5)
+    ax.set_ylabel("error", fontsize=7.5)
+    ax.text(0.2, 0.62, "alta\nvarianza", fontsize=6.8)
+    ax.text(7.5, 0.20, "alto\nsesgo", fontsize=6.8)
+
+    it = np.arange(0, 40)
+    ax = axes[1, 1]
+    ax.plot(it, 10 * np.exp(-it / 5) + 1, color=BLUE, label=r"$\alpha$ adecuado")
+    ax.plot(it, 10 * np.exp(-it / 40) + 1, color=GREY, label=r"$\alpha$ muy pequeño")
+    ax.plot(it, 4 + 0.25 * it + 1.5 * np.sin(it), color=RED, label=r"$\alpha$ muy grande")
+    ax.set_title(r"$J(\theta)$ vs iteraciones de GD", fontsize=8.5)
+    ax.set_xlabel("iteraciones", fontsize=7.5)
+    ax.legend(fontsize=6.3, loc="upper right")
+
+    k = np.arange(1, 9)
+    ax = axes[1, 2]
+    ax.plot(k, [10, 5.5, 2.2, 1.9, 1.7, 1.55, 1.45, 1.4], "o-", color=BLUE, ms=3)
+    ax.annotate("codo", xy=(3, 2.2), xytext=(4.5, 5), fontsize=7, arrowprops=dict(arrowstyle="->"))
+    ax.set_title("Método del codo (k-means)", fontsize=8.5)
+    ax.set_xlabel("K (número de clusters)", fontsize=7.5)
+    ax.set_ylabel("J", fontsize=7.5)
+
+    h = np.linspace(0.005, 0.995, 200)
+    ax = axes[2, 0]
+    ax.plot(h, -np.log(h), color=BLUE, label=r"$y=1$: $-\ln h$")
+    ax.plot(h, -np.log(1 - h), color=RED, label=r"$y=0$: $-\ln(1-h)$")
+    ax.set_ylim(0, 5)
+    ax.set_title("Costo logístico", fontsize=8.5)
+    ax.set_xlabel(r"$h_\theta(x)$", fontsize=7.5)
+    ax.legend(fontsize=6.3)
+
+    z = np.linspace(-3, 3, 200)
+    ax = axes[2, 1]
+    ax.plot(z, np.maximum(0, 1 - z), color=BLUE, label=r"$y=1$: cost$_1$, 0 si $z\geq1$")
+    ax.plot(z, np.maximum(0, 1 + z), color=RED, label=r"$y=-1$: cost$_0$, 0 si $z\leq-1$")
+    ax.set_title(r"Hinge loss del SVM ($z=\theta^Tx$)", fontsize=8.5)
+    ax.set_xlabel("z", fontsize=7.5)
+    ax.legend(fontsize=6.0, loc="upper center")
+
+    r = np.linspace(0, 4, 200)
+    ax = axes[2, 2]
+    for s2, c in [(0.5, RED), (1, BLUE), (3, GREY)]:
+        ax.plot(r, np.exp(-r ** 2 / (2 * s2)), color=c, label=rf"$\sigma^2={s2}$")
+    ax.set_title("Kernel gaussiano vs distancia", fontsize=8.5)
+    ax.set_xlabel(r"$\Vert x-l\Vert$", fontsize=7.5)
+    ax.set_ylabel("f", fontsize=7.5)
+    ax.legend(fontsize=6.3)
+    ax.text(1.7, 0.75, "σ² chico: cae rápido\n(menos sesgo, más varianza)", fontsize=6.0)
+
+    for ax in axes.flat:
+        ax.tick_params(labelsize=6.5)
+        ax.set_yticks([]) if ax not in (axes[1, 1],) else None
+    for ax in (axes[0, 0],):
+        ax.legend(fontsize=6.3, loc="upper right")
+    pdf.savefig(fig)
+    plt.close(fig)
+
+
+def build_supplement():
+    buf = io.BytesIO()
+    with PdfPages(buf) as pdf:
+        aids_page(pdf)
+        corrections_page(pdf)
+        curves_page(pdf)
+    return pymupdf.open(stream=buf.getvalue(), filetype="pdf")
+
+
+# ---------------------------------------------------------------------------
+# Composition
+# ---------------------------------------------------------------------------
+PAGE_W, PAGE_H = 612, 792  # Letter
+MARGIN = 30
+SLOT_W = PAGE_W - 2 * MARGIN
+SLOT_H = SLOT_W * 540 / 960
+SLOT_TOPS = [58, 58 + SLOT_H + 30]
+
+
+def add_fonts(page):
+    page.insert_font(fontname="ar", fontfile=FONT)
+    page.insert_font(fontname="arb", fontfile=FONT_BOLD)
+
+
+def footer(page, number):
+    add_fonts(page)
+    page.insert_text((PAGE_W / 2 - 6, PAGE_H - 22), str(number), fontname="ar", fontsize=9,
+                     color=(0.35, 0.35, 0.35))
+
+
+def slide_page(out, decks, section, items, number):
+    page = out.new_page(width=PAGE_W, height=PAGE_H)
+    add_fonts(page)
+    page.insert_text((MARGIN, 36), section, fontname="arb", fontsize=11, color=(0.12, 0.3, 0.61))
+    page.draw_line((MARGIN, 42), (PAGE_W - MARGIN, 42), color=(0.12, 0.3, 0.61), width=0.8)
+    for slot, (deck, slide) in enumerate(items):
+        top = SLOT_TOPS[slot]
+        src = decks[deck]
+        r = src[slide - 1].rect
+        # fit the slide inside the slot keeping its aspect ratio
+        scale = min(SLOT_W / r.width, SLOT_H / r.height)
+        w, h = r.width * scale, r.height * scale
+        x0 = MARGIN + (SLOT_W - w) / 2
+        box = pymupdf.Rect(x0, top, x0 + w, top + h)
+        page.show_pdf_page(box, src, slide - 1)
+        page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
+        page.insert_text((x0, top - 4), deck_label(deck, slide), fontname="ar", fontsize=8,
+                         color=(0.35, 0.35, 0.35))
+    footer(page, number)
+
+
+def index_page(out, toc_rows, total_pages):
+    page = out.new_page(pno=0, width=PAGE_W, height=PAGE_H)
+    add_fonts(page)
+    y = 70
+    page.insert_text((MARGIN + 10, y), "CIV E 779 Machine Learning for Engineers", fontname="arb", fontsize=18)
+    y += 26
+    page.insert_text((MARGIN + 10, y), "Diapositivas para el examen final (apuntes abiertos)", fontname="ar",
+                     fontsize=13)
+    y += 20
+    page.insert_text((MARGIN + 10, y), "Martes 22 de diciembre de 2026 · 2.5 h · aula 1-001 · calculadora no programable",
+                     fontname="ar", fontsize=9.5, color=(0.35, 0.35, 0.35))
+    y += 34
+    page.insert_text((MARGIN + 10, y), "Contenido", fontname="arb", fontsize=12, color=(0.12, 0.3, 0.61))
+    y += 8
+    for title, first, n_slides in toc_rows:
+        y += 19
+        page.insert_text((MARGIN + 20, y), title, fontname="ar", fontsize=10.5)
+        detail = f"p. {first}" if n_slides is None else f"{n_slides} diap. · p. {first}"
+        page.insert_text((PAGE_W - MARGIN - 110, y), detail, fontname="ar", fontsize=10.5)
+    y += 40
+    notes = [
+        "Cómo usarlo:",
+        "· Cada diapositiva lleva arriba su clase y su número (Lecture N · slide k), como en los PDF originales.",
+        "· Las páginas 2–4 son mías: fórmulas de cálculo, correcciones de diapositivas con errores, respuestas",
+        "  de los quizzes y las curvas que en las diapositivas quedaron en blanco.",
+        "· Si un número de una diapositiva no coincide con la página 3, vale la página 3.",
+        "· Fuera de examen según los profesores: derivación del gradiente de la logística, cálculos de GMM y SVD.",
+    ]
+    for line in notes:
+        y += 15
+        page.insert_text((MARGIN + 10, y), line, fontname="arb" if line.endswith(":") else "ar", fontsize=9.5)
+    page.insert_text((PAGE_W / 2 - 6, PAGE_H - 22), "1", fontname="ar", fontsize=9, color=(0.35, 0.35, 0.35))
+
+
+def main():
+    decks = load_decks()
+    out = pymupdf.open()
+
+    # supplement pages: 2..4 (index is inserted at the front at the end)
+    supplement = build_supplement()
+    supp_titles = ["Ayudas de cálculo", "Correcciones y respuestas de los quizzes", "Curvas en blanco en las diapositivas"]
+    toc_rows = []
+    toc = [[1, "Índice", 1]]
+    for i in range(len(supplement)):
+        out.insert_pdf(supplement, from_page=i, to_page=i)
+        number = len(out) + 1
+        footer(out[-1], number)
+        toc_rows.append((supp_titles[i], number, None))
+        toc.append([1, supp_titles[i], number])
+
+    for title, items in SECTIONS:
+        first = len(out) + 2
+        for k in range(0, len(items), 2):
+            slide_page(out, decks, title, items[k:k + 2], len(out) + 2)
+        toc_rows.append((title, first, len(items)))
+        toc.append([1, title, first])
+
+    index_page(out, toc_rows, len(out) + 1)
+    out.set_toc(toc)
+    out.set_metadata({"title": "CIV E 779 - Slides for the open-notes final exam", "author": "Amilcar Diaz"})
+    out.save(OUT_PDF, garbage=3, deflate=True)
+    n_slides = sum(len(items) for _, items in SECTIONS)
+    print(f"{OUT_PDF.name}: {len(out)} pages, {n_slides} slides")
+
+
+if __name__ == "__main__":
+    main()

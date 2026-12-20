@@ -1,3 +1,6 @@
 # Original course material (large, personal) and the private data repository clone
 files/
 data/
+
+# Printable slide pack (contains course slides; rebuild with print/build_print_pack.py)
+print/*.pdf
