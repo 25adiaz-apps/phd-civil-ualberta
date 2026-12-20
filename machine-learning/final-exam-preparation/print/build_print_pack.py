@@ -734,7 +734,9 @@ def build_raw_sections(decks, sections, path):
                          color=(0.35, 0.35, 0.35))
         for deck, slide in items:
             out.insert_pdf(decks[deck], from_page=slide - 1, to_page=slide - 1)
+            toc.append([2, deck_label(deck, slide), len(out)])
     out.set_toc(toc)
+    out.set_pagemode("UseOutlines")  # open the bookmarks panel when the file is opened
     out.set_metadata({"title": "CIV E 779 - Selected lecture slides by topic", "author": "Amilcar Diaz"})
     out.save(path, garbage=3, deflate=True)
     print(f"{path.name}: {len(out)} pages")
