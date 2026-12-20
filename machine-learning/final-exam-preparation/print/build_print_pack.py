@@ -15,6 +15,7 @@ Packs (pass their names as arguments; with no arguments the default ones are bui
     mixed           ML-final-exam-slides-4-per-page.pdf    lectures, with the sample version
                                                            where a slide repeats
     guide-mixed     ML-notes-to-copy-by-hand.pdf           hand-copy guide for "mixed"
+    raw             ML-lecture-slides-raw.pdf              "lectures", one slide per page as in class
     annotated       ML-lecture-slides-annotated.pdf        "lectures" with a study note beside
                                                            each slide (notes in slide_notes.py)
 
@@ -693,6 +694,24 @@ def build_annotated(decks, sections, path):
     print(f"{path.name}: {len(out)} pages, {n_slides} slides")
 
 
+def build_raw(decks, sections, path):
+    """One slide per page, exactly as in the course PDFs (for annotating on the iPad).
+
+    The page order is the order of `sections`, so an annotated copy of this file can be
+    mapped back to (deck, slide) by page index.
+    """
+    out = pymupdf.open()
+    toc = []
+    for section, items in sections:
+        toc.append([1, section, len(out) + 1])
+        for deck, slide in items:
+            out.insert_pdf(decks[deck], from_page=slide - 1, to_page=slide - 1)
+    out.set_toc(toc)
+    out.set_metadata({"title": "CIV E 779 - Selected lecture slides", "author": "Amilcar Diaz"})
+    out.save(path, garbage=3, deflate=True)
+    print(f"{path.name}: {len(out)} pages")
+
+
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
                                        "CIV E 779 - Lecture slides for the open-notes final exam"),
@@ -703,6 +722,7 @@ PACKS = {
     "mixed": lambda d: build_slides(d, SECTIONS_MIXED, HERE / "ML-final-exam-slides-4-per-page.pdf",
                                     "CIV E 779 - Slides for the open-notes final exam"),
     "guide-mixed": lambda d: build_guide("mixed", SECTIONS_MIXED, HERE / "ML-notes-to-copy-by-hand.pdf"),
+    "raw": lambda d: build_raw(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-raw.pdf"),
     "annotated": lambda d: build_annotated(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-annotated.pdf"),
 }
 DEFAULT_PACKS = ["lectures", "sample", "guide-lectures"]

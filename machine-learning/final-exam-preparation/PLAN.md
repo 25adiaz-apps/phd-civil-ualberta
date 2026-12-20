@@ -401,6 +401,7 @@ Versión vigente (el usuario no está seguro de poder llevar las preguntas de ej
 - `print/ML-sample-questions-4-per-page.pdf`: el deck de ejemplo completo (46 diapositivas, 12 páginas), aparte.
 - `print/ML-notes-to-copy-by-hand-lectures.pdf`: la guía para copiar a mano, con referencias a la clase y a Sample Questions.
 - `print/ML-lecture-slides-annotated.pdf` (`python build_print_pack.py annotated`): las mismas 167 diapositivas de clase, 3 por página vertical (59 páginas), cada una con una **nota de estudio al lado** (idea central, cómo se usa, trampas, correcciones en rojo, respuestas en verde) y 4 dibujos donde la diapositiva deja los ejes vacíos. Las notas están en `print/slide_notes.py`. Pedido del usuario: notas que ayuden a entender cada diapositiva; se le advirtió que las reglas hablan de anotaciones propias.
+- `print/ML-lecture-slides-raw.pdf` (`python build_print_pack.py raw`): las 167 diapositivas de clase, una por página y sin nada agregado, como los PDF del curso. **El usuario las anota en el iPad mientras estudia**; cuando avise, se toma su PDF anotado y se arma la versión de 4 por página. El orden de páginas es el de `SECTIONS_LECTURES`, así que la página k del PDF anotado corresponde a la k-ésima diapositiva de esa lista.
 Las versiones anteriores se conservan y se regeneran con `python build_print_pack.py mixed guide-mixed`.
 
 `print/build_print_pack.py` lee los mazos de `files/sessions.zip` y el deck de ejemplo, y genera (no se suben a git, contienen material del curso):
