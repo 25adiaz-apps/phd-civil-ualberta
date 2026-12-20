@@ -16,6 +16,7 @@ Packs (pass their names as arguments; with no arguments the default ones are bui
                                                            where a slide repeats
     guide-mixed     ML-notes-to-copy-by-hand.pdf           hand-copy guide for "mixed"
     raw             ML-lecture-slides-raw.pdf              "lectures", one slide per page as in class
+    raw-sections    ML-lecture-slides-raw-by-topic.pdf     "raw" with a divider page before each topic
     annotated       ML-lecture-slides-annotated.pdf        "lectures" with a study note beside
                                                            each slide (notes in slide_notes.py)
 
@@ -712,6 +713,33 @@ def build_raw(decks, sections, path):
     print(f"{path.name}: {len(out)} pages")
 
 
+def build_raw_sections(decks, sections, path):
+    """Like build_raw, with a divider page (same size as the slides) before each topic.
+
+    Page order: for each section, one divider page and then its slides in order.
+    """
+    out = pymupdf.open()
+    toc = []
+    for section, items in sections:
+        toc.append([1, section, len(out) + 1])
+        page = out.new_page(width=960, height=540)
+        add_fonts(page)
+        lectures = sorted({deck for deck, _ in items}, key=lambda d: int(d[1:]))
+        source = ", ".join("Lecture " + d[1:] for d in lectures)
+        page.draw_rect(pymupdf.Rect(0, 0, 960, 540), color=None, fill=(0.95, 0.96, 0.98))
+        page.draw_rect(pymupdf.Rect(60, 200, 66, 330), color=None, fill=(0.12, 0.3, 0.61))
+        page.insert_textbox(pymupdf.Rect(90, 200, 900, 300), section, fontname="arb", fontsize=34,
+                            color=(0.12, 0.3, 0.61))
+        page.insert_text((92, 320), f"{source} · {len(items)} diapositivas", fontname="ar", fontsize=18,
+                         color=(0.35, 0.35, 0.35))
+        for deck, slide in items:
+            out.insert_pdf(decks[deck], from_page=slide - 1, to_page=slide - 1)
+    out.set_toc(toc)
+    out.set_metadata({"title": "CIV E 779 - Selected lecture slides by topic", "author": "Amilcar Diaz"})
+    out.save(path, garbage=3, deflate=True)
+    print(f"{path.name}: {len(out)} pages")
+
+
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
                                        "CIV E 779 - Lecture slides for the open-notes final exam"),
@@ -723,6 +751,8 @@ PACKS = {
                                     "CIV E 779 - Slides for the open-notes final exam"),
     "guide-mixed": lambda d: build_guide("mixed", SECTIONS_MIXED, HERE / "ML-notes-to-copy-by-hand.pdf"),
     "raw": lambda d: build_raw(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-raw.pdf"),
+    "raw-sections": lambda d: build_raw_sections(d, SECTIONS_LECTURES,
+                                                 HERE / "ML-lecture-slides-raw-by-topic.pdf"),
     "annotated": lambda d: build_annotated(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-annotated.pdf"),
 }
 DEFAULT_PACKS = ["lectures", "sample", "guide-lectures"]
