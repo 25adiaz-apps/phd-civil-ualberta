@@ -21,3 +21,6 @@ machine-learning/assignment-4/cache/
 # Z24 bridge raw data (10 GB) and regenerable inventory cache
 structural-reliability/bridge-z24/datos/
 structural-reliability/bridge-z24/cache/
+
+# MNIST download (torchvision fetches it again when missing)
+machine-learning/assignment-4/mnist/
