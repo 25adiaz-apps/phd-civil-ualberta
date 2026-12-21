@@ -39,8 +39,8 @@ TABLE_FONT_SIZE = "8pt"    # tablas / DataFrames
 FONT_FAMILY = "'Calibri', Arial, sans-serif, 'Calibri', 'Segoe UI', Arial, sans-serif"
 CODE_FONT_FAMILY = "Consolas, 'Courier New', monospace"
 LINE_HEIGHT = "1.08"        # interlineado del texto
-PARAGRAPH_SPACING = "1em"   # espacio entre párrafos distintos (y antes/después de las listas)
-CAPTION_FONT_SIZE = "10pt"  # pies de figura y títulos de tabla ("Figura N." / "Tabla N.")
+PARAGRAPH_SPACING = "0.4em"   # espacio entre párrafos distintos (y antes/después de las listas)
+CAPTION_FONT_SIZE = "8pt"  # pies de figura y títulos de tabla ("Figura N." / "Tabla N.")
 
 # --- Contenido ---
 # Etiquetas de celda que deciden qué se exporta. Se ponen en Jupyter desde la barra
