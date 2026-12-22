@@ -19,6 +19,9 @@ Packs (pass their names as arguments; with no arguments the default ones are bui
     raw-sections    ML-lecture-slides-raw-by-topic.pdf     "raw" with a divider page before each topic
     annotated       ML-lecture-slides-annotated.pdf        "lectures" with a study note beside
                                                            each slide (notes in slide_notes.py)
+    mine-4          ML-annotated-slides-4-per-page.pdf     my iPad-annotated copy of raw-sections
+    mine-3          ML-annotated-slides-3-per-page.pdf     (ML-lecture-slides-raw-by-topic-annotated.pdf),
+                                                           dividers removed, 4 or 3 slides per page
 
 The guides hold pages of my own (index, calculation aids, what to correct on each
 slide plus quiz answers, and the curves the slides leave blank). They are meant to
@@ -742,6 +745,73 @@ def build_raw_sections(decks, sections, path):
     print(f"{path.name}: {len(out)} pages")
 
 
+ANNOTATED_SRC = HERE / "ML-lecture-slides-raw-by-topic-annotated.pdf"
+
+
+def annotated_items(sections):
+    """Map the pages of my annotated copy of the raw-by-topic file to (section, deck, slide, page).
+
+    That file keeps the raw-by-topic order: one divider page per section, then its slides.
+    The divider pages are skipped.
+    """
+    rows = []
+    page = 0
+    for section, items in sections:
+        page += 1  # divider page
+        for deck, slide in items:
+            rows.append((section, deck, slide, page))
+            page += 1
+    return rows
+
+
+def build_annotated_grid(sections, path, per_page):
+    """My annotated slides, 4 per page (letter landscape, 2 x 2) or 3 per page
+    (letter portrait, one column). Each section starts on a new page."""
+    src = pymupdf.open(ANNOTATED_SRC)
+    rows = annotated_items(sections)
+    assert len(src) == rows[-1][3] + 1, "annotated file does not match the selection"
+    if per_page == 4:
+        pw, ph = 792, 612
+    else:
+        pw, ph = 612, 792
+    out = pymupdf.open()
+    toc = []
+    for section, _ in sections:
+        mine = [r for r in rows if r[0] == section]
+        toc.append([1, section, len(out) + 1])
+        for k in range(0, len(mine), per_page):
+            page = out.new_page(width=pw, height=ph)
+            add_fonts(page)
+            page.insert_text((MARGIN, 26), section, fontname="arb", fontsize=10, color=(0.12, 0.3, 0.61))
+            page.draw_line((MARGIN, 31), (pw - MARGIN, 31), color=(0.12, 0.3, 0.61), width=0.6)
+            for slot, (_, deck, slide, i) in enumerate(mine[k:k + per_page]):
+                r = src[i].rect
+                if per_page == 4:
+                    cell_w = (pw - 2 * MARGIN - GAP_X) / 2
+                    cell_h = (ph - 50 - 30 - 22) / 2
+                    left = MARGIN + (slot % 2) * (cell_w + GAP_X)
+                    top = 50 + (slot // 2) * (cell_h + 22)
+                else:
+                    cell_w = pw - 2 * MARGIN
+                    cell_h = (ph - 50 - 30 - 2 * 22) / 3
+                    left = MARGIN
+                    top = 50 + slot * (cell_h + 22)
+                scale = min(cell_w / r.width, cell_h / r.height)
+                w, h = r.width * scale, r.height * scale
+                x0 = left + (cell_w - w) / 2 if per_page == 4 else left
+                box = pymupdf.Rect(x0, top, x0 + w, top + h)
+                page.show_pdf_page(box, src, i)
+                page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
+                page.insert_text((x0, top - 4), deck_label(deck, slide), fontname="ar", fontsize=7.5,
+                                 color=(0.35, 0.35, 0.35))
+            page.insert_text((pw / 2 - 6, ph - 14), str(len(out)), fontname="ar", fontsize=8,
+                             color=(0.35, 0.35, 0.35))
+    out.set_toc(toc)
+    out.set_metadata({"title": "CIV E 779 - Annotated lecture slides", "author": "Amilcar Diaz"})
+    out.save(path, garbage=3, deflate=True)
+    print(f"{path.name}: {len(out)} pages, {len(rows)} slides")
+
+
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
                                        "CIV E 779 - Lecture slides for the open-notes final exam"),
@@ -756,6 +826,8 @@ PACKS = {
     "raw-sections": lambda d: build_raw_sections(d, SECTIONS_LECTURES,
                                                  HERE / "ML-lecture-slides-raw-by-topic.pdf"),
     "annotated": lambda d: build_annotated(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-annotated.pdf"),
+    "mine-4": lambda d: build_annotated_grid(SECTIONS_LECTURES, HERE / "ML-annotated-slides-4-per-page.pdf", 4),
+    "mine-3": lambda d: build_annotated_grid(SECTIONS_LECTURES, HERE / "ML-annotated-slides-3-per-page.pdf", 3),
 }
 DEFAULT_PACKS = ["lectures", "sample", "guide-lectures"]
 
