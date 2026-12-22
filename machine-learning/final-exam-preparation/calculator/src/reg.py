@@ -181,6 +181,3 @@ def ayuda():
     print("metr(y,yh)  MSE RMSE MAE R2")
     print("scale(x)  feature scaling")
     print("X: [[x1,x2],[..]] or [x,..]")
-
-
-ayuda()

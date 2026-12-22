@@ -96,6 +96,3 @@ def ayuda():
     print("proj(x,U)  rec(z,U)")
     print("ret([S11,S22,..],k,tgt=.99)")
     print("m1=1 uses 1/(m-1) like slide")
-
-
-ayuda()

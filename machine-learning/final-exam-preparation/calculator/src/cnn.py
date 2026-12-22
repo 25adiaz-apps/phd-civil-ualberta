@@ -93,6 +93,16 @@ def mconv(Is, Ks, b=0, p=0, s=1, at=None):
     return tot
 
 
+def mconvm(I1, K1, I2, K2, I3=None, K3=None, b=0, p=0, s=1, at=None):
+    # 2 or 3 input channels (menu helper)
+    Is = [I1, I2]
+    Ks = [K1, K2]
+    if I3 is not None:
+        Is.append(I3)
+        Ks.append(K3)
+    return mconv(Is, Ks, b, p, s, at)
+
+
 def osz(n=None, k=None, p=0, s=1, o=None):
     # output size o = floor((n + 2p - k)/s) + 1   (p = padding each side)
     # set ONE of n, k, p, s, o to None to solve for it, e.g.
@@ -219,6 +229,3 @@ def ayuda():
     print("pool(I,f=2,s=2,t='max'/'avg')")
     print("net(h,w,c,[['c',k,nf,s,p],")
     print("  ['p',f,s],['f',units]])")
-
-
-ayuda()

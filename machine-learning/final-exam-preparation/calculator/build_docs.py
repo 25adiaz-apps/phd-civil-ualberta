@@ -16,7 +16,8 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 APP = HERE.parent / "app" / "content"
 NL = chr(10)
-ORDER = ["ml", "reg", "logi", "diag", "svm", "nn", "cnn", "km", "pca", "rl", "la"]
+MENU_N = {'reg': 1, 'logi': 2, 'diag': 3, 'svm': 4, 'nn': 5, 'cnn': 6, 'km': 7, 'pca': 8, 'rl': 9, 'la': 10}
+ORDER = ["ml", "reg", "logi", "diag", "svm", "nn", "cnn", "km", "pca", "rl", "la", "traps"]
 
 sys.path.insert(0, str(SRC))
 
@@ -257,26 +258,26 @@ def build_functions_html():
 <li>Abre <b>TI-Nspire CX II Connect</b> en Chrome o Edge (nspireconnect.ti.com) y elige <b>Connect</b>. También sirve el programa TI-Nspire CX Student Software o Computer Link.</li>
 <li>Elige <b>File Explorer</b> → <b>Send to calculator</b> y selecciona <b>mlexam.tns</b>. Déjalo en <i>My Documents</i>, no en una subcarpeta.</li>
 <li>En la calculadora: <b>Inicio → 2 Mis documentos → mlexam</b>.</li>
-<li><b>Prueba rápida:</b> ctrl + R, después <code>from cnn import *</code> y <code>osz(5,3,1,1)</code>. Debe terminar en <code>= 5</code>.</li>
+<li><b>Prueba rápida:</b> ctrl + R → 6 (CNN) → 4 (Tamaño salida) → n = 5, k = 3, p = 1, enter, enter. Debe terminar en <code>= 5</code>.</li>
 </ol>
-<p><b>Respaldo.</b> Si <code>from cnn import *</code> diera error (ImportError), envía también los archivos de la carpeta <b>standalone</b> (<code>ml_reg.tns</code>, <code>ml_cnn.tns</code>, …). Cada uno trae un solo tema con todo lo necesario adentro: ábrelo y pulsa ctrl + R. Sus funciones quedan cargadas en el Shell sin importar nada.</p>
-<h2>Cómo se usa</h2>
+<p><b>Respaldo.</b> Si al elegir un tema aparece un error de importación (ImportError), usa los archivos del zip de respaldo (<code>ml_reg.tns</code>, <code>ml_cnn.tns</code>, …, <code>ml_traps.tns</code>). Cada uno trae un solo tema con el mismo menú y todo adentro: ábrelo y pulsa ctrl + R.</p>
+<h2>Cómo se usa (menú)</h2>
 <ol>
-<li>Al abrir <b>mlexam</b> aparece el editor de Python con el script <b>ml</b> (el índice). Los demás módulos (<b>reg, logi, diag, svm, nn, cnn, km, pca, rl, la</b>) están guardados dentro del mismo documento.</li>
-<li>Pulsa <b>ctrl + R</b> (Run). Se abre el Shell con la lista de módulos.</li>
-<li>Carga el tema que necesitas: <code>from cnn import *</code>. Se imprime la lista de funciones de ese módulo y quedan disponibles.</li>
-<li>Escribe la llamada y pulsa enter, p. ej. <code>osz(32,5,None,1,32)</code>. Puedes cargar varios temas en el mismo Shell. <code>ayuda()</code> repite la lista del último módulo cargado.</li>
-<li>Guarda resultados para encadenar: <code>Q=qtab(R)</code> y después <code>path(Q,'C','F')</code>. Una matriz larga se puede guardar primero: <code>I=[[1,2,3],[4,5,6],[7,8,9]]</code>.</li>
-<li>Para recuperar una línea anterior, ponte sobre ella con las flechas y pulsa enter: se copia a la línea actual para editarla.</li>
-<li>Si el Shell se llena o algo queda raro: <b>menú → Tools → Reinitialize Shell</b> (o vuelve al editor y ctrl + R otra vez).</li>
+<li>Abre <b>mlexam</b> y pulsa <b>ctrl + R</b>. Aparece el menú de temas: 1 Regresión, 2 Logística/softmax, 3 Sesgo/métricas, 4 SVM, 5 Redes neuronales, 6 CNN, 7 k-means, 8 PCA, 9 Q-learning, 10 Matrices y <b>11 Trampas</b>.</li>
+<li>Escribe el número del tema y enter. Aparece la lista de problemas del tema.</li>
+<li>Escribe el número del problema. La calculadora pide cada dato con una pista del formato. Lo que está entre <b>[ ]</b> es el valor por defecto: enter lo acepta.</li>
+<li>Muestra el procedimiento y la respuesta (<b>ans</b>). Enter vuelve al menú del tema; <b>0</b> termina para que puedas subir con las flechas y releer todo. Para volver a empezar: ctrl + R.</li>
+<li><b>11 Trampas</b>: eliges el tema y las ves una por una (enter = siguiente, 0 = fin).</li>
 </ol>
+<p><b>Al escribir datos:</b> <code>x</code> = dato desconocido (en los problemas que despejan, p. ej. el padding en Tamaño de salida); <code>ans</code> = último resultado (p. ej. la tabla Q para el Camino óptimo); <code>&lt;</code> = cancelar; se pueden escribir operaciones como <code>1/3</code> o <code>exp(1)</code>. Los textos (activación, estados ABCDEF, recorrido DBF) se escriben sin comillas.</p>
+<p>Las fichas de abajo muestran el nombre interno de cada función y sus datos <b>en el orden en que el menú los pide</b>, con un ejemplo de salida.</p>
 <h2>Convenciones de entrada</h2>
 <ul>
 <li><b>Vectores</b>: listas <code>[1,2,3]</code>. <b>Matrices</b>: lista de filas <code>[[1,2],[3,4]]</code>.</li>
 <li><b>θ lleva θ₀ primero</b> y <b>x va sin el 1</b>: la función agrega x₀ = 1 sola. Si x ya trae el 1 (mismo largo que θ), lo respeta.</li>
 <li>Datos de entrenamiento: <code>X=[[x1,x2],[x1,x2],...]</code>; con una variable basta <code>[x,x,...]</code>.</li>
 <li>Clases de softmax y de uno contra todos: <b>1..K</b>. En SVM, y puede ser {1, 0} o {1, −1}.</li>
-<li><b>Dato desconocido = None.</b> Las funciones que despejan (osz, qu, f1, kinv, cl) calculan el dato que pongas como None.</li>
+<li><b>Dato desconocido = x</b> en el menú: Tamaño de salida, Actualizar Q, Despejar P,R,F, Kernel al revés y C = 1/λ calculan el dato que pongas como x.</li>
 <li>Las posiciones de salida (filas, columnas, grupos, clases) se cuentan desde 1, como en clase.</li>
 <li>Logaritmo natural en todo (como el curso). Para lo que no tenga función propia: <code>bis(lambda t: ..., a, b)</code> o nSolve de la calculadora.</li>
 </ul>
@@ -285,13 +286,13 @@ def build_functions_html():
     # summary table
     parts.append("<h2>Índice por tema y tipo de problema</h2>")
     for tp in TOPICS:
-        parts.append("<h3>" + esc(tp["title"]) + " <span class='mod'>módulo " + tp["mod"] + "</span></h3><table class='idx'>")
+        parts.append("<h3>" + esc(tp["title"]) + " <span class='mod'>menú " + str(MENU_N[tp["mod"]]) + "</span></h3><table class='idx'>")
         for prob, fn in tp["problems"]:
             parts.append("<tr><td>" + esc(prob) + "</td><td><code>" + esc(fn) + "</code></td></tr>")
         parts.append("</table>")
     # details
     for tp in TOPICS:
-        parts.append("<div class='topic'><h2>" + esc(tp["title"]) + " <span class='mod'>from " + tp["mod"] + " import *</span></h2>")
+        parts.append("<div class='topic'><h2>" + esc(tp["title"]) + " <span class='mod'>menú " + str(MENU_N[tp["mod"]]) + "</span></h2>")
         for sig_, desc, ex in tp["funcs"]:
             out = run_example(tp["mod"], ex)
             parts.append("<div class='fn'><div class='sig'>" + esc(sig_) + "</div><div class='desc'>" + esc(desc) + "</div>")
@@ -407,6 +408,79 @@ def to_pdf(html_text, out_pdf):
     tmp.unlink()
 
 
+def ascii_text(s):
+    # traps text (markdown + LaTeX + accents) to plain ASCII for the calculator
+    import unicodedata
+    s = s.replace("**", "")
+
+    def math(m):
+        t = m.group(1)
+        rep = [("\\frac{", "("), ("\\theta", "th"), ("\\alpha", "alfa"), ("\\lambda", "lam"),
+               ("\\sigma", "sigma"), ("\\varepsilon", "eps"), ("\\epsilon", "eps"), ("\\gamma", "gamma"),
+               ("\\mu", "mu"), ("\\Leftrightarrow", "<=>"), ("\\ge", ">="), ("\\le", "<="), ("\\to", "->"),
+               ("\\approx", "~"), ("\\dots", "..."), ("\\|", "||"), ("\\lfloor", "floor("), ("\\rfloor", ")"),
+               ("\\mathrm{diag}", "diag"), ("\\mathbb{R}", "R"), ("\\infty", "inf"), ("\\in", " in "), ("\\cdot", "*"),
+               ("\\times", "x"), ("\\neq", "!="), ("\\sum", "sum"), ("\\max", "max"),
+               ("\\min", "min"), ("\\log", "log"), ("\\exp", "exp"), ("\\sqrt", "sqrt"), ("^T", "'"),
+               ("\\,", " "), ("\\quad", " ")]
+        for a, b in rep:
+            t = t.replace(a, b)
+        t = t.replace("^{(i)}", "(i)").replace("^{(1)}", "(1)").replace("^{(m)}", "(m)")
+        t = re.sub(r"\\([a-zA-Z]+)", r"\1", t)
+        t = t.replace("{", "").replace("}", "")
+        return t
+    s = re.sub(r"\$([^$]+)\$", math, s)
+    for a, b in [("γ", "gamma"), ("ε", "eps"), ("…", "..."), ("→", "->"), ("−", "-"), ("≈", "~"),
+                 ("°", " deg"), ("“", '"'), ("”", '"'), ("’", "'"), ("≥", ">="), ("≤", "<="), ("×", "x"),
+                 ("θ", "th"), ("λ", "lam"), ("α", "alfa"), ("σ", "sigma"), ("μ", "mu"), ("—", "-"), ("–", "-")]:
+        s = s.replace(a, b)
+    s = unicodedata.normalize("NFKD", s)
+    s = "".join(c for c in s if ord(c) < 128)
+    return s
+
+
+def gen_traps():
+    # src/traps.py: the trap list for the calculator menu
+    traps = json.loads((APP / "traps.json").read_text(encoding="utf-8"))
+    order = ["M0", "M1", "M2", "M3", "M4", "M5", "M6", "M7", "M8", "M9", "M10"]
+    lines = ["# traps.py - traps by topic (generated by build_docs.py)", "", "TT = ["]
+    for mod in order:
+        items = [t for t in traps if t.get("module") == mod]
+        lines.append(" (" + repr(ascii_text(TOPIC_NAMES[mod])) + ", [")
+        for t in items:
+            lines.append("  (" + repr(ascii_text(t["wrong"])) + ",")
+            lines.append("   " + repr(ascii_text(t["right"])) + "),")
+        lines.append(" ]),")
+    lines.append("]")
+    lines.append("")
+    lines.append(SHOW_CODE)
+    for i in range(len(order)):
+        lines.append("def t" + str(i) + "():")
+        lines.append("    _show(" + str(i) + ")")
+        lines.append("")
+        lines.append("")
+    (SRC / "traps.py").write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+
+
+SHOW_CODE = """
+def _show(i):
+    # show the traps of topic i one by one
+    name, items = TT[i]
+    print("== Trampas: " + name)
+    for k in range(len(items)):
+        w, r = items[k]
+        print(str(k + 1) + "/" + str(len(items)) + " TRAMPA (falso):")
+        print(w)
+        print("CORRECTO:")
+        print(r)
+        s = input("Enter=sigue  0=fin: ").strip()
+        if s == "0":
+            return
+    print("fin del tema")
+
+"""
+
+
 def build_tns(luna):
     files = [m + ".py" for m in ORDER]
     subprocess.run([luna] + files + [str(HERE / "mlexam.tns")], cwd=SRC, check=True)
@@ -421,11 +495,17 @@ def build_tns(luna):
             continue
         body = (SRC / (m + ".py")).read_text(encoding="utf-8")
         body = body.replace("from la import *" + NL, "")
-        (tmp / (m + ".py")).write_text(la + NL + body, encoding="utf-8")
+        menu = (SRC / "ml.py").read_text(encoding="utf-8")
+        menu = menu.replace("from la import f, pm" + NL, "")
+        menu = menu[:menu.rindex("run()")]
+        menu = menu + ("def _fn(mod, name):" + NL + "    return globals()[name]" + NL + NL + NL
+                       + "run([t for t in MENU if t[1] == " + repr(m) + "][0])" + NL)
+        (tmp / (m + ".py")).write_text(la + NL + body + NL + NL + menu, encoding="utf-8")
         subprocess.run([luna, m + ".py", str(out / ("ml_" + m + ".tns"))], cwd=tmp, check=True)
 
 
 if __name__ == "__main__":
+    gen_traps()
     if len(sys.argv) > 1:
         build_tns(sys.argv[1])
     to_pdf(build_functions_html(), HERE / "ML-calculator-functions.pdf")

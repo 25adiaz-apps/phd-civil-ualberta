@@ -94,6 +94,3 @@ def ayuda():
     print("km(X,M,it=10)  full run")
     print("elbow([J1,J2,..])")
     print("X: [[x1,x2],..] or [x,..]")
-
-
-ayuda()

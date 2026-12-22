@@ -201,6 +201,3 @@ def ayuda():
     print("width(w)  2/||w||")
     print("svm(X,y)  hard margin by hand")
     print("hinge(z)  cost1, cost0")
-
-
-ayuda()

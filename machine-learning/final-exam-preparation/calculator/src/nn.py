@@ -59,6 +59,16 @@ def fwd(x, Ws, a="s"):
     return acts
 
 
+def fwdm(x, T1, T2=None, T3=None, a="s"):
+    # forward pass with up to 3 weight matrices (menu helper)
+    Ws = [T1]
+    if T2 is not None:
+        Ws.append(T2)
+    if T3 is not None:
+        Ws.append(T3)
+    return fwd(x, Ws, a)
+
+
 def gate(w):
     # truth table of one sigmoid neuron w = [b, w1, w2] (or [b, w1])
     names = {"0001": "AND", "0111": "OR", "1110": "NAND", "1000": "NOR",
@@ -257,6 +267,3 @@ def ayuda():
     print("npar([s1,s2,..])  parameters")
     print("att(q,K,V)  attention")
     print("dg(z,a)  upd(w,g,a)  sig(z)")
-
-
-ayuda()

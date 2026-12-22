@@ -166,6 +166,3 @@ def ayuda():
     print("norm100(Q,S)")
     print("ret([r1,r2,..],g)  geo(r,g)")
     print("egr(eps,na)  epsilon-greedy")
-
-
-ayuda()

@@ -236,6 +236,3 @@ def ayuda():
     print("ova(TH,x)  relab(y,k)")
     print("ovatrain(TH,X,y,a,it=1)")
     print("smcost(TH,X,y) smgd(TH,X,y,a)")
-
-
-ayuda()

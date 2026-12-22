@@ -9,6 +9,8 @@ def f(x, d=5):
     # format a number (or a list) with d significant digits
     if isinstance(x, (list, tuple)):
         return "[" + ", ".join([f(v, d) for v in x]) + "]"
+    if x is None:
+        return "-"
     if isinstance(x, str):
         return x
     if isinstance(x, bool) or isinstance(x, int):

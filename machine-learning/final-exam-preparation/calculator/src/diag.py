@@ -106,6 +106,3 @@ def ayuda():
     print("conf2(y,yh,pos=1)")
     print("f1(P=,R=,F=,b=1) solve missing")
     print("kfold(m,k)  split(m,.6,.2,.2)")
-
-
-ayuda()
