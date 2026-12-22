@@ -25,6 +25,13 @@ Modelo: la app de Structural Reliability ([`../../structural-reliability/final-e
 
 **App publicada:** https://25adiaz-apps.github.io/phd-civil-ualberta/machine-learning/final-exam-preparation/app/
 
+### Pendientes del usuario: temas que no encontró en la app (21-dic)
+
+1. [ ] **Cómo se entrena** la regresión logística uno contra todos y cómo se entrena softmax. Hoy M2 §7 solo dice qué son y cómo predicen. Falta:
+   - **Uno contra todos:** reetiquetar y = 1 si la clase es i y 0 si no; entrenar cada uno de los K clasificadores con el costo y el GD de la logística binaria; predecir con el mayor h.
+   - **Softmax:** costo de entropía cruzada multiclase, gradiente (P_k − 1{y = k})·x, actualización simultánea de todos los θ_k.
+   - Un ejemplo a mano de cada uno.
+
 ---
 
 ## 1. Objetivo
