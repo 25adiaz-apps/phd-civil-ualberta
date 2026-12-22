@@ -226,11 +226,68 @@ def _num(prompt, top):
         print("type 0.." + str(top))
 
 
+def _ev(s):
+    env = {"ans": ans, "exp": exp, "log": log, "sqrt": sqrt, "None": None,
+           "c": "c", "p": "p", "f": "f", "same": "same"}
+    try:
+        return _lst(eval(s, env))
+    except TypeError:
+        return _lst(eval(s))
+
+
+def _lst(v):
+    # tuples (typed without brackets) -> lists
+    if isinstance(v, tuple):
+        return [_lst(x) for x in v]
+    if isinstance(v, list):
+        return [_lst(x) for x in v]
+    return v
+
+
+def _parse(s):
+    # "1,2,3" -> list ; "1,2;3,4" -> matrix (rows split by ;)
+    # "a;b|c;d" -> list of matrices (split by |) ; brackets also work
+    if "|" in s:
+        return [_parse(part) for part in s.split("|")]
+    if ";" in s:
+        rows = []
+        for r in s.split(";"):
+            r = r.strip()
+            if r == "":
+                continue
+            v = _ev(r)
+            rows.append(v if isinstance(v, list) else [v])
+        return rows
+    return _ev(s)
+
+
+def _rows(first):
+    # matrix typed row by row: first row given, ask the rest
+    rows = [_row(first)]
+    k = 2
+    while True:
+        t = input("  fila " + str(k) + " (Enter=fin): ").strip()
+        if t == "":
+            return rows
+        if t == "<":
+            return None
+        rows.append(_row(t))
+        k = k + 1
+
+
+def _row(t):
+    v = _ev(t)
+    return v if isinstance(v, list) else [v]
+
+
 def _val(prompt, default):
     # read one input; returns (ok, value)
     text = prompt[0] == "$"
     if text:
         prompt = prompt[1:]
+    matx = prompt[0] == "#"
+    if matx:
+        prompt = prompt[1:] + ", fila 1"
     if default == R:
         show = ""
     elif default is None:
@@ -255,11 +312,12 @@ def _val(prompt, default):
         if text:
             return 1, s
         try:
-            env = {"ans": ans, "exp": exp, "log": log, "sqrt": sqrt, "None": None}
-            try:
-                return 1, eval(s, env)
-            except TypeError:
-                return 1, eval(s)
+            if matx and ";" not in s and not s.startswith("["):
+                m = _rows(s)
+                if m is None:
+                    return 0, None
+                return 1, m
+            return 1, _parse(s)
         except Exception as e:
             print("error: " + str(e) + ". retype")
 

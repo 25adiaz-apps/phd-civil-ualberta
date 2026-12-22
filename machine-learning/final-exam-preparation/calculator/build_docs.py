@@ -274,7 +274,7 @@ def build_functions_html():
 <p>Las fichas de abajo muestran el nombre interno de cada función y sus datos <b>en el orden en que el menú los pide</b>, con un ejemplo de salida.</p>
 <h2>Convenciones de entrada</h2>
 <ul>
-<li><b>Vectores</b>: listas <code>[1,2,3]</code>. <b>Matrices</b>: lista de filas <code>[[1,2],[3,4]]</code>.</li>
+<li><b>En el menú no hacen falta corchetes.</b> Listas: <code>1,2,3</code>. Matrices: la calculadora pide <i>fila 1</i>, <i>fila 2</i>, … (cada fila con comas) y terminas con enter en una fila vacía. En las fichas de abajo las listas aparecen con corchetes porque es la forma interna.</li>
 <li><b>θ lleva θ₀ primero</b> y <b>x va sin el 1</b>: la función agrega x₀ = 1 sola. Si x ya trae el 1 (mismo largo que θ), lo respeta.</li>
 <li>Datos de entrenamiento: <code>X=[[x1,x2],[x1,x2],...]</code>; con una variable basta <code>[x,x,...]</code>.</li>
 <li>Clases de softmax y de uno contra todos: <b>1..K</b>. En SVM, y puede ser {1, 0} o {1, −1}.</li>

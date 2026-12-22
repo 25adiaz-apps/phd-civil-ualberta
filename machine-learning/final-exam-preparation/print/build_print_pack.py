@@ -765,52 +765,37 @@ def annotated_items(sections):
 
 
 def build_annotated_grid(sections, path, per_page):
-    """My annotated slides, 4 per page (letter landscape, 2 x 2) or 3 per page
-    (letter portrait, one column). Each section starts on a new page."""
+    """My annotated slides only (no titles, labels or page numbers), packed one after
+    another: 4 per page (letter landscape, 2 x 2) or 3 per page (letter portrait)."""
     src = pymupdf.open(ANNOTATED_SRC)
     rows = annotated_items(sections)
     assert len(src) == rows[-1][3] + 1, "annotated file does not match the selection"
-    if per_page == 4:
-        pw, ph = 792, 612
-    else:
-        pw, ph = 612, 792
+    pw, ph = (792, 612) if per_page == 4 else (612, 792)
+    m, gap = 18, 12
     out = pymupdf.open()
-    toc = []
-    for section, _ in sections:
-        mine = [r for r in rows if r[0] == section]
-        toc.append([1, section, len(out) + 1])
-        for k in range(0, len(mine), per_page):
-            page = out.new_page(width=pw, height=ph)
-            add_fonts(page)
-            page.insert_text((MARGIN, 26), section, fontname="arb", fontsize=10, color=(0.12, 0.3, 0.61))
-            page.draw_line((MARGIN, 31), (pw - MARGIN, 31), color=(0.12, 0.3, 0.61), width=0.6)
-            for slot, (_, deck, slide, i) in enumerate(mine[k:k + per_page]):
-                r = src[i].rect
-                if per_page == 4:
-                    cell_w = (pw - 2 * MARGIN - GAP_X) / 2
-                    cell_h = (ph - 50 - 30 - 22) / 2
-                    left = MARGIN + (slot % 2) * (cell_w + GAP_X)
-                    top = 50 + (slot // 2) * (cell_h + 22)
-                else:
-                    cell_w = pw - 2 * MARGIN
-                    cell_h = (ph - 50 - 30 - 2 * 22) / 3
-                    left = MARGIN
-                    top = 50 + slot * (cell_h + 22)
-                scale = min(cell_w / r.width, cell_h / r.height)
-                w, h = r.width * scale, r.height * scale
-                x0 = left + (cell_w - w) / 2 if per_page == 4 else left
-                box = pymupdf.Rect(x0, top, x0 + w, top + h)
-                page.show_pdf_page(box, src, i)
-                page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
-                page.insert_text((x0, top - 4), deck_label(deck, slide), fontname="ar", fontsize=7.5,
-                                 color=(0.35, 0.35, 0.35))
-            page.insert_text((pw / 2 - 6, ph - 14), str(len(out)), fontname="ar", fontsize=8,
-                             color=(0.35, 0.35, 0.35))
-    out.set_toc(toc)
+    for k in range(0, len(rows), per_page):
+        page = out.new_page(width=pw, height=ph)
+        for slot, (_, deck, slide, i) in enumerate(rows[k:k + per_page]):
+            r = src[i].rect
+            if per_page == 4:
+                cell_w = (pw - 2 * m - gap) / 2
+                cell_h = (ph - 2 * m - gap) / 2
+                left = m + (slot % 2) * (cell_w + gap)
+                top = m + (slot // 2) * (cell_h + gap)
+            else:
+                cell_w = pw - 2 * m
+                cell_h = (ph - 2 * m - 2 * gap) / 3
+                left = m
+                top = m + slot * (cell_h + gap)
+            scale = min(cell_w / r.width, cell_h / r.height)
+            w, h = r.width * scale, r.height * scale
+            box = pymupdf.Rect(left + (cell_w - w) / 2, top + (cell_h - h) / 2,
+                               left + (cell_w + w) / 2, top + (cell_h + h) / 2)
+            page.show_pdf_page(box, src, i)
+            page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
     out.set_metadata({"title": "CIV E 779 - Annotated lecture slides", "author": "Amilcar Diaz"})
     out.save(path, garbage=3, deflate=True)
     print(f"{path.name}: {len(out)} pages, {len(rows)} slides")
-
 
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
