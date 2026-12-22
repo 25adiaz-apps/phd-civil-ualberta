@@ -16,8 +16,9 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "src"
 APP = HERE.parent / "app" / "content"
 NL = chr(10)
+TRAPS_ENTRY = ' ("Trampas", "traps", [\n  ("General", "t0", []),\n  ("Regresion", "t1", []),\n  ("Logistica", "t2", []),\n  ("Regularizacion", "t3", []),\n  ("Sesgo/varianza", "t4", []),\n  ("SVM", "t5", []),\n  ("Redes neuron.", "t6", []),\n  ("CNN", "t7", []),\n  ("k-means", "t8", []),\n  ("PCA", "t9", []),\n  ("Q-learning", "t10", []),\n ]),\n'
 MENU_N = {'reg': 1, 'logi': 2, 'diag': 3, 'svm': 4, 'nn': 5, 'cnn': 6, 'km': 7, 'pca': 8, 'rl': 9, 'la': 10}
-ORDER = ["ml", "reg", "logi", "diag", "svm", "nn", "cnn", "km", "pca", "rl", "la", "traps"]
+ORDER = ["ml", "reg", "logi", "diag", "svm", "nn", "cnn", "km", "pca", "rl", "la"]
 
 sys.path.insert(0, str(SRC))
 
@@ -260,14 +261,14 @@ def build_functions_html():
 <li>En la calculadora: <b>Inicio → 2 Mis documentos → mlexam</b>.</li>
 <li><b>Prueba rápida:</b> ctrl + R → 6 (CNN) → 4 (Tamaño salida) → n = 5, k = 3, p = 1, enter, enter. Debe terminar en <code>= 5</code>.</li>
 </ol>
-<p><b>Respaldo.</b> Si al elegir un tema aparece un error de importación (ImportError), usa los archivos del zip de respaldo (<code>ml_reg.tns</code>, <code>ml_cnn.tns</code>, …, <code>ml_traps.tns</code>). Cada uno trae un solo tema con el mismo menú y todo adentro: ábrelo y pulsa ctrl + R.</p>
+<p><b>Respaldo.</b> Si al elegir un tema aparece un error de importación (ImportError), usa los archivos del zip de respaldo (<code>ml_reg.tns</code>, <code>ml_cnn.tns</code>, …). Cada uno trae un solo tema con el mismo menú y todo adentro: ábrelo y pulsa ctrl + R.</p>
 <h2>Cómo se usa (menú)</h2>
 <ol>
-<li>Abre <b>mlexam</b> y pulsa <b>ctrl + R</b>. Aparece el menú de temas: 1 Regresión, 2 Logística/softmax, 3 Sesgo/métricas, 4 SVM, 5 Redes neuronales, 6 CNN, 7 k-means, 8 PCA, 9 Q-learning, 10 Matrices y <b>11 Trampas</b>.</li>
+<li>Abre <b>mlexam</b> y pulsa <b>ctrl + R</b>. Aparece el menú de temas: 1 Regresión, 2 Logística/softmax, 3 Sesgo/métricas, 4 SVM, 5 Redes neuronales, 6 CNN, 7 k-means, 8 PCA, 9 Q-learning y 10 Matrices.</li>
 <li>Escribe el número del tema y enter. Aparece la lista de problemas del tema.</li>
 <li>Escribe el número del problema. La calculadora pide cada dato con una pista del formato. Lo que está entre <b>[ ]</b> es el valor por defecto: enter lo acepta.</li>
 <li>Muestra el procedimiento y la respuesta (<b>ans</b>). Enter vuelve al menú del tema; <b>0</b> termina para que puedas subir con las flechas y releer todo. Para volver a empezar: ctrl + R.</li>
-<li><b>11 Trampas</b>: eliges el tema y las ves una por una (enter = siguiente, 0 = fin).</li>
+<li><b>Trampas</b>: están en otro archivo, <b>trampas.tns</b>. Ábrelo, ctrl + R, eliges el tema y las ves una por una (enter = siguiente, 0 = fin).</li>
 </ol>
 <p><b>Al escribir datos:</b> <code>x</code> = dato desconocido (en los problemas que despejan, p. ej. el padding en Tamaño de salida); <code>ans</code> = último resultado (p. ej. la tabla Q para el Camino óptimo); <code>&lt;</code> = cancelar; se pueden escribir operaciones como <code>1/3</code> o <code>exp(1)</code>. Los textos (activación, estados ABCDEF, recorrido DBF) se escriben sin comillas.</p>
 <p>Las fichas de abajo muestran el nombre interno de cada función y sus datos <b>en el orden en que el menú los pide</b>, con un ejemplo de salida.</p>
@@ -484,6 +485,17 @@ def _show(i):
 def build_tns(luna):
     files = [m + ".py" for m in ORDER]
     subprocess.run([luna] + files + [str(HERE / "mlexam.tns")], cwd=SRC, check=True)
+    # traps: separate document trampas.tns with its own number menu
+    tdir = HERE / "standalone" / "src"
+    tdir.mkdir(parents=True, exist_ok=True)
+    menu = (SRC / "ml.py").read_text(encoding="utf-8")
+    start = menu.index("ans = None")
+    code = menu[start:menu.rindex("run()")]
+    head = "R = \"?\"" + NL + "MENU = [" + NL + TRAPS_ENTRY + "]" + NL + NL
+    body = (SRC / "traps.py").read_text(encoding="utf-8")
+    tail = "def _fn(mod, name):" + NL + "    return globals()[name]" + NL + NL + NL + "run(MENU[0])" + NL
+    (tdir / "trampas.py").write_text(body + NL + NL + head + code + tail, encoding="utf-8")
+    subprocess.run([luna, "trampas.py", str(HERE / "trampas.tns")], cwd=tdir, check=True)
     # backup: one standalone document per topic, with la.py pasted inside
     out = HERE / "standalone"
     tmp = out / "src"

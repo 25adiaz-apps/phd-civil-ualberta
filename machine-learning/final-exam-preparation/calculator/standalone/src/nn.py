@@ -702,19 +702,6 @@ MENU = [
   ("Resolver Ax=b", "solve", [("A", R), ("b", R)]),
   ("Eigen", "eig", [("matriz simetrica", R)]),
  ]),
- ("Trampas", "traps", [
-  ("General", "t0", []),
-  ("Regresion", "t1", []),
-  ("Logistica", "t2", []),
-  ("Regularizacion", "t3", []),
-  ("Sesgo/varianza", "t4", []),
-  ("SVM", "t5", []),
-  ("Redes neuron.", "t6", []),
-  ("CNN", "t7", []),
-  ("k-means", "t8", []),
-  ("PCA", "t9", []),
-  ("Q-learning", "t10", []),
- ]),
 ]
 
 ans = None
