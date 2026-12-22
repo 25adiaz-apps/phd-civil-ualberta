@@ -578,6 +578,33 @@ def build_slides(decks, sections, path, title, cell_h=CELL_H):
     print(f"{path.name}: {len(out)} pages, {n_slides} slides")
 
 
+def build_plain_slides(decks, sections, path, title):
+    """Slides only (no titles, labels or page numbers), 4 per letter landscape page (2 x 2)."""
+    items = [item for _, section_items in sections for item in section_items]
+    pw, ph = 792, 612
+    m, gap = 18, 12
+    cell_w = (pw - 2 * m - gap) / 2
+    cell_h = (ph - 2 * m - gap) / 2
+    out = pymupdf.open()
+    for k in range(0, len(items), PER_PAGE):
+        page = out.new_page(width=pw, height=ph)
+        for slot, (deck, slide) in enumerate(items[k:k + PER_PAGE]):
+            src = decks[deck]
+            r = src[slide - 1].rect
+            left = m + (slot % 2) * (cell_w + gap)
+            top = m + (slot // 2) * (cell_h + gap)
+            # fit the slide inside the cell keeping its aspect ratio
+            scale = min(cell_w / r.width, cell_h / r.height)
+            w, h = r.width * scale, r.height * scale
+            box = pymupdf.Rect(left + (cell_w - w) / 2, top + (cell_h - h) / 2,
+                               left + (cell_w + w) / 2, top + (cell_h + h) / 2)
+            page.show_pdf_page(box, src, slide - 1)
+            page.draw_rect(box, color=(0.6, 0.6, 0.6), width=0.5)
+    out.set_metadata({"title": title, "author": "Amilcar Diaz"})
+    out.save(path, garbage=3, deflate=True)
+    print(f"{path.name}: {len(out)} pages, {len(items)} slides")
+
+
 def build_guide(mode, sections, path):
     notes = build_supplement(mode, sections)
     notes.set_metadata({"title": "CIV E 779 - Notes to copy by hand onto the slides", "author": "Amilcar Diaz"})
@@ -800,8 +827,8 @@ def build_annotated_grid(sections, path, per_page):
 PACKS = {
     "lectures": lambda d: build_slides(d, SECTIONS_LECTURES, HERE / "ML-lecture-slides-4-per-page.pdf",
                                        "CIV E 779 - Lecture slides for the open-notes final exam"),
-    "sample": lambda d: build_slides(d, SECTIONS_SAMPLE, HERE / "ML-sample-questions-4-per-page.pdf",
-                                     "CIV E 779 - Final exam sample questions", SAMPLE_CELL_H),
+    "sample": lambda d: build_plain_slides(d, SECTIONS_SAMPLE, HERE / "ML-sample-questions-4-per-page.pdf",
+                                           "CIV E 779 - Final exam sample questions"),
     "guide-lectures": lambda d: build_guide("lectures", SECTIONS_LECTURES,
                                             HERE / "ML-notes-to-copy-by-hand-lectures.pdf"),
     "mixed": lambda d: build_slides(d, SECTIONS_MIXED, HERE / "ML-final-exam-slides-4-per-page.pdf",
